@@ -806,21 +806,6 @@ tr:last-child td { border-bottom: 0; }
 </section>
 
 <!-- ───── 체크 ───── -->
-<section id="v-lock" hidden>
-  <div class="wrap">
-    <form class="start" id="pinForm" novalidate autocomplete="off">
-      <h1>선생님 확인</h1>
-      <p class="lead">교사 비밀번호를 입력해 주세요.</p>
-      <label class="field" for="pinInput">
-        <span>교사 비밀번호</span>
-        <input id="pinInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-      </label>
-      <button type="submit" class="go">열기</button>
-      <div id="pinMsg" role="alert" hidden></div>
-    </form>
-  </div>
-</section>
-
 <section id="v-check" hidden>
   <div class="wrap">
     <div class="start" id="startPanel">
@@ -1887,7 +1872,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261226.1921';  // sw.js의 VERSION과 일치
+  var APP_VER = '261226.1928';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -2005,52 +1990,6 @@ window.NBPix = (function () {
   function uid() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  /* ── 교사용 현황판 잠금 (비밀번호는 학생용 화면의 ⚙ 와 같은 것, 지문도 함께 쓴다) ── */
-  var teachOpen = false, lockTries = 0, lockIdle = 0;
-  function pinHash(t) {
-    try {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) {
-        return Array.from(new Uint8Array(b), function (v) { return v.toString(16).padStart(2, '0'); }).join('');
-      }, function () { return ''; });
-    } catch (e) { return Promise.resolve(''); }
-  }
-  function keepPin(h) { try { if (h) localStorage.setItem('hw_pin', h); else localStorage.removeItem('hw_pin'); } catch (e) {} }
-  function keptPin() { try { return localStorage.getItem('hw_pin'); } catch (e) { return null; } }
-  function dropLock() { teachOpen = false; lockTries++; clearTimeout(lockIdle); }
-  function armLock() {   // 5분 동안 안 만지면 다시 잠근다
-    if (!teachOpen || MODE !== 'api') return;
-    clearTimeout(lockIdle); lockIdle = setTimeout(lockTeach, 300000);
-  }
-  ['pointerdown', 'keydown', 'input', 'scroll'].forEach(function (t) { document.addEventListener(t, armLock, true); });
-  function openTeach() { teachOpen = true; $('v-lock').hidden = true; $('v-teach').hidden = false; initTeach(); armLock(); }
-  function lockTeach() {
-    dropLock();
-    var n = lockTries;
-    if ($('tDlg').open) $('tDlg').close();
-    $('v-teach').hidden = true; $('v-lock').hidden = false;
-    $('pinInput').value = ''; $('pinMsg').hidden = true; $('pinInput').focus();
-    call('checkPin', ['']).then(function (d) { if (n === lockTries && d.set === false) { keepPin(''); openTeach(); } }).catch(function () {});
-  }
-  $('pinForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var pin = $('pinInput').value.trim(), msg = $('pinMsg');
-    if (!pin) return;
-    var n = ++lockTries;
-    msg.hidden = false; msg.className = 'okmsg'; msg.textContent = '확인하는 중…';
-    pinHash(pin).then(function (h) {
-      return call('checkPin', [pin]).then(function (d) {
-        if (d.ok === true) keepPin(d.set ? h : '');
-        return { ok: d.ok === true, msg: '비밀번호가 맞지 않아요.' };
-      }, function () {   // 시트에 연결할 수 없을 때는 마지막으로 맞았던 비밀번호나 접속 코드로 연다
-        return { ok: pin === KEY || (!!h && h === keptPin()), msg: '시트에 연결할 수 없어요. 접속 코드를 입력하면 열려요.' };
-      });
-    }).then(function (r) {
-      if (n !== lockTries) return;
-      if (r.ok) openTeach();
-      else { msg.className = 'err'; msg.textContent = r.msg; $('pinInput').select(); }
-    });
-  });
-
   /* ── 화면 전환 ── */
   function show(view) {
     if (configMode) return;
@@ -2074,10 +2013,7 @@ window.NBPix = (function () {
       try { layoutBoard(); } catch (e) { window.nbShowErr('지도 배치', e); }
       try { startWeather(); } catch (e) { window.nbShowErr('날씨', e); }
     }
-    $('v-lock').hidden = true;
-    if (section !== 'teach') dropLock();
-    else if (MODE === 'api' && !teachOpen) lockTeach();
-    else initTeach();
+    if (section === 'teach') initTeach();
     if (view === 'cards') initCards();
   }
   // TV 화면: 아무 곳이나 누르면 전체 화면
@@ -2096,7 +2032,6 @@ window.NBPix = (function () {
     $('demoNote').hidden = true;
     ['check', 'board', 'teach', 'cards'].forEach(function (v) { $('v-' + v).hidden = true; });
     $('topbar').hidden = true;
-    $('v-lock').hidden = true; dropLock();
     document.body.classList.remove('tv');
     $('v-setup').hidden = false;
     $('cfgKey').value = '';
@@ -6740,7 +6675,7 @@ window.NBPix = (function () {
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261226.1921</div>
+<div id="hwVer">버전 261226.1928</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
