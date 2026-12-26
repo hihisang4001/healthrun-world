@@ -773,6 +773,123 @@ tr:last-child td { border-bottom: 0; }
 #cfgKey { letter-spacing:.06em; }
 @media(max-width:650px){ .topbar { gap:5px; } }
 </style>
+<style>
+/* 세계 일주 모양 — QR체크: 도트 게임(시안 A), QR 카드: 탑승권(시안 B). 교사용 현황판은 바꾸지 않는다 */
+@font-face { font-family: 'Jua'; font-weight: 100 900; font-display: swap; src: url(font/Jua-korean.woff2) format('woff2'); }
+@font-face { font-family: 'Jua'; font-weight: 100 900; font-display: swap; src: url(font/Jua-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+
+/* ── QR체크 ── */
+#v-check {
+  --ink: #4a2c1a; --ink-soft: #6d4c31; --paper: #8fd0f2; --card: #fff4d6; --rule: #d79a52;
+  --turf: #1d7f57; --turf-soft: #dcefd2; --track: #c4432b; --track-deep: #7c2a1a;
+  --display: 'Jua', 'Malgun Gothic', sans-serif; --body: 'Jua', 'Malgun Gothic', sans-serif;
+  font-family: var(--body); color: var(--ink);
+}
+body[data-view="check"] { background: #8fd0f2; }
+body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #c4432b; border-bottom: 5px solid #4a2c1a; font-family: 'Jua', sans-serif; }
+
+/* 시작 화면 */
+#v-check .seg button, #v-check .sc { background: #fff4d6; border: 4px solid #4a2c1a; border-radius: 6px; box-shadow: inset 0 0 0 4px #d79a52; }
+#v-check .seg button[aria-pressed="true"] { background: #ffd23c; color: #4a2c1a; }
+#v-check .seg button[aria-pressed="true"] small { color: #4a2c1a; }
+#v-check .go { border: 5px solid #4a2c1a; border-radius: 8px; box-shadow: inset 0 0 0 4px #e8765f, 0 6px 0 #4a2c1a; font-weight: 400; }
+#v-check .field > span, #v-check .infoline, #v-check #syncSummary { color: #3b2414; }
+#v-check .st-pic.art { border: 4px solid #4a2c1a; border-radius: 4px; }
+#v-check .st-bar .bar, #v-check .st-bar .bar i { border-radius: 0; }
+
+/* 달리는 중 */
+#runPanel .run-foot { background: #fff4d6; border-color: #4a2c1a; border-width: 5px 0 0; font-size: 15px; }
+#runPanel.cb .run-foot { border-width: 0 0 5px; }
+#runPanel .run-foot button { background: #fff; border: 3px solid #4a2c1a; border-radius: 6px; }
+#runPanel .run-foot button.holding { background: var(--bad); color: #fff; }
+#runPanel .pill { border-radius: 4px; border: 2px solid #4a2c1a; }
+#runPanel .pill.place { background: #1d7f57; color: #fff; }
+#runPanel .pill.place.gym { background: #5B3A9A; }
+#runPanel .rs-school { background: #c4432b; color: #fff4d6; border: 4px solid #4a2c1a; border-radius: 4px; font-weight: 400; }
+#runPanel .rs-school b { color: #ffd23c; }
+#runPanel .rs-g { border: 3px solid #4a2c1a; border-radius: 4px; box-shadow: inset 0 0 0 2px #d79a52; }
+#runPanel .rs-g.pulse { background: #ffd23c; }
+#runPanel #reader { border: 6px solid #4a2c1a; border-radius: 4px; box-shadow: 0 0 0 5px #ffd23c, 0 0 0 10px #4a2c1a; margin-bottom: 8px; }
+#runPanel.cb .run-cam::before { color: #3b2414; font-weight: 400; margin-bottom: 14px; }
+#runPanel .fbstack:not(:empty) { background: #8fd0f2; }
+
+/* 기다릴 때 + 결과 판 */
+#runPanel .fb { border: 5px solid #4a2c1a; border-radius: 6px; box-shadow: inset 0 0 0 5px #d79a52; background: #fff4d6; color: #4a2c1a; }
+#runPanel .fb.idle::before { content: ''; width: clamp(80px, 22vw, 180px); aspect-ratio: 160 / 99; background: url(img/plane.png) center / contain no-repeat; image-rendering: pixelated; margin-bottom: 8px; }
+#runPanel .fb.idle .big { color: #4a2c1a; }
+#runPanel .fb.warn { background: #ffd23c; color: #4a2c1a; }
+#runPanel .fb.bad { background: #c4432b; color: #fff4d6; }
+#runPanel .fb .big, #runPanel .fb .laps, #runPanel .fb .sub, #runPanel .fb .rule .rt { font-weight: 400; }
+
+#runPanel .fb.card.ok, #runPanel .fb.card.kickoff {
+  background: #fff4d6; color: #4a2c1a; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto;
+  align-content: center; justify-items: start; column-gap: 12px; row-gap: 4px; padding: 14px 22px; text-align: left;
+}
+.hw-ribbon { grid-column: 1 / -1; justify-self: center; background: #c4432b; color: #fff4d6; border: 4px solid #4a2c1a; font-size: clamp(18px, 4vw, 30px); line-height: 1.2; padding: 2px 22px; white-space: nowrap; }
+.kickoff .hw-ribbon { background: #2d6cc8; }
+.gym .hw-ribbon { background: #5B3A9A; }
+.hw-line { grid-column: 1; display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 100%; justify-self: stretch; }
+#runPanel .fb.card.ok .hw-line .big, #runPanel .fb.card.kickoff .hw-line .big { min-width: 0; white-space: nowrap; overflow: hidden; font-size: clamp(42px, 11vw, 92px); line-height: 1.1; }
+.hw-grade { flex: none; color: #fff; border: 3px solid #4a2c1a; border-radius: 4px; padding: 0 10px; font-size: clamp(15px, 3vw, 22px); line-height: 1.4; }
+#runPanel .fb.card.ok .laps { grid-column: 1; margin: 0; color: #c4432b; font-size: clamp(24px, 5.6vw, 44px); line-height: 1.15; }
+#runPanel .fb.card.ok.gym .laps { color: #5B3A9A; }
+#runPanel .fb.card .laps .conv { font-family: inherit; }
+#runPanel .fb.card.kickoff .sub { grid-column: 1; margin: 0; font-size: clamp(16px, 3.6vw, 26px); }
+.hw-kid { grid-column: 2; grid-row: 2 / span 3; align-self: center; width: clamp(104px, 23vw, 196px); height: auto; aspect-ratio: 300 / 320; image-rendering: pixelated; }
+.hw-coins { grid-column: 1; display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.hw-coins span { display: flex; align-items: center; justify-content: center; width: clamp(30px, 6vw, 46px); aspect-ratio: 1; border-radius: 50%; background: #ffd23c; border: 4px solid #4a2c1a; font-size: clamp(15px, 3vw, 22px); }
+.hw-coins span.off { background: #eadfc0; color: #a8946a; border-color: #b7a47c; }
+.hw-coins span.new { width: clamp(40px, 8vw, 62px); font-size: clamp(20px, 4vw, 30px); box-shadow: 0 0 0 6px rgba(255, 210, 60, .55); }
+.hw-leg { grid-column: 1 / -1; justify-self: stretch; margin-top: 8px; font-size: clamp(15px, 3vw, 22px); }
+.hw-leg .t { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
+.hw-leg .t b { font-weight: 400; color: #c4432b; }
+.hw-track { position: relative; height: 22px; margin-top: 10px; border: 4px solid #4a2c1a; background: repeating-linear-gradient(90deg, #8a5a34 0 30px, #7a4d2b 30px 34px); }
+.hw-track i { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, #1bbf8a 0 30px, #17a577 30px 34px); }
+.hw-track img { position: absolute; top: 50%; width: 62px; transform: translate(-50%, -62%); image-rendering: pixelated; }
+.hw-plus { display: none; }
+#runPanel .fb.card.kickoff .rule { grid-column: 1 / -1; justify-self: stretch; margin-top: 6px; background: #2d6cc8; color: #fff; border: 4px solid #4a2c1a; border-radius: 4px; padding: 6px 14px 8px; text-align: center; }
+#runPanel .fb.card.kickoff.gym .rule { background: #5B3A9A; }
+#runPanel .fb.card.ok .rule { grid-column: 1 / -1; justify-self: stretch; margin-top: 6px; background: #ffd23c; border: 4px solid #4a2c1a; border-radius: 4px; padding: 4px 12px; font-size: clamp(20px, 4.4vw, 34px); text-align: center; }
+
+/* 두 장 이상: 한 줄 모양 — 캐릭터 · 이름과 바퀴 · +1 */
+#runPanel .fbstack.half .card.ok, #runPanel .fbstack.half .card.kickoff { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; padding: 6px 18px; row-gap: 0; }
+#runPanel .fbstack.half .card .hw-ribbon, #runPanel .fbstack.half .card .hw-coins, #runPanel .fbstack.half .card .hw-leg { display: none; }
+#runPanel .fbstack.half .card .hw-kid { grid-column: 1; grid-row: 1 / span 2; width: clamp(72px, 15vw, 124px); }
+#runPanel .fbstack.half .card .hw-line { grid-column: 2; grid-row: 1; align-self: end; }
+#runPanel .fbstack.half .card.ok .hw-line .big, #runPanel .fbstack.half .card.kickoff .hw-line .big { font-size: clamp(36px, 8.4vw, 68px); }
+#runPanel .fbstack.half .card.ok .laps, #runPanel .fbstack.half .card.kickoff .sub { grid-column: 2; grid-row: 2; align-self: start; margin: 0; font-size: clamp(18px, 4.2vw, 32px); }
+#runPanel .fbstack.half .card .hw-plus { display: flex; grid-column: 3; grid-row: 1 / span 2; align-self: center; align-items: center; justify-content: center; width: clamp(56px, 12vw, 92px); aspect-ratio: 1; border-radius: 50%; background: #ffd23c; border: 5px solid #4a2c1a; font-size: clamp(22px, 5vw, 38px); box-shadow: 0 0 0 6px rgba(255, 210, 60, .55); }
+#runPanel .fbstack.half .card.kickoff .hw-plus { background: #2d6cc8; color: #fff; font-size: clamp(17px, 3.6vw, 28px); }
+#runPanel .fbstack.half .card .rule { grid-column: 1 / -1; grid-row: auto; margin-top: 4px; }
+
+/* ── QR 카드: 탑승권 ── */
+#v-cards { --display: 'Jua', 'Malgun Gothic', sans-serif; font-family: 'Jua', 'Malgun Gothic', sans-serif; }
+#v-cards .qcard { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 11mm minmax(0, 1fr); align-items: stretch; padding: 0; gap: 0; background: #fff; color: #0b2a5b; border: .6mm solid var(--gc); }
+.bp-head { display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 0 4mm; background: var(--gc); color: var(--gi); font-size: 17px; white-space: nowrap; }
+.bp-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
+.bp-info { display: flex; flex-direction: column; justify-content: center; padding: 0 2mm 0 4mm; min-width: 0; line-height: 1.2; }
+.bp-info small { font-size: 11px; color: #6b7f9e; }
+#v-cards .qcard .nm { font-size: 32px; line-height: 1.15; white-space: nowrap; overflow: hidden; }
+#v-cards .qcard .nm.long { font-size: 23px; }
+.bp-way { display: flex; align-items: center; gap: 1.5mm; margin-top: 3mm; font-size: 16px; white-space: nowrap; }
+.bp-way img { width: 11mm; height: auto; image-rendering: pixelated; }
+#v-cards .qcard .code { font-size: 12px; color: #6b7f9e; margin-top: 3mm; }
+#v-cards .qcard .qrbox { display: flex; align-items: center; padding: 0 2.5mm; border-left: .6mm dashed #b7c7dd; border-radius: 0; }
+/* 휴대폰으로 보기: 같은 모양을 화면 높이에 맞춰 크게 */
+#v-cards .pv-card .qcard { grid-template-rows: auto minmax(0, 1fr); border-width: .9vh; padding: 0; gap: 0; }
+#v-cards .pv-card .bp-head { font-size: 5vh; padding: 1.8vh 3vh; }
+#v-cards .pv-card .bp-info { padding: 0 1.5vh 0 3vh; }
+#v-cards .pv-card .bp-info small { font-size: 3vh; }
+#v-cards .pv-card .nm { font-size: 11vh; }
+#v-cards .pv-card .nm.long { font-size: 8vh; }
+#v-cards .pv-card .bp-way { font-size: 4.4vh; margin-top: 2vh; gap: 1vh; }
+#v-cards .pv-card .bp-way img { width: 8vh; }
+#v-cards .pv-card .code { font-size: 3.4vh; margin-top: 2vh; }
+#v-cards .pv-card .qrbox { padding: 0 1.6vh; border-radius: 0; }
+#v-cards .gchip { display: inline; background: none; color: inherit; font-size: inherit; padding: 0; margin: 0; border-radius: 0; }
+@media print { #hwVer { display: none; } }
+</style>
+<script src="kids.js" defer></script>
 </head>
 <body>
 
@@ -1872,7 +1989,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261226.1929';  // sw.js의 VERSION과 일치
+  var APP_VER = '261226.1950';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -1942,7 +2059,7 @@ window.NBPix = (function () {
   }
 
   /* ── 서버 호출 ── */
-  var WORLD = [["내북초", 0], ["베이징", 1], ["하노이", 2], ["시엠레아프", 31], ["싱가포르", 3], ["말레", 4], ["아그라", 5], ["사마르칸트", 32], ["두바이", 6], ["카이로", 7], ["나이로비", 8], ["안타나나리보", 9], ["케이프타운", 10], ["마라케시", 11], ["파리", 12], ["아테네", 13], ["로바니에미", 14], ["레이캬비크", 15], ["뉴욕", 16], ["밴프", 17], ["멕시코시티", 18], ["아바나", 19], ["갈라파고스", 20], ["쿠스코", 21], ["리우데자네이루", 22], ["부에노스아이레스", 23], ["세종과학기지", 24], ["오클랜드", 25], ["난디", 26], ["시드니", 27], ["세부", 28], ["도쿄", 29], ["서울", 30]];
+  var WORLD = [["내북초", 0, "대한민국"], ["베이징", 1, "중국"], ["하노이", 2, "베트남"], ["시엠레아프", 31, "캄보디아"], ["싱가포르", 3, "싱가포르"], ["말레", 4, "몰디브"], ["아그라", 5, "인도"], ["사마르칸트", 32, "우즈베키스탄"], ["두바이", 6, "아랍에미리트"], ["카이로", 7, "이집트"], ["나이로비", 8, "케냐"], ["안타나나리보", 9, "마다가스카르"], ["케이프타운", 10, "남아프리카 공화국"], ["마라케시", 11, "모로코"], ["파리", 12, "프랑스"], ["아테네", 13, "그리스"], ["로바니에미", 14, "핀란드"], ["레이캬비크", 15, "아이슬란드"], ["뉴욕", 16, "미국"], ["밴프", 17, "캐나다"], ["멕시코시티", 18, "멕시코"], ["아바나", 19, "쿠바"], ["갈라파고스", 20, "에콰도르"], ["쿠스코", 21, "페루"], ["리우데자네이루", 22, "브라질"], ["부에노스아이레스", 23, "아르헨티나"], ["세종과학기지", 24, "남극"], ["오클랜드", 25, "뉴질랜드"], ["난디", 26, "피지"], ["시드니", 27, "오스트레일리아"], ["세부", 28, "필리핀"], ["도쿄", 29, "일본"], ["서울", 30, "대한민국"]];
   function worldRoute(trackM) {
     var w = load('world-test', null), per = w && w.per > 0 ? w.per : 240;
     return WORLD.map(function (c, i) { return { name: c[0], km: i * per * (trackM || 320) / 1000 }; });
@@ -1997,6 +2114,7 @@ window.NBPix = (function () {
     if (S.running && view !== 'check') { stopRun(); }
     if (view === 'tv') { location.replace('tv.html'); return; }
     S.view = view;
+    document.body.setAttribute('data-view', view);
     var tv = view === 'tv';
     if (!tv) closeFullMap();
     document.body.classList.toggle('tv', tv);
@@ -2449,7 +2567,7 @@ window.NBPix = (function () {
       : CHEERS[Math.floor(Math.random() * CHEERS.length)];
     // 오늘 강당에서 찍은 게 있으면 운동장 기준도 작게 (TV 현황판은 운동장 기준이라 숫자가 달라 보여서)
     var conv = t.gn > 0 ? '운동장으로 치면 ' + (t.tn + t.gn) + '바퀴' : '';
-    feedback(gym ? 'ok cho gym' : 'ok cho', p.name, '', { laps: '오늘 ' + lapsToday + '바퀴째', conv: conv, rule: stop ? '🎉 ' + esc(stop) + '에 도착했어요!' : '' });   // 바퀴 카드: 운동장 초록, 강당 보라
+    feedback(gym ? 'ok gym' : 'ok', p.name, '', { laps: '오늘 ' + lapsToday + '바퀴째', conv: conv, n: lapsToday, rule: stop ? '🎉 ' + esc(stop) + '에 도착했어요!' : '' });   // 바퀴 카드: 운동장 초록, 강당 보라
     beep(stop ? 'win' : 'ok');    renderToday(gradeOf(p));   // 찍은 학생의 학년 칸이 잠깐 커진다
   }
 
@@ -2555,6 +2673,62 @@ window.NBPix = (function () {
      1장 = 카메라 위 전체 / 2장 = 반 높이 2장(카메라 그대로) / 3장 = 반 높이 3장(카메라를 한 장만큼 줄임) / 4장 = 카메라를 숨기고 전체 화면.
      새 카드는 아래(카메라 쪽)에서 올라오며 앞 카드를 밀어 올린다 */
   var CARD_MS = 5000, CARD_GAP_MS = 1000, CARD_MAX = 4;   // 카드는 5초, 앞 카드가 사라진 뒤에도 1초는 남는다
+  /* ── 세계 일주 모양: 결과 판에 캐릭터·바퀴 동전·다음 도시를 붙인다 ── */
+  function hwKidIndex(id) {   // 학생용 현황판과 같은 순서(학년, 번호)라 두 화면의 캐릭터가 같다
+    var all = ((S.confirmed && S.confirmed.roster) || S.roster).slice().sort(function (a, b) {
+      return (parseInt(a.grade) || 0) - (parseInt(b.grade) || 0) || String(a.id).localeCompare(String(b.id));
+    });
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return i;
+    return 0;
+  }
+  function hwEl(tag, cls, html) { var e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; return e; }
+  function hwCoins(n, step) {   // 지금 바퀴를 가운데 두고 동전 5개
+    var first = n - step * Math.min(2, Math.ceil(n / step) - 1), h = '';
+    for (var i = 0, v = first; i < 5; i++, v += step) h += '<span class="' + (v === n ? 'new' : v > n ? 'off' : '') + '">' + v + '</span>';
+    return h;
+  }
+  function hwLeg() {
+    var route = S.route || [], p = journeyProgress(route, schoolM(), S.settings.trackM || 320);
+    if (!p) return '';
+    var to = WORLD.filter(function (c) { return c[0] === route[p.next].name; }).pop();
+    var name = to && to[2] && to[0].indexOf(to[2]) < 0 ? to[2] + ' ' + to[0] : route[p.next].name;
+    return '<div class="t"><span>' + (p.done ? '세계 일주 완주!' : '다음은 ' + esc(name)) + '</span><b>' + (p.done ? '' : p.laps + '바퀴 남음') + '</b></div>' +
+      '<div class="hw-track"><i style="width:' + p.pct + '%"></i><img src="img/plane.png" alt="" style="left:' + Math.max(5, Math.min(95, p.pct)) + '%"></div>';
+  }
+  function hwDecorate(card, kind, info) {
+    var ok = /(^| )ok( |$)/.test(kind), kick = /kickoff/.test(kind), gym = /gym/.test(kind);
+    if (!ok && !kick) return;   // '방금 찍었어요'·'모르는 카드'는 색만 바꾼다
+    var id = card.getAttribute('data-id'), p = S.byId[id], g = p ? gradeOf(p) : '';
+    var big = card.querySelector('.big');
+    card.insertBefore(hwEl('div', 'hw-ribbon', kick ? '출발!' : gym ? '찰칵! 다섯 바퀴 더!' : '찰칵! 한 바퀴 더!'), card.firstChild);
+    var line = hwEl('div', 'hw-line');
+    card.insertBefore(line, big); line.appendChild(big);
+    if (g) { var chip = hwEl('span', 'hw-grade'); chip.textContent = g + '학년'; chip.style.background = GRADE_COLORS[Number(g)] || '#5A6660'; if (Number(g) === 3) chip.style.color = '#2A2000'; line.appendChild(chip); }
+    var kid = hwEl('canvas', 'hw-kid');
+    kid.width = 300; kid.height = 320; kid.setAttribute('aria-hidden', 'true');
+    kid.setAttribute('data-i', hwKidIndex(id)); kid.setAttribute('data-m', ok ? 'cheer' : 'idle');
+    card.appendChild(kid);
+    if (window.HwKids) window.HwKids.draw(kid, +kid.getAttribute('data-i'), kid.getAttribute('data-m'), performance.now());
+    card.appendChild(hwEl('div', 'hw-plus', ok ? '+' + (gym ? 5 : 1) : '출발'));
+    if (ok && info.n > 0) card.appendChild(hwEl('div', 'hw-coins', hwCoins(info.n, gym ? 5 : 1)));
+    var leg = ok ? hwLeg() : '';
+    if (leg) card.appendChild(hwEl('div', 'hw-leg', leg));
+  }
+  var hwRaf = 0;
+  function hwAnim() {
+    if (hwRaf) return;
+    var last = -1e9;
+    (function tick(now) {
+      var list = document.querySelectorAll('#fbStack canvas.hw-kid');
+      if (!list.length) { hwRaf = 0; return; }
+      if (window.HwKids && now - last > 140) {
+        last = now;
+        Array.prototype.forEach.call(list, function (c) { window.HwKids.draw(c, +c.getAttribute('data-i'), c.getAttribute('data-m'), now); });
+      }
+      hwRaf = requestAnimationFrame(tick);
+    })(performance.now());
+  }
+
   function feedback(kind, big, sub, info) {
     info = info || {};
     var st = $('fbStack');
@@ -2568,16 +2742,19 @@ window.NBPix = (function () {
     // 바퀴 카드: 초코는 둥근 창문 안 흙길 산책로를 달린다 (풍경·날씨는 창문 안에만, 말풍선은 창문 위)
     if (info.choco) h += '<div class="choco"><div class="bub">' + esc(info.choco) + '</div><div class="win"><canvas class="scene" aria-hidden="true"></canvas><img class="fbdog" alt="초코"></div></div>';
     card.innerHTML = h;
+    hwDecorate(card, kind, info);
     if (info.choco) { card.classList.add('scenic'); card._scene = { born: performance.now(), seed: Math.random() * 1000, parts: [] }; }
     // 4장이 넘으면 가장 오래된 카드부터 뺀다 (카메라가 숨어 있을 땐 읽지 않아서 보통은 생기지 않음)
     var cards = st.querySelectorAll('.card:not(.out)');
     if (cards.length >= CARD_MAX) removeCard(cards[0], true);
     card.style.height = '0px'; card.style.opacity = '0';
+    if (!st.querySelector('.card')) S.topH = 0;
     st.appendChild(card);
     layoutCards();
     card.getBoundingClientRect();   // 시작 모양을 확정한 뒤 크기를 바꿔야 올라오는 움직임이 보인다
     card.style.opacity = '';
     layoutCards();
+    hwAnim();
     startDogAnim();
     startScenes();   // 카드를 화면에 붙인 뒤에 시작해야 첫 카드도 풍경이 그려진다
     card._born = Date.now();
@@ -5592,17 +5769,13 @@ window.NBPix = (function () {
   }
   // 카드 한 장 (인쇄 카드와 휴대폰으로 보기가 같이 쓴다)
   function cardHTML(p) {
-    var g = gradeOf(p);
-    var c = GRADE_COLORS[Number(g)] || '#5A6660';
-    // 노란색(3학년) 위에는 흰 글씨가 잘 안 보여서 진한 글씨
+    var g = gradeOf(p), c = GRADE_COLORS[Number(g)] || '#5A6660';
     var ink = Number(g) === 3 ? '#2A2000' : '#fff';
-    var style = '--gc:' + c + ';--gt:' + c + '1F;--gi:' + ink;
-    return '<div class="qcard" data-id="' + esc(p.id) + '" style="' + style + '"><div>' +
-      (g ? '<span class="gchip">' + esc(g) + '학년</span>' : '') +
-      '<div class="school">내북초 아침 건강달리기</div>' +
-      '<div class="nm">' + esc(p.name) + '</div>' +
-      '<div class="code">' + esc(p.id) + '</div></div>' +
-      '<div class="qrbox">' + qrSvg(p.id) + '</div></div>';
+    return '<div class="qcard" data-id="' + esc(p.id) + '" style="--gc:' + c + ';--gi:' + ink + '">' +
+      '<div class="bp-head"><span>세계 일주 탑승권</span>' + (g ? '<span class="gchip">' + esc(g) + '학년</span>' : '') + '</div>' +
+      '<div class="bp-body"><div class="bp-info"><small>탑승객</small><div class="nm' + (String(p.name).length > 4 ? ' long' : '') + '">' + esc(p.name) + '</div>' +
+      '<div class="bp-way">내북초<img src="img/plane.png" alt="">세계</div><div class="code">번호 ' + esc(p.id) + '</div></div>' +
+      '<div class="qrbox">' + qrSvg(p.id) + '</div></div></div>';
   }
 
   /* ── 휴대폰으로 보기: 카드를 잃어버린 학생이 휴대폰 화면의 QR을 바로 찍게 ──
@@ -5662,7 +5835,7 @@ window.NBPix = (function () {
     var card = $('pvCard').querySelector('.qcard'), svg = card && card.querySelector('svg'); if (!svg) return;
     svg.style.width = svg.style.height = '40px';
     var cs = getComputedStyle(card), box = card.querySelector('.qrbox'), bs = getComputedStyle(box);
-    var h = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(bs.paddingTop) * 2;
+    var h = card.querySelector('.bp-body').clientHeight - 2.4 * window.innerHeight / 100;
     svg.style.width = svg.style.height = Math.max(120, Math.floor(h)) + 'px';
   }
   // 휴대폰이 가로로 다 돌아간 뒤에도 다시 맞춘다 (돌아가는 데 시간이 걸려서 몇 번 나눠서)
@@ -6675,7 +6848,7 @@ window.NBPix = (function () {
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261226.1929</div>
+<div id="hwVer">버전 261226.1950</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
