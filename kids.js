@@ -116,12 +116,15 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
     return new Promise(function (r) { var i = new Image(); i.onload = i.onerror = r; i.src = DATA[k]; img[k] = i; });
   })).then(function () { ready = true; });
   var lookOf = function (i) { return i < CREW.length ? CREW[i].look : Object.assign({}, CREW[i % CREW.length].look, { color: COL[(i * 7 + 4) % COL.length] }); };
+  // 달리는 모습. stamp() 와 같은 자리에 그리되 땀방울·흙먼지 그림은 뺀다(알아보기 어렵다는 의견)
   window.HwKids = {
-    draw: function (canvas, i, mode, t) {
+    draw: function (canvas, i, t) {
       if (!ready) return;
-      var x = canvas.getContext('2d'), sc = Math.min(canvas.width / 400, canvas.height / 440);
+      var x = canvas.getContext('2d'), sc = Math.min(canvas.width / 360, canvas.height / 440);
+      var cx = canvas.width / 2, foot = canvas.height - 14, F = frameAt(t, 'run', 0, ''), o = compose(lookOf(i), F.p, F.f, F.dh, F.sw, 1);
       x.clearRect(0, 0, canvas.width, canvas.height); x.imageSmoothingEnabled = false;
-      stamp(x, lookOf(i), t, mode, 0, canvas.width / 2, canvas.height - 10, sc, mode === 'cheer' ? '' : 'smile');
+      x.fillStyle = 'rgba(60,40,20,.28)'; x.beginPath(); x.ellipse(cx, foot, 96 * sc * (1 + F.bob / 90), 17 * sc, 0, 0, 7); x.fill();
+      x.drawImage(o, Math.round(cx - M.CX * sc), Math.round(foot - (M.BOT + PAD - F.bob) * sc), Math.round(W * sc), Math.round(H * sc));
     }
   };
 })();

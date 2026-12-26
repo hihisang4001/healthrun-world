@@ -815,77 +815,134 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 
 /* 기다릴 때 + 결과 판 */
 #runPanel .fb { border: 5px solid #4a2c1a; border-radius: 6px; box-shadow: inset 0 0 0 5px #d79a52; background: #fff4d6; color: #4a2c1a; }
-#runPanel .fb.idle::before { content: ''; width: clamp(80px, 22vw, 180px); aspect-ratio: 160 / 99; background: url(img/plane.png) center / contain no-repeat; image-rendering: pixelated; margin-bottom: 8px; }
+#runPanel .fb.idle::before { content: ''; width: clamp(140px, 44vw, 360px); aspect-ratio: 320 / 154; background: url(img/plane.png) center / contain no-repeat; image-rendering: pixelated; margin-bottom: 8px; }
 #runPanel .fb.idle .big { color: #4a2c1a; }
 #runPanel .fb.warn { background: #ffd23c; color: #4a2c1a; }
 #runPanel .fb.bad { background: #c4432b; color: #fff4d6; }
 #runPanel .fb .big, #runPanel .fb .laps, #runPanel .fb .sub, #runPanel .fb .rule .rt { font-weight: 400; }
 
-#runPanel .fb.card.ok, #runPanel .fb.card.kickoff {
-  background: #fff4d6; color: #4a2c1a; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto;
-  align-content: center; justify-items: start; column-gap: 12px; row-gap: 4px; padding: 14px 22px; text-align: left;
+/* 결과 판: 크기를 판의 높이(cqh)·너비(cqw)에 맞춰, 어느 화면에서나 꽉 차게 */
+#runPanel .fb.card.hw {
+  container-type: size; display: grid; padding: 10px; gap: 0 8px; text-align: left; justify-items: stretch; align-items: stretch; align-content: stretch; justify-content: stretch;
+  grid-template-columns: minmax(0, 1fr) 43%; grid-template-rows: auto minmax(0, 1fr) auto;
 }
-.hw-ribbon { grid-column: 1 / -1; justify-self: center; background: #c4432b; color: #fff4d6; border: 4px solid #4a2c1a; font-size: clamp(18px, 4vw, 30px); line-height: 1.2; padding: 2px 22px; white-space: nowrap; }
+#runPanel .fb.card.hw.ok, #runPanel .fb.card.hw.kickoff { background: #fff4d6; color: #4a2c1a; }
+.fb.card.hw > * { min-width: 0; min-height: 0; }
+.hw-head { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 2cqw; padding: 1cqh 2cqw 0; }
+.hw-ribbon { background: #c4432b; color: #fff4d6; border: 4px solid #4a2c1a; font-size: min(6.6cqh, 4.6cqw); line-height: 1.25; padding: 0 2.4cqw; white-space: nowrap; }
 .kickoff .hw-ribbon { background: #2d6cc8; }
 .gym .hw-ribbon { background: #5B3A9A; }
-.hw-line { grid-column: 1; display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 100%; justify-self: stretch; }
-#runPanel .fb.card.ok .hw-line .big, #runPanel .fb.card.kickoff .hw-line .big { min-width: 0; white-space: nowrap; overflow: hidden; font-size: clamp(42px, 11vw, 92px); line-height: 1.1; }
-.hw-grade { flex: none; color: #fff; border: 3px solid #4a2c1a; border-radius: 4px; padding: 0 10px; font-size: clamp(15px, 3vw, 22px); line-height: 1.4; }
-#runPanel .fb.card.ok .laps { grid-column: 1; margin: 0; color: #c4432b; font-size: clamp(24px, 5.6vw, 44px); line-height: 1.15; }
-#runPanel .fb.card.ok.gym .laps { color: #5B3A9A; }
-#runPanel .fb.card .laps .conv { font-family: inherit; }
-#runPanel .fb.card.kickoff .sub { grid-column: 1; margin: 0; font-size: clamp(16px, 3.6vw, 26px); }
-.hw-kid { grid-column: 2; grid-row: 2 / span 3; align-self: center; width: clamp(104px, 23vw, 196px); height: auto; aspect-ratio: 300 / 320; image-rendering: pixelated; }
-.hw-coins { grid-column: 1; display: flex; align-items: center; gap: 10px; margin-top: 4px; }
-.hw-coins span { display: flex; align-items: center; justify-content: center; width: clamp(30px, 6vw, 46px); aspect-ratio: 1; border-radius: 50%; background: #ffd23c; border: 4px solid #4a2c1a; font-size: clamp(15px, 3vw, 22px); }
+.hw-grade { flex: none; color: #fff; border: 3px solid #4a2c1a; border-radius: 4px; padding: 0 1.4cqw; font-size: min(6cqh, 3.8cqw); line-height: 1.35; white-space: nowrap; }
+.hw-line .hw-grade { display: none; }
+.hw-info { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 2cqw; }
+.hw-line { display: flex; align-items: center; gap: 2cqw; }
+#runPanel .fb.card.hw .big { min-width: 0; white-space: nowrap; overflow: hidden; font-size: min(22.4cqh, 15.5cqw); line-height: 1.08; }
+#runPanel .fb.card.hw.hw-tight .big { font-size: min(19cqh, 13cqw); }   /* 알림 상자·환산 줄이 함께 있을 때 */
+#runPanel .fb.card.hw .laps { margin: 0; color: #c4432b; font-size: min(10cqh, 6.4cqw); line-height: 1; white-space: nowrap; }
+#runPanel .fb.card.hw.gym .laps { color: #5B3A9A; }
+.hw.gym .hw-coins { display: none; }   /* 강당은 '운동장으로 치면 N바퀴' 줄을 보여 준다 */
+.hw .laps em { font-style: normal; font-size: 2em; margin: 0 .08em; animation: hwPop .5s ease-out .1s both; display: inline-block; }
+#runPanel .fb.card.hw .laps .conv { font-family: inherit; font-size: .5em; }
+#runPanel .fb.card.hw .sub { margin: 0; font-size: min(7.6cqh, 4.6cqw); line-height: 1.25; word-break: keep-all; }
+.hw-coins { display: flex; align-items: center; gap: 1.4cqw; }
+.hw-coins span { display: flex; align-items: center; justify-content: center; width: min(8.4cqh, 6.4cqw); aspect-ratio: 1; border-radius: 50%; background: #ffd23c; border: 4px solid #4a2c1a; font-size: min(4.8cqh, 3.3cqw); }
 .hw-coins span.off { background: #eadfc0; color: #a8946a; border-color: #b7a47c; }
-.hw-coins span.new { width: clamp(40px, 8vw, 62px); font-size: clamp(20px, 4vw, 30px); box-shadow: 0 0 0 6px rgba(255, 210, 60, .55); }
-.hw-leg { grid-column: 1 / -1; justify-self: stretch; margin-top: 8px; font-size: clamp(15px, 3vw, 22px); }
-.hw-leg .t { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
+.hw-coins span.new { width: min(11.4cqh, 8.6cqw); font-size: min(6.8cqh, 4.8cqw); box-shadow: 0 0 0 5px rgba(255, 210, 60, .55); animation: hwPop .5s ease-out .25s both; }
+/* 큰 캐릭터: 뒤에 햇살이 돈다 */
+.hw-kidbox { position: relative; grid-column: 2; grid-row: 1 / 4; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.hw-run::before { content: ''; position: absolute; left: 0; right: 0; top: 14%; bottom: 14%; background: repeating-linear-gradient(180deg, transparent 0 7cqh, rgba(233, 178, 60, .75) 7cqh 8.2cqh, transparent 8.2cqh 15cqh); -webkit-mask-image: linear-gradient(90deg, #000 0, #000 16%, transparent 36%, transparent 64%, #000 84%, #000); mask-image: linear-gradient(90deg, #000 0, #000 16%, transparent 36%, transparent 64%, #000 84%, #000); animation: hwDash .45s linear infinite; }
+.hw-run::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7cqh; border-radius: 4px; background: repeating-linear-gradient(115deg, #d9694f 0 26px, #c4432b 26px 52px); animation: hwGround .35s linear infinite; }
+.kickoff .hw-run::before { background: repeating-linear-gradient(180deg, transparent 0 7cqh, rgba(45, 108, 200, .55) 7cqh 8.2cqh, transparent 8.2cqh 15cqh); }
+.gym .hw-run::before { background: repeating-linear-gradient(180deg, transparent 0 7cqh, rgba(91, 58, 154, .5) 7cqh 8.2cqh, transparent 8.2cqh 15cqh); }
+.hw-kid { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; image-rendering: pixelated; }
+/* 비행기가 나는 하늘 (배경은 다음 도시 그림) */
+.hw-leg { grid-column: 1; grid-row: 3; height: 32cqh; position: relative; border: 4px solid #4a2c1a; border-radius: 6px; overflow: hidden; background: linear-gradient(rgba(232, 246, 255, .78), rgba(232, 246, 255, .25)), var(--city, none) center 62% / cover, #bfe6fb; display: flex; flex-direction: column; }
+.hw-leg .t { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1.4cqw; padding: .4cqh 1.4cqw 0; line-height: 1.2; font-size: min(5.6cqh, 3.4cqw); white-space: nowrap; color: #4a2c1a; text-shadow: 0 0 6px #fff, 0 0 3px #fff; }
 .hw-leg .t b { font-weight: 400; color: #c4432b; }
-.hw-track { position: relative; height: 22px; margin-top: 10px; border: 4px solid #4a2c1a; background: repeating-linear-gradient(90deg, #8a5a34 0 30px, #7a4d2b 30px 34px); }
+.hw-sky { position: relative; flex: 1; min-height: 0; }
+.hw-track { position: absolute; left: 0; right: 0; bottom: 0; height: min(5cqh, 26px); border-top: 4px solid #4a2c1a; background: repeating-linear-gradient(90deg, #8a5a34 0 30px, #7a4d2b 30px 34px); }
 .hw-track i { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, #1bbf8a 0 30px, #17a577 30px 34px); }
-.hw-track img { position: absolute; top: 50%; width: 62px; transform: translate(-50%, -62%); image-rendering: pixelated; }
+.hw-sky img { position: absolute; bottom: min(1cqh, 6px); height: 22cqh; width: 45.7cqh; image-rendering: pixelated; left: calc(1cqw + (100% - 2cqw - 45.7cqh) * var(--at)); filter: drop-shadow(0 5px 3px rgba(40, 60, 90, .35)); animation: hwFly .9s ease-out both, hwBob 1.2s ease-in-out .9s infinite alternate; }
 .hw-plus { display: none; }
-#runPanel .fb.card.kickoff .rule { grid-column: 1 / -1; justify-self: stretch; margin-top: 6px; background: #2d6cc8; color: #fff; border: 4px solid #4a2c1a; border-radius: 4px; padding: 6px 14px 8px; text-align: center; }
-#runPanel .fb.card.kickoff.gym .rule { background: #5B3A9A; }
-#runPanel .fb.card.ok .rule { grid-column: 1 / -1; justify-self: stretch; margin-top: 6px; background: #ffd23c; border: 4px solid #4a2c1a; border-radius: 4px; padding: 4px 12px; font-size: clamp(20px, 4.4vw, 34px); text-align: center; }
-
-/* 두 장 이상: 한 줄 모양 — 캐릭터 · 이름과 바퀴 · +1 */
-#runPanel .fbstack.half .card.ok, #runPanel .fbstack.half .card.kickoff { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; padding: 6px 18px; row-gap: 0; }
-#runPanel .fbstack.half .card .hw-ribbon, #runPanel .fbstack.half .card .hw-coins, #runPanel .fbstack.half .card .hw-leg { display: none; }
-#runPanel .fbstack.half .card .hw-kid { grid-column: 1; grid-row: 1 / span 2; width: clamp(72px, 15vw, 124px); }
-#runPanel .fbstack.half .card .hw-line { grid-column: 2; grid-row: 1; align-self: end; }
-#runPanel .fbstack.half .card.ok .hw-line .big, #runPanel .fbstack.half .card.kickoff .hw-line .big { font-size: clamp(36px, 8.4vw, 68px); }
-#runPanel .fbstack.half .card.ok .laps, #runPanel .fbstack.half .card.kickoff .sub { grid-column: 2; grid-row: 2; align-self: start; margin: 0; font-size: clamp(18px, 4.2vw, 32px); }
-#runPanel .fbstack.half .card .hw-plus { display: flex; grid-column: 3; grid-row: 1 / span 2; align-self: center; align-items: center; justify-content: center; width: clamp(56px, 12vw, 92px); aspect-ratio: 1; border-radius: 50%; background: #ffd23c; border: 5px solid #4a2c1a; font-size: clamp(22px, 5vw, 38px); box-shadow: 0 0 0 6px rgba(255, 210, 60, .55); }
-#runPanel .fbstack.half .card.kickoff .hw-plus { background: #2d6cc8; color: #fff; font-size: clamp(17px, 3.6vw, 28px); }
-#runPanel .fbstack.half .card .rule { grid-column: 1 / -1; grid-row: auto; margin-top: 4px; }
+/* 출발 안내 · 도착 알림 */
+#runPanel .fb.card.hw .rule { margin: 0; border: 4px solid #4a2c1a; border-radius: 6px; text-align: center; padding: .6cqh 1cqw 1cqh; background: #2d6cc8; color: #fff; }
+#runPanel .fb.card.hw.gym .rule { background: #5B3A9A; }
+#runPanel .fb.card.hw.ok .rule { background: #ffd23c; color: #4a2c1a; font-size: min(6.4cqh, 3.8cqw); line-height: 1.25; word-break: keep-all; padding: 1cqh 1cqw; animation: hwPop .6s ease-out both; }
+#runPanel .fb.card.hw .rule .rt { font-size: min(6cqh, 3.6cqw); }
+#runPanel .fb.card.hw.kickoff .sub { display: none; }
+#runPanel .fb.card.hw .rule .rt2 { font-size: min(4.4cqh, 2.8cqw); }
+#runPanel .fb.card.hw .rule .cyc { margin-top: .6cqh; gap: 1.4cqw; }
+#runPanel .fb.card.hw .rule .cyc i { width: min(5cqh, 3.4cqw); height: min(5cqh, 3.4cqw); }
+#runPanel .fb.card.hw .rule .cyc .qr { width: min(9cqh, 6cqw); height: min(9cqh, 6cqw); }
+#runPanel .fb.card.hw .rule .cyc .ar { font-size: min(6cqh, 4cqw); }
+/* 방금 찍었어요 · 모르는 카드: 캐릭터(또는 물음표) 왼쪽, 큰 글씨 오른쪽 */
+#runPanel .fb.card.hw.warn, #runPanel .fb.card.hw.bad { grid-template-columns: 40% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+#runPanel .fb.card.hw.warn .hw-kidbox, #runPanel .fb.card.hw.bad .hw-kidbox { grid-column: 1; grid-row: 1; }
+#runPanel .fb.card.hw.warn .hw-info, #runPanel .fb.card.hw.bad .hw-info { grid-column: 2; grid-row: 1; justify-content: center; gap: 4cqh; text-align: center; }
+#runPanel .fb.card.hw.warn .hw-line, #runPanel .fb.card.hw.bad .hw-line { justify-content: center; }
+#runPanel .fb.card.hw.warn .big, #runPanel .fb.card.hw.bad .big { font-size: min(24cqh, 10cqw); }
+#runPanel .fb.card.hw.warn .sub, #runPanel .fb.card.hw.bad .sub { font-size: min(13cqh, 5.4cqw); }
+.hw-q span { align-self: center; display: flex; align-items: center; justify-content: center; width: min(66cqh, 36cqw); aspect-ratio: 1; border-radius: 50%; background: #fff4d6; color: #c4432b; border: 6px solid #4a2c1a; font-size: min(48cqh, 26cqw); }
+/* 두 장 이상: 캐릭터 · 이름/바퀴/비행기 · +1 */
+#runPanel .fbstack.half .card.hw.ok, #runPanel .fbstack.half .card.hw.kickoff { grid-template-columns: 30% minmax(0, 1fr) 18%; grid-template-rows: minmax(0, 1fr) auto; padding: 6px 10px; }
+#runPanel .fbstack.half .card.hw .hw-head, #runPanel .fbstack.half .card.hw .hw-coins { display: none; }
+#runPanel .fbstack.half .card.hw.ok .hw-kidbox, #runPanel .fbstack.half .card.hw.kickoff .hw-kidbox { grid-column: 1; grid-row: 1 / 3; }
+#runPanel .fbstack.half .card.hw.ok .hw-info, #runPanel .fbstack.half .card.hw.kickoff .hw-info { grid-column: 2; grid-row: 1; justify-content: space-evenly; padding: 0 1cqw; }
+#runPanel .fbstack.half .card.hw .hw-line .hw-grade { display: inline; font-size: min(11cqh, 3.6cqw); }
+#runPanel .fbstack.half .card.hw.ok .big, #runPanel .fbstack.half .card.hw.kickoff .big { font-size: min(30cqh, 10cqw); }
+#runPanel .fbstack.half .card.hw.ok .laps { font-size: min(14cqh, 5.4cqw); }
+#runPanel .fbstack.half .card.hw.ok .laps em { font-size: 1.6em; }
+#runPanel .fbstack.half .card.hw.kickoff .sub { display: none; }
+#runPanel .fbstack.half .card.hw.kickoff .rule { padding: .4cqh 1cqw; }
+#runPanel .fbstack.half .card.hw.kickoff .rule .rt { font-size: min(10cqh, 3.3cqw); white-space: nowrap; }
+#runPanel .fbstack.half .card.hw.kickoff .rule .rt2, #runPanel .fbstack.half .card.hw.kickoff .rule .cyc { display: none; }
+#runPanel .fbstack.half .card.hw.ok .rule { font-size: min(12cqh, 4.6cqw); padding: .6cqh 1cqw; }
+#runPanel .fbstack.half .card.hw .hw-leg { grid-column: 2; grid-row: 2; height: 37cqh; }
+#runPanel .fbstack.half .card.hw .hw-leg .t { display: none; }
+#runPanel .fbstack.half .card.hw .hw-sky img { height: 31cqh; width: 64.4cqh; left: calc(1cqw + (100% - 2cqw - 64.4cqh) * var(--at)); }
+#runPanel .fbstack.half .card.hw.kickoff .hw-leg { display: none; }
+#runPanel .fbstack.half .card.hw.kickoff .hw-info { grid-row: 1 / 3; }
+#runPanel .fbstack.half .card.hw .hw-plus { display: flex; grid-column: 3; grid-row: 1 / 3; align-self: center; justify-self: center; align-items: center; justify-content: center; width: min(17cqw, 40cqh); aspect-ratio: 1; border-radius: 50%; background: #ffd23c; border: 5px solid #4a2c1a; font-size: min(18cqh, 7cqw); box-shadow: 0 0 0 6px rgba(255, 210, 60, .55); animation: hwPop .5s ease-out .2s both; }
+#runPanel .fbstack.half .card.hw.kickoff .hw-plus { background: #2d6cc8; color: #fff; font-size: min(12cqh, 4.6cqw); }
+@keyframes hwPop { 0% { transform: scale(.2); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes hwDash { to { transform: translateX(-48px); } }
+@keyframes hwGround { to { background-position: -57px 0; } }
+@keyframes hwFly { from { left: -30%; } }
+@keyframes hwBob { to { transform: translateY(-5px); } }
+@container (max-height: 320px) { .hw-coins { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hw, .hw *, .hw-run::before, .hw-run::after { animation: none !important; } }
 
 /* ── QR 카드: 탑승권 ── */
 #v-cards { --display: 'Jua', 'Malgun Gothic', sans-serif; font-family: 'Jua', 'Malgun Gothic', sans-serif; }
-#v-cards .qcard { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 11mm minmax(0, 1fr); align-items: stretch; padding: 0; gap: 0; background: #fff; color: #0b2a5b; border: .6mm solid var(--gc); }
-.bp-head { display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 0 4mm; background: var(--gc); color: var(--gi); font-size: 17px; white-space: nowrap; }
-.bp-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
-.bp-info { display: flex; flex-direction: column; justify-content: center; padding: 0 2mm 0 4mm; min-width: 0; line-height: 1.2; }
+#v-cards .qcard { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 11mm minmax(0, 1fr); align-items: stretch; padding: 0; gap: 0; background: #fff; color: #0b2a5b; border: .6mm solid var(--gc); }
+/* 탑승권의 뜯는 자리: 절취선 위아래의 반달 홈 */
+#v-cards .qcard::before, #v-cards .qcard::after { content: ''; position: absolute; z-index: 1; right: 37.7mm; width: 4mm; height: 4mm; box-sizing: border-box; border-radius: 50%; background: #fff; border: .6mm solid var(--gc); }
+#v-cards .qcard::before { top: -2.6mm; }
+#v-cards .qcard::after { bottom: -2.6mm; }
+.bp-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 0 3mm 0 4mm; background: var(--gc); color: var(--gi); font-size: 17px; white-space: nowrap; }
+.bp-hole { position: absolute; left: 50%; top: 2.6mm; width: 4mm; height: 4mm; margin-left: -2mm; box-sizing: border-box; border-radius: 50%; border: .35mm dashed currentColor; opacity: .75; }   /* 목걸이 구멍 뚫는 자리 */
+#v-cards .qcard .bp-head .gchip { font-size: 21px; line-height: 1.15; padding: .2mm 2.4mm .6mm; border-radius: 1.6mm; background: #fff; color: #0b2a5b; }
+.bp-body { display: grid; grid-template-columns: minmax(0, 1fr) 40mm; min-height: 0; }
+.bp-info { display: flex; flex-direction: column; justify-content: space-between; padding: 2.4mm 1.5mm 2.4mm 3.5mm; min-width: 0; line-height: 1.2; }
 .bp-info small { font-size: 11px; color: #6b7f9e; }
-#v-cards .qcard .nm { font-size: 32px; line-height: 1.15; white-space: nowrap; overflow: hidden; }
-#v-cards .qcard .nm.long { font-size: 23px; }
-.bp-way { display: flex; align-items: center; gap: 1.5mm; margin-top: 3mm; font-size: 16px; white-space: nowrap; }
-.bp-way img { width: 11mm; height: auto; image-rendering: pixelated; }
-#v-cards .qcard .code { font-size: 12px; color: #6b7f9e; margin-top: 3mm; }
-#v-cards .qcard .qrbox { display: flex; align-items: center; padding: 0 2.5mm; border-left: .6mm dashed #b7c7dd; border-radius: 0; }
-/* 휴대폰으로 보기: 같은 모양을 화면 높이에 맞춰 크게 */
-#v-cards .pv-card .qcard { grid-template-rows: auto minmax(0, 1fr); border-width: .9vh; padding: 0; gap: 0; }
+#v-cards .qcard .nm { font-size: calc(var(--nm) * 1px); line-height: 1.1; white-space: nowrap; overflow: hidden; }
+.bp-way { display: flex; align-items: center; justify-content: space-between; gap: 1mm; font-size: 15px; white-space: nowrap; border-top: .4mm dotted #b7c7dd; border-bottom: .4mm dotted #b7c7dd; padding: 1mm 0; }
+.bp-way img { width: 18mm; height: auto; image-rendering: pixelated; }
+#v-cards .qcard .code { font-size: 12px; color: #6b7f9e; margin-top: 0; }
+#v-cards .qcard .qrbox { display: flex; align-items: center; justify-content: center; padding: 0; border-left: .6mm dashed #b7c7dd; border-radius: 0; }
+/* 휴대폰으로 보기: 같은 탑승권을 화면 높이에 맞춰 크게 */
+#v-cards .pv-card .qcard { grid-template-rows: auto minmax(0, 1fr); border-width: .9vh; padding: 0; gap: 0; overflow: hidden; }
+#v-cards .pv-card .qcard::before, #v-cards .pv-card .qcard::after, #v-cards .pv-card .bp-hole { display: none; }
 #v-cards .pv-card .bp-head { font-size: 5vh; padding: 1.8vh 3vh; }
-#v-cards .pv-card .bp-info { padding: 0 1.5vh 0 3vh; }
+#v-cards .pv-card .qcard .bp-head .gchip { font-size: 6.4vh; padding: .2vh 2vh .6vh; margin: 0; border-radius: 1.4vh; }
+#v-cards .pv-card .bp-body { grid-template-columns: minmax(0, 1fr) auto; }
+#v-cards .pv-card .bp-info { padding: 3vh 1.5vh 3vh 3vh; }
 #v-cards .pv-card .bp-info small { font-size: 3vh; }
-#v-cards .pv-card .nm { font-size: 11vh; }
-#v-cards .pv-card .nm.long { font-size: 8vh; }
-#v-cards .pv-card .bp-way { font-size: 4.4vh; margin-top: 2vh; gap: 1vh; }
-#v-cards .pv-card .bp-way img { width: 8vh; }
-#v-cards .pv-card .code { font-size: 3.4vh; margin-top: 2vh; }
-#v-cards .pv-card .qrbox { padding: 0 1.6vh; border-radius: 0; }
+#v-cards .pv-card .qcard .nm { font-size: calc(var(--nm) * .36vh); }
+#v-cards .pv-card .bp-way { font-size: 4.4vh; gap: 1vh; padding: 1.4vh 0; }
+#v-cards .pv-card .bp-way img { width: 14vh; }
+#v-cards .pv-card .qcard .code { font-size: 3.4vh; }
+#v-cards .pv-card .qcard .qrbox { padding: 0 1.6vh; border-radius: 0; }
 #v-cards .gchip { display: inline; background: none; color: inherit; font-size: inherit; padding: 0; margin: 0; border-radius: 0; }
 @media print { #hwVer { display: none; } }
 </style>
@@ -1194,7 +1251,7 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 <section id="v-cards" hidden>
   <div class="wrap">
     <div class="cards-tools">
-      <p>카드 한 장은 85×55mm예요. A4 한 장에 10명씩 인쇄돼요. 인쇄 창의 배율은 "기본값(100%)"으로 두세요. 점선대로 잘라 코팅하고 목걸이 줄에 거세요. 명단의 번호를 바꾸지 않으면 다시 인쇄할 필요가 없어요.</p>
+      <p>카드 한 장은 85×55mm예요. A4 한 장에 10명씩 인쇄돼요. 인쇄 창의 배율은 "기본값(100%)"으로 두세요. 바깥 테두리를 따라 자르고(가운데 점선은 자르지 않아요) 코팅한 뒤, 위쪽 동그라미에 구멍을 뚫어 목걸이 줄에 거세요. 명단의 번호를 바꾸지 않으면 다시 인쇄할 필요가 없어요.</p>
       <button type="button" id="printBtn">인쇄하기</button>
       <button type="button" id="phoneBtn" class="phone-chip">📱 휴대폰으로 보기</button>
     </div>
@@ -1989,7 +2046,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261226.1950';  // sw.js의 VERSION과 일치
+  var APP_VER = '261226.2102';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -2687,32 +2744,60 @@ window.NBPix = (function () {
     for (var i = 0, v = first; i < 5; i++, v += step) h += '<span class="' + (v === n ? 'new' : v > n ? 'off' : '') + '">' + v + '</span>';
     return h;
   }
-  function hwLeg() {
+  function hwLeg(withText) {
     var route = S.route || [], p = journeyProgress(route, schoolM(), S.settings.trackM || 320);
-    if (!p) return '';
+    if (!p) return null;
     var to = WORLD.filter(function (c) { return c[0] === route[p.next].name; }).pop();
     var name = to && to[2] && to[0].indexOf(to[2]) < 0 ? to[2] + ' ' + to[0] : route[p.next].name;
-    return '<div class="t"><span>' + (p.done ? '세계 일주 완주!' : '다음은 ' + esc(name)) + '</span><b>' + (p.done ? '' : p.laps + '바퀴 남음') + '</b></div>' +
-      '<div class="hw-track"><i style="width:' + p.pct + '%"></i><img src="img/plane.png" alt="" style="left:' + Math.max(5, Math.min(95, p.pct)) + '%"></div>';
+    var leg = hwEl('div', 'hw-leg',
+      (withText ? '<div class="t">' + (p.done ? '세계 일주 완주!' : '<span>다음은 ' + esc(name) + '</span><b>' + p.laps + '바퀴 남음</b>') + '</div>' : '') +
+      '<div class="hw-sky"><div class="hw-track"><i style="width:' + p.pct + '%"></i></div>' +
+      '<img src="img/plane.png" alt="" style="--at:' + (p.pct / 100) + '"></div>');
+    if (to) leg.style.setProperty('--city', 'url("' + new URL('img/p' + ('0' + to[1]).slice(-2) + '.jpg', location.href).href + '")');
+    return leg;
   }
+  function hwKid(id) {   // 찍은 뒤에는 언제나 달리는 모습
+    var box = hwEl('div', 'hw-kidbox hw-run'), kid = document.createElement('canvas');
+    kid.className = 'hw-kid'; kid.width = 360; kid.height = 450; kid.setAttribute('aria-hidden', 'true');
+    kid.setAttribute('data-i', hwKidIndex(id));
+    if (window.HwKids) window.HwKids.draw(kid, +kid.getAttribute('data-i'), performance.now());
+    box.appendChild(kid);
+    return box;
+  }
+  function hwChip(g) {
+    var chip = hwEl('span', 'hw-grade');
+    chip.textContent = g + '학년'; chip.style.background = GRADE_COLORS[Number(g)] || '#5A6660';
+    if (Number(g) === 3) chip.style.color = '#2A2000';
+    return chip;
+  }
+  /* 판 하나를 꽉 채운다: 위 = 알림 띠, 가운데 = 이름·바퀴(왼쪽)와 큰 캐릭터(오른쪽), 아래 = 비행기가 나는 하늘 */
   function hwDecorate(card, kind, info) {
-    var ok = /(^| )ok( |$)/.test(kind), kick = /kickoff/.test(kind), gym = /gym/.test(kind);
-    if (!ok && !kick) return;   // '방금 찍었어요'·'모르는 카드'는 색만 바꾼다
-    var id = card.getAttribute('data-id'), p = S.byId[id], g = p ? gradeOf(p) : '';
-    var big = card.querySelector('.big');
-    card.insertBefore(hwEl('div', 'hw-ribbon', kick ? '출발!' : gym ? '찰칵! 다섯 바퀴 더!' : '찰칵! 한 바퀴 더!'), card.firstChild);
-    var line = hwEl('div', 'hw-line');
-    card.insertBefore(line, big); line.appendChild(big);
-    if (g) { var chip = hwEl('span', 'hw-grade'); chip.textContent = g + '학년'; chip.style.background = GRADE_COLORS[Number(g)] || '#5A6660'; if (Number(g) === 3) chip.style.color = '#2A2000'; line.appendChild(chip); }
-    var kid = hwEl('canvas', 'hw-kid');
-    kid.width = 300; kid.height = 320; kid.setAttribute('aria-hidden', 'true');
-    kid.setAttribute('data-i', hwKidIndex(id)); kid.setAttribute('data-m', ok ? 'cheer' : 'idle');
-    card.appendChild(kid);
-    if (window.HwKids) window.HwKids.draw(kid, +kid.getAttribute('data-i'), kid.getAttribute('data-m'), performance.now());
-    card.appendChild(hwEl('div', 'hw-plus', ok ? '+' + (gym ? 5 : 1) : '출발'));
-    if (ok && info.n > 0) card.appendChild(hwEl('div', 'hw-coins', hwCoins(info.n, gym ? 5 : 1)));
-    var leg = ok ? hwLeg() : '';
-    if (leg) card.appendChild(hwEl('div', 'hw-leg', leg));
+    var ok = /(^| )ok( |$)/.test(kind), kick = /kickoff/.test(kind), gym = /gym/.test(kind), warn = /warn/.test(kind);
+    var id = card.getAttribute('data-id'), p = id ? S.byId[id] : null;
+    var big = card.querySelector('.big'), sub = card.querySelector('.sub'), laps = card.querySelector('.laps'), rule = card.querySelector('.rule');
+    card.classList.add('hw');
+    var info_ = hwEl('div', 'hw-info'), line = hwEl('div', 'hw-line');
+    line.appendChild(big); info_.appendChild(line);
+    if (!ok && !kick) {   // 방금 찍었어요: 달리는 캐릭터 · 모르는 카드: 큰 물음표
+      if (sub) info_.appendChild(sub);
+      card.appendChild(warn && p ? hwKid(id) : hwEl('div', 'hw-kidbox hw-q', '<span>?</span>'));
+      card.appendChild(info_);
+      return;
+    }
+    var g = p ? gradeOf(p) : '', step = gym ? 5 : 1;
+    var head = hwEl('div', 'hw-head', '<div class="hw-ribbon">' + (kick ? '출발!' : gym ? '찰칵! 다섯 바퀴 더!' : '찰칵! 한 바퀴 더!') + '</div>');
+    if (g) { head.appendChild(hwChip(g)); line.appendChild(hwChip(g)); }
+    if (laps) { var m = /^(오늘 )(\d+)(바퀴째)$/.exec(laps.firstChild ? laps.firstChild.textContent : ''); if (m) laps.firstChild.replaceWith.apply(laps.firstChild, [document.createTextNode(m[1]), hwEl('em', '', m[2]), document.createTextNode(m[3])]); info_.appendChild(laps); }
+    if (sub) info_.appendChild(sub);
+    if (ok && info.n > 0 && !rule) info_.appendChild(hwEl('div', 'hw-coins', hwCoins(info.n, step)));
+    if (rule) info_.appendChild(rule);
+    if (rule || (laps && laps.querySelector('.conv'))) card.classList.add('hw-tight');
+    card.appendChild(head);
+    card.appendChild(info_);
+    card.appendChild(hwKid(id));
+    card.appendChild(hwEl('div', 'hw-plus', ok ? '+' + step : '출발'));
+    var leg = hwLeg(true);
+    if (leg) card.appendChild(leg);
   }
   var hwRaf = 0;
   function hwAnim() {
@@ -2721,9 +2806,9 @@ window.NBPix = (function () {
     (function tick(now) {
       var list = document.querySelectorAll('#fbStack canvas.hw-kid');
       if (!list.length) { hwRaf = 0; return; }
-      if (window.HwKids && now - last > 140) {
+      if (window.HwKids && now - last > 60) {
         last = now;
-        Array.prototype.forEach.call(list, function (c) { window.HwKids.draw(c, +c.getAttribute('data-i'), c.getAttribute('data-m'), now); });
+        Array.prototype.forEach.call(list, function (c) { window.HwKids.draw(c, +c.getAttribute('data-i'), now); });
       }
       hwRaf = requestAnimationFrame(tick);
     })(performance.now());
@@ -2755,6 +2840,7 @@ window.NBPix = (function () {
     card.style.opacity = '';
     layoutCards();
     hwAnim();
+    setTimeout(fitNames, 450);
     startDogAnim();
     startScenes();   // 카드를 화면에 붙인 뒤에 시작해야 첫 카드도 풍경이 그려진다
     card._born = Date.now();
@@ -2842,6 +2928,7 @@ window.NBPix = (function () {
      쌓인 카드(2장 이상) 높이를 넘쳐 위·아래가 잘렸다. 카드 높이는 줄어드는 중일 수 있어 목표 높이(style.height)로 잰다 */
   function fitCards() {
     Array.prototype.forEach.call(document.querySelectorAll('#fbStack .card:not(.out)'), function (c) {
+      if (c.classList.contains('hw')) return;
       var kids = Array.prototype.slice.call(c.children);
       kids.forEach(function (k) { k.style.zoom = ''; });
       var target = parseFloat(c.style.height);
@@ -5771,10 +5858,12 @@ window.NBPix = (function () {
   function cardHTML(p) {
     var g = gradeOf(p), c = GRADE_COLORS[Number(g)] || '#5A6660';
     var ink = Number(g) === 3 ? '#2A2000' : '#fff';
-    return '<div class="qcard" data-id="' + esc(p.id) + '" style="--gc:' + c + ';--gi:' + ink + '">' +
-      '<div class="bp-head"><span>세계 일주 탑승권</span>' + (g ? '<span class="gchip">' + esc(g) + '학년</span>' : '') + '</div>' +
-      '<div class="bp-body"><div class="bp-info"><small>탑승객</small><div class="nm' + (String(p.name).length > 4 ? ' long' : '') + '">' + esc(p.name) + '</div>' +
-      '<div class="bp-way">내북초<img src="img/plane.png" alt="">세계</div><div class="code">번호 ' + esc(p.id) + '</div></div>' +
+    // 이름은 칸에 들어가는 만큼 크게: 2~3글자 48, 4글자 37, 5글자 30, 그보다 길면 25
+    var nm = Math.max(25, Math.min(48, Math.floor(150 / Math.max(1, String(p.name).length))));
+    return '<div class="qcard" data-id="' + esc(p.id) + '" style="--gc:' + c + ';--gi:' + ink + ';--nm:' + nm + '">' +
+      '<div class="bp-head"><span>세계 일주 탑승권</span><i class="bp-hole"></i>' + (g ? '<span class="gchip">' + esc(g) + '학년</span>' : '') + '</div>' +
+      '<div class="bp-body"><div class="bp-info"><small>탑승객</small><div class="nm">' + esc(p.name) + '</div>' +
+      '<div class="bp-way"><span>내북초</span><img src="img/plane.png" alt=""><span>세계</span></div><div class="code">번호 ' + esc(p.id) + '</div></div>' +
       '<div class="qrbox">' + qrSvg(p.id) + '</div></div></div>';
   }
 
@@ -6848,7 +6937,7 @@ window.NBPix = (function () {
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261226.1950</div>
+<div id="hwVer">버전 261226.2102</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
