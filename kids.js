@@ -6,7 +6,7 @@ const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const COL=['#804622','#373034','#e1af37','#eb64a0','#3ca0e1','#8250be','#3cbea0','#b4b9c8','#e0483c','#4caf50'];
 const cache=new Map();
 // 상점에서 아무것도 사지 않은 처음 모습: 까까머리, 흰 티, 검정 반바지
-const BASIC={hair:'',color:'#373034',hat:'',glass:'',suit:'',glove:'',shoe:'',item:''};
+const BASIC={hair:'',color:'#373034',hat:'',glass:'',suit:'',glove:'',shoe:'',item:'',fx:''};
 // 반바지의 회색 칸을 검정으로 (신발의 회색 그늘은 그대로)
 function blackShorts(p,pose){const shoe=new Set(M.SHOES[pose]);
   for(let y=280;y<354;y++)for(let x=0;x<R;x++){const k=y*R+x,i=k*4;if(!p[i+3]||shoe.has(k))continue;
@@ -109,15 +109,19 @@ function dust(x,cx,cy,scale,dir,age){
   for(const[dx,dy,r]of[[0,0,15],[22,-9,11],[38,3,7]]){x.beginPath();x.arc(cx+dir*(dx*(1+age*.6))*scale,cy+(dy-age*7)*scale,r*(1-age*.25)*scale,0,7);x.fill()}
   x.restore();
 }
+// 효과는 상점에서 산 것만 (s.fx), 달리거나 만세할 때 함께 나온다
+function effects(x,fx,t,phase,cx,foot,scale,bob){
+  const px=Math.max(3,Math.round(9*scale)),top=foot-(M.BOT-M.TOP-bob)*scale,step=Math.floor(t/130+phase)%4;
+  if(fx==='dust'&&step%2)for(const d of[-1,1])dust(x,cx+d*86*scale,foot-12*scale,scale*1.25,d,step===3?1:0);
+  if(fx==='sweat')for(const[dx,dy,o]of[[-132,70,0],[132,40,2]])icon(x,'drop',cx+dx*scale,top+(dy+(step+o)%4*16)*scale,px,'#5cc4f5');
+  if(fx==='star')for(let k=0;k<4;k++){if((step+k)%4<2)icon(x,'star',cx+[-150,150,-120,125][k]*scale,top+[40,20,190,210][k]*scale,px,['#ffd23c','#ff8fc0','#7fd0ff','#ffd23c'][k])}
+  if(fx==='heart')for(const[dx,dy,o]of[[130,40,0],[-132,100,1]])icon(x,'heart',cx+dx*scale,top+(dy-(Math.floor(t/300)+o)%3*14)*scale,px,'#ff5c8a');
+}
 function stamp(x,s,t,mode,phase,cx,foot,scale,mood){
   const F=frameAt(t,mode,phase,mood||''),size=scale<.7?.5:1,o=compose(s,F.p,F.f,F.dh,F.sw,size);
   x.fillStyle='rgba(40,60,30,.25)';x.beginPath();x.ellipse(cx,foot,90*scale*(1+F.bob/90),18*scale,0,0,7);x.fill();
   x.drawImage(o,Math.round(cx-M.CX*scale),Math.round(foot-(M.BOT+PAD-F.bob)*scale),Math.round(W*scale),Math.round(H*scale));
-  const px=Math.max(2,Math.round(6*scale)),top=foot-(M.BOT-M.TOP-F.bob)*scale,step=Math.floor(t/130+phase)%4;
-  if(mode==='run'){if(step%2)for(const d of[-1,1])dust(x,cx+d*78*scale,foot-12*scale,scale,d,step===3?1:0);
-    icon(x,'drop',cx-132*scale,top+(75+step*16)*scale,px,'#5cc4f5')}   // 물건을 드는 손의 반대쪽
-  if(mode==='cheer')for(let k=0;k<4;k++){if((step+k)%4<2)icon(x,'star',cx+[-150,150,-120,125][k]*scale,top+[40,20,190,210][k]*scale,px,['#ffd23c','#ff8fc0','#7fd0ff','#ffd23c'][k])}
-  if(mood==='wink')icon(x,'heart',cx+128*scale,top+(40-Math.floor(t/300)%3*12)*scale,px,'#ff5c8a');
+  if(s.fx&&mode!=='idle')effects(x,s.fx,t,phase,cx,foot,scale,F.bob);
 }
 
 const NICK=['다람쥐','호랑이','펭귄','토끼','고래','여우','사자','판다','수달','기린','햄스터','돌고래','부엉이','코알라','늑대','참새','거북이','물개','고양이','강아지','두더지','카멜레온','알파카','너구리','미어캣','해달','앵무새','반달곰','치타','꿀벌'];
@@ -139,6 +143,7 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
       x.clearRect(0, 0, canvas.width, canvas.height); x.imageSmoothingEnabled = false;
       x.fillStyle = 'rgba(60,40,20,.28)'; x.beginPath(); x.ellipse(cx, foot, 96 * sc * (1 + F.bob / 90), 17 * sc, 0, 0, 7); x.fill();
       x.drawImage(o, Math.round(cx - M.CX * sc), Math.round(foot - (M.BOT + PAD - F.bob) * sc), Math.round(W * sc), Math.round(H * sc));
+      if (look && look.fx) effects(x, look.fx, t, 0, cx, foot, sc, F.bob);   // 상점에서 산 효과
     }
   };
 })();
