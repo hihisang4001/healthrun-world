@@ -862,7 +862,7 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 .hw-sky { position: relative; flex: 1; min-height: 0; }
 .hw-track { position: absolute; left: 0; right: 0; bottom: 0; height: min(5cqh, 26px); border-top: 4px solid #4a2c1a; background: repeating-linear-gradient(90deg, #8a5a34 0 30px, #7a4d2b 30px 34px); }
 .hw-track i { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, #1bbf8a 0 30px, #17a577 30px 34px); }
-.hw-sky img { position: absolute; bottom: min(1cqh, 6px); height: 22cqh; width: 45.7cqh; image-rendering: pixelated; left: calc(1cqw + (100% - 2cqw - 45.7cqh) * var(--at)); filter: drop-shadow(0 5px 3px rgba(40, 60, 90, .35)); animation: hwFly .9s ease-out both, hwBob 1.2s ease-in-out .9s infinite alternate; }
+.hw-sky img { position: absolute; bottom: min(1cqh, 6px); height: 22cqh; max-height: 100%; width: auto; image-rendering: pixelated; left: calc(1cqw + (100% - 2cqw - 45.7cqh) * var(--at)); filter: drop-shadow(0 5px 3px rgba(40, 60, 90, .35)); animation: hwFly .9s ease-out both, hwBob 1.2s ease-in-out .9s infinite alternate; }
 .hw-plus { display: none; }
 /* 출발 안내 · 도착 알림 */
 #runPanel .fb.card.hw .rule { margin: 0; border: 4px solid #4a2c1a; border-radius: 6px; text-align: center; padding: .6cqh 1cqw 1cqh; background: #2d6cc8; color: #fff; }
@@ -2046,7 +2046,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261226.2204';  // sw.js의 VERSION과 일치
+  var APP_VER = '261226.2222';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -2116,14 +2116,16 @@ window.NBPix = (function () {
   }
 
   /* ── 서버 호출 ── */
-  var WORLD = [["내북초", 0, "대한민국"], ["베이징", 1, "중국"], ["하노이", 2, "베트남"], ["시엠레아프", 31, "캄보디아"], ["싱가포르", 3, "싱가포르"], ["말레", 4, "몰디브"], ["아그라", 5, "인도"], ["사마르칸트", 32, "우즈베키스탄"], ["두바이", 6, "아랍에미리트"], ["카이로", 7, "이집트"], ["나이로비", 8, "케냐"], ["안타나나리보", 9, "마다가스카르"], ["케이프타운", 10, "남아프리카 공화국"], ["마라케시", 11, "모로코"], ["파리", 12, "프랑스"], ["아테네", 13, "그리스"], ["로바니에미", 14, "핀란드"], ["레이캬비크", 15, "아이슬란드"], ["뉴욕", 16, "미국"], ["밴프", 17, "캐나다"], ["멕시코시티", 18, "멕시코"], ["아바나", 19, "쿠바"], ["갈라파고스", 20, "에콰도르"], ["쿠스코", 21, "페루"], ["리우데자네이루", 22, "브라질"], ["부에노스아이레스", 23, "아르헨티나"], ["세종과학기지", 24, "남극"], ["오클랜드", 25, "뉴질랜드"], ["난디", 26, "피지"], ["시드니", 27, "오스트레일리아"], ["세부", 28, "필리핀"], ["도쿄", 29, "일본"], ["서울", 30, "대한민국"]];
-  function worldRoute(trackM) {
-    var w = load('world-test', null), per = w && w.per > 0 ? w.per : 240;
-    return WORLD.map(function (c, i) { return { name: c[0], km: i * per * (trackM || 320) / 1000 }; });
+  var WORLD = [["내북초", 0, "대한민국", 0], ["베이징", 1, "중국", 1065], ["하노이", 2, "베트남", 3395], ["시엠레아프", 31, "캄보디아", 4263], ["싱가포르", 3, "싱가포르", 5604], ["말레", 4, "몰디브", 8984], ["아그라", 5, "인도", 11585], ["사마르칸트", 32, "우즈베키스탄", 13305], ["두바이", 6, "아랍에미리트", 15245], ["카이로", 7, "이집트", 17674], ["나이로비", 8, "케냐", 21205], ["안타나나리보", 9, "마다가스카르", 23483], ["케이프타운", 10, "남아프리카 공화국", 26809], ["마라케시", 11, "모로코", 34600], ["파리", 12, "프랑스", 36710], ["아테네", 13, "그리스", 38805], ["로바니에미", 14, "핀란드", 41977], ["레이캬비크", 15, "아이슬란드", 44150], ["뉴욕", 16, "미국", 48354], ["밴프", 17, "캐나다", 51723], ["멕시코시티", 18, "멕시코", 55543], ["아바나", 19, "쿠바", 57320], ["갈라파고스", 20, "에콰도르", 60094], ["쿠스코", 21, "페루", 62577], ["리우데자네이루", 22, "브라질", 65786], ["부에노스아이레스", 23, "아르헨티나", 67753], ["세종과학기지", 24, "남극", 70822], ["오클랜드", 25, "뉴질랜드", 78834], ["난디", 26, "피지", 80962], ["시드니", 27, "오스트레일리아", 84120], ["세부", 28, "필리핀", 89819], ["도쿄", 29, "일본", 93063], ["서울", 30, "대한민국", 94215]];
+  function worldRoute(route, trackM) {
+    var ok = route.length === WORLD.length && route.every(function (s, i) { return s.name === WORLD[i][0] && (!i || s.km > route[i - 1].km); });
+    if (ok) return route;
+    var total = 240 * (WORLD.length - 1), far = WORLD[WORLD.length - 1][3];
+    return WORLD.map(function (c) { return { name: c[0], km: Math.round(total * c[3] / far) * (trackM || 320) / 1000 }; });
   }
   function call(fn, args) {
     return rawCall(fn, args).then(function (d) {
-      if (d && Array.isArray(d.route)) d.route = worldRoute((d.settings || S.settings).trackM);
+      if (d && Array.isArray(d.route)) d.route = worldRoute(d.route, (d.settings || S.settings).trackM);
       return d;
     });
   }
@@ -6934,7 +6936,7 @@ window.NBPix = (function () {
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261226.2204</div>
+<div id="hwVer">버전 261226.2222</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
