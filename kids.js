@@ -5,6 +5,19 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const COL=['#804622','#373034','#e1af37','#eb64a0','#3ca0e1','#8250be','#3cbea0','#b4b9c8','#e0483c','#4caf50'];
 const cache=new Map();
+// 상점에서 아무것도 사지 않은 처음 모습: 까까머리, 흰 티, 검정 반바지
+const BASIC={hair:'',color:'#373034',hat:'',glass:'',suit:'',glove:'',shoe:'',item:''};
+// 반바지의 회색 칸을 검정으로 (신발의 회색 그늘은 그대로)
+function blackShorts(p,pose){const shoe=new Set(M.SHOES[pose]);
+  for(let y=280;y<354;y++)for(let x=0;x<R;x++){const k=y*R+x,i=k*4;if(!p[i+3]||shoe.has(k))continue;
+    const lo=Math.min(p[i],p[i+1],p[i+2]),hi=Math.max(p[i],p[i+1],p[i+2]),v=(p[i]+p[i+1]+p[i+2])/3;
+    if(hi-lo>14||v<40||v>175)continue;p[i]=p[i+1]=v*.3+8;p[i+2]=v*.3+11}}
+// 까까머리: 머리 윗부분 살색 칸에 머리색을 옅게, 6점 바둑판으로 까슬하게 (모자·얼굴은 건드리지 않는다)
+function buzz(g,color){const d=g.getImageData(0,0,R,M.NECK),p=d.data,t=hex(color);
+  for(let y=0;y<158;y++)for(let x=0;x<R;x++){const dx=Math.abs(x-M.CX),line=106+Math.max(0,Math.min(46,(dx-52)*2));if(y>=line)continue;
+    const i=(y*R+x)*4;if(!p[i+3]||!(p[i]>150&&p[i]>p[i+1]+20&&p[i+1]>p[i+2]&&p[i+1]>90))continue;
+    const a=((x/6|0)+(y/6|0))%2?.66:.46;for(let j=0;j<3;j++)p[i+j]=p[i+j]*(1-a)+t[j]*a}
+  g.putImageData(d,0,0)}
 function ramp(c,f){return c.map(v=>f<=1?v*f:v+(255-v)*Math.min(1,(f-1)*1.1))}
 // 조건에 맞는 칸만 원하는 색의 밝기 단계로 바꾼다
 function recolor(name,color,test,mid){
@@ -26,6 +39,7 @@ function bodyLayer(pose,s){
   for(const gg of [g,ug]){const d=gg.getImageData(0,0,R,R),p=d.data;
     if(s.shoe){const suit=!!s.suit;tint(p,M.SHOES[pose],s.shoe,suit?(r,gr,b)=>r>60&&gr<50&&b<50:(r,gr,b)=>Math.max(r,gr,b)-Math.min(r,gr,b)<30&&r+gr+b>200,suit?(r)=>r/205:(r,gr,b)=>(r+gr+b)/3/215)}
     if(s.glove)for(const h of M.HANDS[pose])tint(p,h.skin,s.glove,(r,gr,b)=>r>150&&r>gr+20,(r,gr,b)=>(r+gr+b)/3/195);
+    if(gg===g&&!s.suit)blackShorts(p,pose);
     gg.putImageData(d,0,0)}
   const all=mk(R,R),a=all.getContext('2d',{willReadFrequently:true});a.drawImage(c,0,0);a.drawImage(up,0,0);
   const src=a.getImageData(0,0,R,R).data,hd=a.createImageData(R,R);
@@ -43,9 +57,10 @@ function compose(s,pose,face,dh=0,sway=0,size=1){
   const bk=JSON.stringify([bp,s.shoe,s.glove]);if(!bodies.has(bk))bodies.set(bk,bodyLayer(bp,s));
   const B=bodies.get(bk);
   // 머리
-  const head=mk(R,R),hg=head.getContext('2d');
+  const head=mk(R,R),hg=head.getContext('2d',{willReadFrequently:true});
   if(s.hat){hg.drawImage(img['head_'+s.hat],0,0);hg.drawImage(img.body,0,M.CUT,R,M.NECK-M.CUT,0,M.CUT,R,M.NECK-M.CUT)}
   else hg.drawImage(img.body,0,0,R,M.NECK,0,0,R,M.NECK);
+  if(!s.hair)buzz(hg,s.color);
   g.drawImage(B.body,0,0);
   g.save();g.translate(0,dh);
   g.drawImage(head,0,0);
@@ -115,13 +130,12 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
   Promise.all(Object.keys(DATA).map(function (k) {
     return new Promise(function (r) { var i = new Image(); i.onload = i.onerror = r; i.src = DATA[k]; img[k] = i; });
   })).then(function () { ready = true; });
-  var lookOf = function (i) { return i < CREW.length ? CREW[i].look : Object.assign({}, CREW[i % CREW.length].look, { color: COL[(i * 7 + 4) % COL.length] }); };
   // 달리는 모습. stamp() 와 같은 자리에 그리되 땀방울·흙먼지 그림은 뺀다(알아보기 어렵다는 의견)
   window.HwKids = {
-    draw: function (canvas, i, t) {
+    draw: function (canvas, look, t) {
       if (!ready) return;
       var x = canvas.getContext('2d'), sc = Math.min(canvas.width / 360, canvas.height / 440);
-      var cx = canvas.width / 2, foot = canvas.height - 14, F = frameAt(t, 'run', 0, ''), o = compose(lookOf(i), F.p, F.f, F.dh, F.sw, 1);
+      var cx = canvas.width / 2, foot = canvas.height - 14, F = frameAt(t, 'run', 0, ''), o = compose(look || BASIC, F.p, F.f, F.dh, F.sw, 1);
       x.clearRect(0, 0, canvas.width, canvas.height); x.imageSmoothingEnabled = false;
       x.fillStyle = 'rgba(60,40,20,.28)'; x.beginPath(); x.ellipse(cx, foot, 96 * sc * (1 + F.bob / 90), 17 * sc, 0, 0, 7); x.fill();
       x.drawImage(o, Math.round(cx - M.CX * sc), Math.round(foot - (M.BOT + PAD - F.bob) * sc), Math.round(W * sc), Math.round(H * sc));

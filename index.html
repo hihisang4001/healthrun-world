@@ -2046,7 +2046,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261226.2102';  // sw.js의 VERSION과 일치
+  var APP_VER = '261226.2140';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -2731,12 +2731,9 @@ window.NBPix = (function () {
      새 카드는 아래(카메라 쪽)에서 올라오며 앞 카드를 밀어 올린다 */
   var CARD_MS = 5000, CARD_GAP_MS = 1000, CARD_MAX = 4;   // 카드는 5초, 앞 카드가 사라진 뒤에도 1초는 남는다
   /* ── 세계 일주 모양: 결과 판에 캐릭터·바퀴 동전·다음 도시를 붙인다 ── */
-  function hwKidIndex(id) {   // 학생용 현황판과 같은 순서(학년, 번호)라 두 화면의 캐릭터가 같다
-    var all = ((S.confirmed && S.confirmed.roster) || S.roster).slice().sort(function (a, b) {
-      return (parseInt(a.grade) || 0) - (parseInt(b.grade) || 0) || String(a.id).localeCompare(String(b.id));
-    });
-    for (var i = 0; i < all.length; i++) if (all[i].id === id) return i;
-    return 0;
+  function hwLook(id) {   // 상점에서 입은 모습. 아직 없으면 그림 쪽의 기본 차림
+    var looks = S.confirmed && S.confirmed.looks;
+    return (looks && looks[id]) || null;
   }
   function hwEl(tag, cls, html) { var e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; return e; }
   function hwCoins(n, step) {   // 지금 바퀴를 가운데 두고 동전 5개
@@ -2759,8 +2756,8 @@ window.NBPix = (function () {
   function hwKid(id) {   // 찍은 뒤에는 언제나 달리는 모습
     var box = hwEl('div', 'hw-kidbox hw-run'), kid = document.createElement('canvas');
     kid.className = 'hw-kid'; kid.width = 360; kid.height = 450; kid.setAttribute('aria-hidden', 'true');
-    kid.setAttribute('data-i', hwKidIndex(id));
-    if (window.HwKids) window.HwKids.draw(kid, +kid.getAttribute('data-i'), performance.now());
+    kid.setAttribute('data-id', id);
+    if (window.HwKids) window.HwKids.draw(kid, hwLook(id), performance.now());
     box.appendChild(kid);
     return box;
   }
@@ -2808,7 +2805,7 @@ window.NBPix = (function () {
       if (!list.length) { hwRaf = 0; return; }
       if (window.HwKids && now - last > 60) {
         last = now;
-        Array.prototype.forEach.call(list, function (c) { window.HwKids.draw(c, +c.getAttribute('data-i'), now); });
+        Array.prototype.forEach.call(list, function (c) { window.HwKids.draw(c, hwLook(c.getAttribute('data-id')), now); });
       }
       hwRaf = requestAnimationFrame(tick);
     })(performance.now());
@@ -6937,7 +6934,7 @@ window.NBPix = (function () {
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261226.2102</div>
+<div id="hwVer">버전 261226.2140</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
