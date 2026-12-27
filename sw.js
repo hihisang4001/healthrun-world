@@ -1,5 +1,5 @@
 // 와이파이가 없는 운동장에서도 화면이 다시 열리게 저장해 둔다. 저장 이름은 'hw-' 로 시작해 올해 앱 것과 섞이지 않는다
-var VERSION = 'hw-v261228.0049';
+var VERSION = 'hw-v261228.0053';
 var PRECACHE = ['./', './index.html', './tv.html', './html5-qrcode.min.js', './qrcode.min.js', './img/plane.png', './kids.js', './font/Jua-korean.woff2', './font/Jua-latin.woff2'];
 
 self.addEventListener('install', function (event) {
