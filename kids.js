@@ -551,15 +551,15 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
   })).then(function () { ready = true; });
   // 달리는 모습. stamp() 와 같은 자리에 그리되 땀방울·흙먼지 그림은 뺀다(알아보기 어렵다는 의견)
   window.HwKids = {
-    draw: function (canvas, look, t) {
+    draw: function (canvas, look, t, anim) {   // anim: 'run'(기본)·'idle'·'cheer'
       if (!ready) return;
       var x = canvas.getContext('2d'), sc = Math.min(canvas.width / 360, canvas.height / 440);
-      var cx = canvas.width / 2 + (look && look.pet ? (look.hair === 'afro' ? 24 : 40) * sc : 0), foot = canvas.height - 14, F = frameAt(t, 'run', 0, ''), o = compose(look || BASIC, F.p, F.f, F.dh, F.sw, 1);
+      var cx = canvas.width / 2 + (look && look.pet ? (look.hair === 'afro' ? 24 : 40) * sc : 0), foot = canvas.height - 14, F = frameAt(t, anim || 'run', 0, ''), o = compose(look || BASIC, F.p, F.f, F.dh, F.sw, 1);
       x.clearRect(0, 0, canvas.width, canvas.height); x.imageSmoothingEnabled = false;
       x.fillStyle = 'rgba(60,40,20,.28)'; x.beginPath(); x.ellipse(cx, foot, 96 * sc * (1 + F.bob / 90), 17 * sc, 0, 0, 7); x.fill();
       x.drawImage(o, Math.round(cx - M.CX * sc), Math.round(foot - (M.BOT + PAD - F.bob) * sc), Math.round(W * sc), Math.round(H * sc));
       if (look && look.fx) effects(x, look.fx, t, 0, cx, foot, sc, F.bob);   // 상점에서 산 효과
-      if (look && look.pet) drawPet(x, look.pet, t, 'run', 0, cx, foot, sc);
+      if (look && look.pet) drawPet(x, look.pet, t, anim || 'run', 0, cx, foot, sc);
     }
   };
 })();

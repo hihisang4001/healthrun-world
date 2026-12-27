@@ -947,6 +947,44 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 @media print { #hwVer { display: none; } }
 </style>
 <script src="kids.js" defer></script>
+<style>
+/* 교사용 현황판: 탭·관리·선물 */
+#v-teach [data-tabs][hidden] { display: none !important; }
+.t-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 16px; border-bottom: 2px solid #d9e0da; padding-bottom: 10px; position: sticky; top: 0; background: var(--bg, #f5f7f4); z-index: 5; padding-top: 8px; }
+.t-tabs button { font: inherit; font-size: 17px; font-weight: 800; padding: 10px 18px; border: 1px solid #d9e0da; border-radius: 12px; background: #fff; color: #1c2420; cursor: pointer; }
+.t-tabs button[aria-pressed="true"] { background: #22704a; border-color: #22704a; color: #fff; }
+#v-teach .t-line { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 8px 0; }
+#v-teach .t-in, #v-teach .t-num, #tCert select, #tManage select { font: inherit; padding: 8px 10px; border: 1px solid #c6cfc8; border-radius: 10px; background: #fff; color: #1c2420; }
+#v-teach .t-num { width: 6em; font-weight: 800; }
+#tPace .t-num { font-size: 22px; padding: 2px 8px; width: 4em; }
+#v-teach .t-wide { width: min(420px, 100%); box-sizing: border-box; }
+#v-teach .t-help { color: #5a6660; font-size: 13px; margin: 6px 0; }
+#v-teach .t-warn { color: #b3261e; font-weight: 700; }
+#v-teach .t-say { font-size: 19px; margin: 12px 0 4px; }
+#v-teach .t-link { font: inherit; background: none; border: 0; color: #2d6cc8; text-decoration: underline; cursor: pointer; padding: 0; }
+#tGift h3 { margin: 18px 0 8px; }
+#v-teach .t-big { font-size: 18px; padding: 14px 22px; }
+#v-teach button:disabled { opacity: .45; cursor: default; }
+.t-pace { position: relative; height: 18px; border-radius: 9px; background: #edf0ed; overflow: hidden; margin-top: 14px; }
+.t-pace i { position: absolute; left: 0; top: 0; bottom: 0; }
+.t-pace i.p { background: #bfe3cc; }
+.t-pace i.n { background: #22704a; }
+.t-edit td { vertical-align: middle; }
+.t-edit tr.focus td { background: #fff6d6; }
+.t-step { white-space: nowrap; }
+.t-step button { font: inherit; font-size: 22px; font-weight: 800; width: 42px; height: 42px; border: 1px solid #c6cfc8; border-radius: 10px; background: #fff; cursor: pointer; }
+.t-step b { display: inline-block; min-width: 2.6em; text-align: center; font-size: 18px; }
+.t-pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.t-pins div { display: flex; align-items: center; gap: 8px; border: 1px solid #e0e6e1; border-radius: 10px; padding: 6px 10px; }
+.t-pins span { flex: 1; font-weight: 700; }
+.t-pins b { font-size: 18px; min-width: 3em; text-align: center; letter-spacing: 1px; }
+.t-who .chip[aria-pressed="true"] { background: #22704a; color: #fff; border-color: #22704a; }
+.t-who .chip[aria-pressed="true"] .gdot { outline: 2px solid #fff; }
+.t-gift-item { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.t-gift-item canvas { width: 108px; height: 132px; border: 1px solid #e0e6e1; border-radius: 12px; background: #fff6e0; }
+#tGiftLog tr.off td { color: #9aa39e; text-decoration: line-through; }
+#tGiftLog tr.off td:last-child { text-decoration: none; }
+</style>
 </head>
 <body>
 
@@ -2046,7 +2084,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261227.1248';  // sw.js의 VERSION과 일치
+  var APP_VER = '261227.1404';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -2190,7 +2228,7 @@ window.NBPix = (function () {
       try { layoutBoard(); } catch (e) { window.nbShowErr('지도 배치', e); }
       try { startWeather(); } catch (e) { window.nbShowErr('날씨', e); }
     }
-    if (section === 'teach') initTeach();
+    if (section === 'teach') initTeach(); else teachLock();
     if (view === 'cards') initCards();
   }
   // TV 화면: 아무 곳이나 누르면 전체 화면
@@ -6207,6 +6245,7 @@ window.NBPix = (function () {
     scheduleBoardRefresh();
     if (!teachReady) {
       teachReady = true;
+      teachSetup();
       $('tReload').addEventListener('click', loadTeach);
       $('tYear').addEventListener('change', function () {
         if ($('tDlg').open) $('tDlg').close();
@@ -6309,7 +6348,7 @@ window.NBPix = (function () {
       if (previousYear() && ['sem1','sem2','all'].indexOf(T.period) < 0) T.period = 'all';
       $('tMsg').hidden = true; $('tBody').hidden = false;
       $('tUpdated').textContent = (d.updated || '') + ' 기준';
-      renderTeachToday(); renderPeriod();
+      renderTeachToday(); renderPeriod(); teachRender();
       try { renderAwards(); } catch (e) { window.nbShowErr('이달의 시상', e); }
       if ($('tDlg').open && T.dlgId) openDetail(T.dlgId);
     }).catch(function (e) {
@@ -6704,6 +6743,427 @@ window.NBPix = (function () {
     $('dNotes').innerHTML = ns.length ? '<div class="notes"><b>출석부에 적은 말</b> · ' + ns.map(function (dt) { return mdw(dt) + ' ' + esc(d.notes[id][dt]); }).join(' · ') + '</div>' : '';
   }
 
+  var TEACH_BADGES = [['laps',1,'첫걸음',0],['laps',30,'씩씩한 발',1],['laps',100,'백 바퀴',2],['laps',300,'삼백 바퀴',3],['laps',600,'달리기 박사',4],
+  ['days',5,'아침 새싹',0],['days',30,'아침 나무',1],['days',60,'아침 숲',2],['days',100,'아침 지킴이',3],
+  ['streak',5,'꾸준 불씨',0],['streak',15,'꾸준 모닥불',1],['streak',30,'꾸준 태양',2],
+  ['best',3,'힘찬 하루',0],['best',5,'번개 하루',1],['best',8,'폭풍 하루',2],
+  ['km',42.195,'마라톤 완주',4]];
+  var TEACH_NAMES = {hair:{'':'까까머리',spiky:'삐죽 머리',twin:'양 갈래',bob:'단발',pony:'포니테일',curly:'곱슬머리',part:'가르마 머리',
+    twoblock:'투블럭',crew:'스포츠머리',bowl:'바가지 머리',mohawk:'모히칸',slick:'올백',afro:'폭탄머리',comma:'쉼표 머리',
+    long:'긴 생머리',wave:'긴 웨이브',braids:'땋은 양갈래',bun:'똥머리',odango:'쌍똥머리',sidetail:'옆묶음',halfup:'반묶음'},
+  face:{happy:'웃는 눈',wink:'윙크',star:'반짝 별눈',heart:'하트 눈',surprise:'깜짝 놀람',tongue:'메롱',sleepy:'졸린 눈',grin:'함박웃음',cool:'자신만만',kitty:'고양이 입'},
+  deco:{freckles:'주근깨',blushheart:'볼 하트',blushstar:'별 스티커',bandage:'반창고',mustache:'콧수염',whiskers:'고양이 수염',rosy:'발그레 볼',dot:'눈 밑 점',taegeuk:'태극 페인팅',rainbow:'무지개 스티커',blossom:'벚꽃 스티커',sunblock:'선크림',leaf:'단풍 스티커',rudolph:'루돌프 코'},
+  ear:{ring:'링 귀걸이',pearl:'진주 귀걸이',star:'별 귀걸이',heart:'하트 귀걸이',gem:'보석 귀걸이',clover:'클로버 귀걸이',moon:'달 귀걸이',drop:'물방울 귀걸이',blossom:'벚꽃 귀걸이',acorn:'도토리 귀걸이'},
+  top:{hoodie:'후드티',sweat:'맨투맨',stripe:'줄무늬 티',shirt:'카라 셔츠',knit:'꽈배기 니트',padding:'패딩 점퍼',tank:'러닝 유니폼',cardigan:'가디건'},
+  bottom:{jeans:'청바지',cargo:'카고 반바지',skirt:'주름치마',slacks:'정장 바지',jogger:'조거 팬츠',leggings:'레깅스',shorts:'러닝 반바지',longskirt:'긴 치마'},
+  hat:{cap:'야구 모자',frog:'개구리 모자',wizard:'마법사 모자',ribbon:'리본 머리띠',bunny:'토끼 귀 띠',straw:'밀짚모자',headphones:'헤드폰',helmet:'자전거 헬멧',bear:'곰돌이 모자',pirate:'해적 모자',crown:'황금 왕관',
+    nonla:'베트남 논',doppi:'도파 모자',pharaoh:'파라오 장식',fez:'페즈 모자',beret:'베레모',laurel:'월계관',santa:'산타 모자',liberty:'여신의 왕관',sombrero:'솜브레로',carnival:'카니발 깃털',earflap:'남극 털모자',lei:'피지 꽃 화관',gat:'갓',blossom:'벚꽃 화관',shark:'상어 모자',pumpkin:'호박 모자',beanie:'방울 털모자'},
+  glass:{'1':'동그란 안경',sun:'선글라스',star:'별 안경',heart:'하트 안경',red:'뿔테 안경',snorkel:'물안경'},suit:{'1':'운동복',taekwondo:'태권도복',soccer:'축구 유니폼',hanbok:'한복',dress:'원피스',raincoat:'우비',pajama:'별 잠옷',astronaut:'우주복',chef:'요리사 옷'},
+  glove:{'1':'장갑',mitten:'벙어리장갑',half:'반장갑',band:'손목 밴드',keeper:'골키퍼 장갑',boxing:'권투 글러브',paw:'곰 발바닥 장갑',knit:'눈꽃 털장갑'},
+  shoe:{'1':'운동화',sandal:'샌들',hightop:'농구화',dress:'구두',boots:'장화',soccer:'축구화',bunny:'토끼 슬리퍼',skate:'롤러스케이트',wing:'날개 신발',fur:'털 부츠',flipper:'오리발'},
+  item:{flag:'깃발',balloon:'풍선',icecream:'아이스크림',cottoncandy:'솜사탕',pinwheel:'바람개비',pompom:'응원 수술',teddy:'곰 인형',wand:'요술봉',
+    lotus:'연꽃',maple:'단풍잎',maracas:'마라카스',ball:'축구공',mango:'망고 주스',koi:'잉어 깃발',tulip:'튤립 꽃다발',watermelon:'수박',songpyeon:'송편 접시',candycane:'지팡이 사탕'},
+  fx:{sweat:'땀방울',dust:'흙먼지',heart:'하트',star:'별빛',note:'음표',snow:'눈송이',petal:'꽃잎',bubble:'비눗방울',bolt:'번개',butterfly:'나비 떼',leaf:'낙엽',splash:'물장구'},
+  pet:{dog:'강아지',cat:'고양이',chick:'병아리',frog:'개구리',turtle:'거북이',sparrow:'참새',hamster:'햄스터',rabbit:'토끼',beaver:'비버',raccoon:'너구리',
+    panda:'아기 판다',otter:'수달',elephant:'아기 코끼리',camel:'아기 낙타',giraffe:'아기 기린',lemur:'여우원숭이',penguin:'펭귄',puffin:'퍼핀',tortoise:'땅거북',alpaca:'아기 알파카',kiwi:'키위새',koala:'코알라',butterfly:'나비',crab:'꽃게',squirrel:'다람쥐',snowman:'꼬마 눈사람'}};
+  var TEACH_ITEMS = ["bottom.cargo", "bottom.jeans", "bottom.jogger", "bottom.leggings", "bottom.longskirt", "bottom.shorts", "bottom.skirt", "bottom.slacks", "deco.bandage", "deco.blossom", "deco.blushheart", "deco.blushstar", "deco.dot", "deco.freckles", "deco.leaf", "deco.mustache", "deco.rainbow", "deco.rosy", "deco.rudolph", "deco.sunblock", "deco.taegeuk", "deco.whiskers", "ear.acorn", "ear.blossom", "ear.clover", "ear.drop", "ear.gem", "ear.heart", "ear.moon", "ear.pearl", "ear.ring", "ear.star", "face.cool", "face.grin", "face.happy", "face.heart", "face.kitty", "face.sleepy", "face.star", "face.surprise", "face.tongue", "face.wink", "fx.bolt", "fx.bubble", "fx.butterfly", "fx.dust", "fx.heart", "fx.leaf", "fx.note", "fx.petal", "fx.snow", "fx.splash", "fx.star", "fx.sweat", "glass.1", "glass.heart", "glass.red", "glass.snorkel", "glass.star", "glass.sun", "glove.1", "glove.band", "glove.boxing", "glove.half", "glove.keeper", "glove.knit", "glove.mitten", "glove.paw", "hair.afro", "hair.bob", "hair.bowl", "hair.braids", "hair.bun", "hair.comma", "hair.crew", "hair.curly", "hair.halfup", "hair.long", "hair.mohawk", "hair.odango", "hair.part", "hair.pony", "hair.sidetail", "hair.slick", "hair.spiky", "hair.twin", "hair.twoblock", "hair.wave", "hat.beanie", "hat.bear", "hat.beret", "hat.blossom", "hat.bunny", "hat.cap", "hat.carnival", "hat.crown", "hat.doppi", "hat.earflap", "hat.fez", "hat.frog", "hat.gat", "hat.headphones", "hat.helmet", "hat.laurel", "hat.lei", "hat.liberty", "hat.nonla", "hat.pharaoh", "hat.pirate", "hat.pumpkin", "hat.ribbon", "hat.santa", "hat.shark", "hat.sombrero", "hat.straw", "hat.wizard", "item.ball", "item.balloon", "item.candycane", "item.cottoncandy", "item.flag", "item.icecream", "item.koi", "item.lotus", "item.mango", "item.maple", "item.maracas", "item.pinwheel", "item.pompom", "item.songpyeon", "item.teddy", "item.tulip", "item.wand", "item.watermelon", "pet.alpaca", "pet.beaver", "pet.butterfly", "pet.camel", "pet.cat", "pet.chick", "pet.crab", "pet.dog", "pet.elephant", "pet.frog", "pet.giraffe", "pet.hamster", "pet.kiwi", "pet.koala", "pet.lemur", "pet.otter", "pet.panda", "pet.penguin", "pet.puffin", "pet.rabbit", "pet.raccoon", "pet.snowman", "pet.sparrow", "pet.squirrel", "pet.tortoise", "pet.turtle", "shoe.1", "shoe.boots", "shoe.bunny", "shoe.dress", "shoe.flipper", "shoe.fur", "shoe.hightop", "shoe.sandal", "shoe.skate", "shoe.soccer", "shoe.wing", "suit.1", "suit.astronaut", "suit.chef", "suit.dress", "suit.hanbok", "suit.pajama", "suit.raincoat", "suit.soccer", "suit.taekwondo", "top.cardigan", "top.hoodie", "top.knit", "top.padding", "top.shirt", "top.stripe", "top.sweat", "top.tank"];
+  /* ════════ 교사용 현황판: 탭 · 여행 속도 · 기록증 · 관리 · 선물 (build_app.py 가 끼워 넣는다) ════════ */
+  var TEACH_TABS = [['today', '오늘'], ['records', '기록'], ['att', '출석'], ['awards', '시상·기록증'], ['manage', '🔒 관리'], ['gift', '🔒 선물']];
+  var TEACH_SLOT = { hair: '머리', face: '표정', deco: '얼굴 장식', ear: '귀걸이', suit: '한벌옷', top: '상의', bottom: '하의', hat: '모자', glass: '안경', glove: '장갑', shoe: '신발', item: '손에 들기', fx: '효과', pet: '애완동물' };
+  var TEACH_WHY = { pin: '교사 비밀번호가 맞지 않아요.', locked: '여러 번 틀려서 잠겼어요. 1분 뒤에 다시 해 주세요.', nopin: '시트 [설정] 탭의 ‘교사 비밀번호’ 칸에 숫자를 정한 뒤 다시 눌러 주세요.' };
+  var TEACH_NOTES = ['', '병결', '인정결석', '체험학습', '출석(카드 분실)'];
+  var TEACH_IDLE = 5 * 60000;
+  var TP = null;   // 탭과 잠금 상태
+
+  function teachEl(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+  function teachCard(id, tabs, html) {
+    var c = teachEl('<section class="t-card" id="' + id + '">' + html + '</section>');
+    c.setAttribute('data-tabs', tabs); $('tBody').appendChild(c); return c;
+  }
+
+  function teachSetup() {
+    TP = { tab: load('hw_ttab', 'today'), pin: '', at: 0, date: '', absentOnly: false, place: '운동장', pins: null, show: {}, sel: {}, miles: 0, item: '', note: '', batch: '', gifts: null, msg: '', busy: false };
+    var mark = function (el, tabs) { el.setAttribute('data-tabs', tabs); };
+    mark($('tTodayTitle').closest('.t-card'), 'today');
+    mark($('tPeriod'), 'records att');
+    mark($('tKpis').closest('.t-card'), 'records');
+    mark($('tStudents').closest('.t-card'), 'records');
+    mark($('tAtt').closest('.t-card'), 'att');
+    mark($('tAwards').closest('.t-card'), 'awards');
+    teachCard('tPace', 'today', '');
+    teachCard('tCert', 'awards', '');
+    teachCard('tManage', 'manage', '');
+    teachCard('tPins', 'manage', '');
+    teachCard('tGift', 'gift', '');
+    teachCard('tGiftLog', 'gift', '');
+
+    var bar = teachEl('<nav class="t-tabs" id="tTabs">' + TEACH_TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>');
+    $('tBody').insertBefore(bar, $('tBody').firstChild);
+    bar.addEventListener('click', function (ev) { var b = ev.target.closest('button[data-tab]'); if (b) teachTab(b.getAttribute('data-tab')); });
+
+    $('tBody').addEventListener('click', teachClick);
+    $('tBody').addEventListener('change', teachChange);
+    $('tBody').addEventListener('submit', function (ev) { ev.preventDefault(); if (ev.target.id === 'tLockForm') teachUnlockNow(); });
+    // 학생 자세히 창에서 바로 고치러 가기
+    var go = teachEl('<button type="button" class="t-btn" id="dFix">기록 고치기</button>');
+    $('dClose').parentNode.insertBefore(go, $('dClose'));
+    go.addEventListener('click', function () { $('tDlg').close(); TP.focus = T.dlgId; teachTab('manage'); });
+    setInterval(function () { if (TP.pin && Date.now() - TP.at > TEACH_IDLE) teachLock('5분 동안 쓰지 않아 다시 잠갔어요.'); }, 20000);
+  }
+
+  function teachTab(name) {
+    TP.tab = name; save('hw_ttab', name);
+    teachShow();
+    if (name === 'records' || name === 'att') renderPeriod();   // 보이는 상태에서 그래야 그래프 폭이 맞는다
+    teachRender();
+  }
+  function teachShow() {
+    Array.prototype.forEach.call($('tBody').querySelectorAll('[data-tabs]'), function (el) {
+      el.hidden = el.getAttribute('data-tabs').split(' ').indexOf(TP.tab) < 0;
+    });
+    Array.prototype.forEach.call($('tTabs').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === TP.tab)); });
+  }
+  function teachRender() {
+    if (!TP || !T.data) return;
+    teachShow();
+    var parts = [['today', renderPace], ['awards', renderCert], ['manage', renderManage], ['manage', renderPins], ['gift', renderGift], ['gift', renderGiftLog]];
+    parts.forEach(function (p) { if (p[0] === TP.tab) { try { p[1](); } catch (e) { window.nbShowErr('교사용 화면', e); } } });
+  }
+  function teachRoster() {
+    return (T.data.roster || []).filter(function (p) { return !p.missing && inPeriod(p, T.data.today); })
+      .sort(function (a, b) { return (gradeNum(a) - gradeNum(b)) || (a.id < b.id ? -1 : 1); });
+  }
+  function teachName(id) { var p = studentFor(id); return p ? p.name : id; }
+
+  /* ── 여행 속도 점검 ── */
+  function paceData() {
+    var d = T.data, track = (d.settings && d.settings.trackM) || 320, route = d.route && d.route.length > 1 ? d.route : null;
+    if (!route || previousYear()) return null;
+    var dates = allDates(), per = {}, total = 0;
+    dates.forEach(function (dt) { var m = 0, day = d.days[dt]; for (var id in day) m += day[id]; per[dt] = m; total += m; });
+    var done = dates.filter(function (x) { return x < d.today && per[x] > 0; }), recent = (done.length ? done : dates.filter(function (x) { return per[x] > 0; })).slice(-10);
+    var avg = recent.length ? recent.reduce(function (n, x) { return n + per[x]; }, 0) / recent.length / track : 0;
+    var laps = Math.floor(total / track + 1e-9), at = function (i) { return Math.round(route[i].km * 1000 / track); };
+    var stops = function (n) { var i = 0; while (i < route.length - 1 && n >= at(i + 1)) i++; return i; };
+    // 남은 달리기 날: 지금까지 달린 요일(없으면 월·수·금)로 12월 말까지 세고 여름 방학(7/21~8/20)은 뺀다. 선생님이 고치면 그 값
+    var sy = yearKST(d.today), count = [0, 0, 0, 0, 0, 0, 0];
+    dates.forEach(function (x) { count[pd(x).getDay()]++; });
+    var days = dates.length >= 6 ? count.map(function (n) { return n >= dates.length * 0.15; }) : [false, true, false, true, false, true, false];
+    var auto = 0;
+    for (var x = addDays(d.today, 1); x <= sy + '-12-31'; x = addDays(x, 1)) {
+      var mdx = x.slice(5);
+      if (days[pd(x).getDay()] && !(mdx >= '07-21' && mdx <= '08-20')) auto++;
+    }
+    var saved = load('hw_pace_' + sy, ''), remain = saved === '' || saved == null ? auto : Math.max(0, Math.floor(+saved) || 0);
+    return { route: route, laps: laps, goal: at(route.length - 1), avg: avg, n: recent.length, remain: remain, auto: auto, edited: remain !== auto, sy: sy,
+      now: stops(laps), end: stops(laps + Math.round(avg * remain)), next: at, endLaps: laps + Math.round(avg * remain) };
+  }
+  function renderPace() {
+    var box = $('tPace'), q = paceData(), h = '<h2>세계 일주 속도 점검 <small>학년말까지 어디까지 갈 수 있는지</small></h2>';
+    if (!q) { box.innerHTML = h + '<p class="empty-txt">올해 기록에서만 볼 수 있어요.</p>'; return; }
+    var last = q.route.length - 1, city = function (i) { return i ? i + '번째 도착지 ' + q.route[i].name : '출발지'; };
+    var left = q.now < last ? q.next(q.now + 1) - q.laps : 0, need = q.remain ? Math.max(0, q.goal - q.laps) / q.remain : 0;
+    h += '<div class="kpis">' +
+      kpi('지금', q.now ? q.route[q.now].name : '출발 전', '', (q.now ? q.now + '번째 도착지' : '출발지') + (left ? ' · 다음까지 ' + left.toLocaleString('ko-KR') + '바퀴' : '')) +
+      kpi('함께 달린 바퀴', q.laps.toLocaleString('ko-KR'), '바퀴', '전체 ' + q.goal.toLocaleString('ko-KR') + '바퀴의 ' + pct(q.laps, q.goal) + '%') +
+      kpi('하루에 학교 전체가', Math.round(q.avg).toLocaleString('ko-KR'), '바퀴', q.n ? '최근 ' + q.n + '일 평균' : '아직 기록이 없어요') +
+      '<div class="kpi"><div class="l">남은 달리기 날</div><div class="v"><input type="number" class="t-num" id="paceDays" min="0" max="200" value="' + q.remain + '"><small>일</small></div>' +
+      '<div class="s">' + (q.edited ? '직접 고친 값 · <button type="button" class="t-link" data-act="paceAuto">자동 ' + q.auto + '일로</button>' : '올해 말까지 어림한 값 · 고칠 수 있어요') + '</div></div></div>';
+    h += '<div class="t-pace"><i class="p" style="width:' + Math.min(100, pct(q.endLaps, q.goal)) + '%"></i><i class="n" style="width:' + Math.min(100, pct(q.laps, q.goal)) + '%"></i></div>';
+    if (!q.n) h += '<p class="t-say">기록이 쌓이면 예상 도착지를 알려 드려요.</p>';
+    else if (q.laps >= q.goal) h += '<p class="t-say">🎉 세계 일주를 마쳤어요!</p>';
+    else if (q.endLaps >= q.goal) h += '<p class="t-say">이 속도면 <b>학년말 전에 세계 일주를 마칠 수 있어요.</b></p>';
+    else h += '<p class="t-say">이 속도면 학년말에 <b>' + city(q.end) + '</b>까지 갈 수 있어요.</p>' +
+      (need > q.avg * 2 ? '<p class="t-help">올해 안에 끝까지 가기는 어려워요. 다음에는 끝까지 가고 싶다면 시트 [코스] 탭의 노란 칸(구간 바퀴)을 줄여 주세요.</p>' :
+      q.remain ? '<p class="t-help">끝까지 가려면 하루에 ' + Math.ceil(need).toLocaleString('ko-KR') + '바퀴가 필요해요(지금의 ' + pct(need, q.avg) + '%). 어려우면 시트 [코스] 탭의 노란 칸(구간 바퀴)을 줄여 주세요.</p>' : '');
+    box.innerHTML = h;
+  }
+
+  /* ── 개인 기록증 인쇄 ── */
+  function renderCert() {
+    var box = $('tCert'), keep = { p: ($('certPeriod') || {}).value || 'all', w: ($('certWho') || {}).value || 'all' };
+    var list = teachRoster(), grades = [];
+    list.forEach(function (p) { if (p.grade && grades.indexOf(p.grade) < 0) grades.push(p.grade); });
+    var opt = function (v, t, cur) { return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(t) + '</option>'; };
+    box.innerHTML = '<h2>개인 기록증 <small>학생마다 A4 한 장 · 순위는 넣지 않아요</small></h2><div class="t-line">' +
+      '<label>기간 <select id="certPeriod">' + opt('all', '학년도 전체', keep.p) + opt('sem1', '1학기', keep.p) + opt('sem2', '2학기', keep.p) + '</select></label>' +
+      '<label>받을 학생 <select id="certWho">' + opt('all', '전체 ' + list.length + '명', keep.w) +
+      grades.map(function (g) { return opt('g' + g, g + '학년', keep.w); }).join('') +
+      list.map(function (p) { return opt(p.id, (p.grade ? p.grade + '학년 ' : '') + p.name, keep.w); }).join('') + '</select></label>' +
+      '<button type="button" class="t-btn pri" data-act="cert">기록증 인쇄</button></div>';
+  }
+  function teachKid(look) {
+    var c = document.createElement('canvas'); c.width = 360; c.height = 440;
+    if (window.HwKids) window.HwKids.draw(c, look, 600, 'idle');
+    return c.toDataURL('image/png');
+  }
+  function printCerts() {
+    var period = $('certPeriod').value, who = $('certWho').value, d = T.data;
+    var list = teachRoster().filter(function (p) { return who === 'all' || who === p.id || (who.charAt(0) === 'g' && who === 'g' + p.grade); });
+    var rg = periodRange(period), dates = allDates().filter(function (x) { return x >= rg[0] && x <= rg[1]; });
+    if (!list.length || !dates.length) { alert('이 기간에는 인쇄할 기록이 없어요.'); return; }
+    var track = (d.settings && d.settings.trackM) || 320, total = 0;
+    allDates().filter(function (x) { return x <= rg[1]; }).forEach(function (dt) { for (var id in d.days[dt]) total += d.days[dt][id]; });
+    var stop = 0, route = d.route || [];
+    while (stop < route.length - 1 && total / track + 1e-9 >= Math.round(route[stop + 1].km * 1000 / track)) stop++;
+    var w = window.open('', '_blank'); if (!w) { alert('팝업이 막혀 있어요. 이 사이트의 팝업을 허용해 주세요.'); return; }
+    var abs = function (path) { return new URL(path, document.baseURI).href; };
+    var term = { all: d.year + '학년도', sem1: d.year + '학년도 1학기', sem2: d.year + '학년도 2학기' }[period];
+    var today = pd(d.today), when = today.getFullYear() + '년 ' + (today.getMonth() + 1) + '월 ' + today.getDate() + '일';
+    var pages = list.map(function (p) {
+      var s = sumStats(p.id, dates), mine = (d.badges || {})[p.id] || {};
+      var got = TEACH_BADGES.filter(function (b) { return (mine[b[0]] || 0) >= b[1]; });
+      return '<div class="page"><div class="frame"><div class="top">' + esc(term) + ' 아침 건강달리기</div><h1>세계 일주 탑승 기록증</h1>' +
+        '<div class="who">' + (p.grade ? '<small>' + esc(p.grade) + '학년</small> ' : '') + esc(p.name) + '</div>' +
+        '<img class="kid" src="' + teachKid((d.looks || {})[p.id]) + '" alt="">' +
+        '<div class="stats"><div><b>' + Math.round(lapsOf(s.m)).toLocaleString('ko-KR') + '</b><span>달린 바퀴</span></div>' +
+        '<div><b>' + f1(s.m / 1000) + '</b><span>달린 거리(km)</span></div><div><b>' + s.y + '</b><span>나온 날(일)</span></div></div>' +
+        (stop ? '<div class="city">우리 학교는 함께 <b>' + esc(route[stop].name) + '</b>(' + stop + '번째 도착지)까지 갔어요.</div>' : '') +
+        '<div class="bd">' + (got.length ? '<h2>올해 모은 뱃지 ' + got.length + '개</h2><div>' + got.map(function (b) {
+          return '<figure><img src="' + abs('img/shop_badge_' + b[0] + Math.floor(b[1]) + '.png') + '" alt=""><figcaption>' + esc(b[2]) + '</figcaption></figure>';
+        }).join('') + '</div>' : '') + '</div>' +
+        '<p class="msg">함께 달려 주어 고마워요. 다음 여행에서도 만나요!</p><div class="sign">' + when + '<br><b>내북초등학교</b></div></div></div>';
+    }).join('');
+    w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>세계 일주 탑승 기록증</title><style>' +
+      '@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#3a2314;text-align:center}' +
+      '.bar{padding:10px;background:#f2f5f0;border-bottom:1px solid #ccc}.bar button{font-size:15px;padding:5px 18px}' +
+      '.page{width:210mm;height:296.5mm;padding:11mm;page-break-after:always;margin:0 auto;overflow:hidden}' +
+      '.frame{height:100%;border:2.2mm solid #2c4c7c;outline:.8mm solid #e0a526;outline-offset:-4.5mm;border-radius:6mm;padding:11mm 12mm 8mm;display:flex;flex-direction:column;align-items:center;background:#fffdf6}' +
+      '.top{font-size:4.6mm;color:#2c4c7c;font-weight:700}h1{font-size:11mm;margin:2mm 0 4mm;letter-spacing:.5mm}' +
+      '.who{font-size:10mm;font-weight:900;border-bottom:.8mm solid #e0a526;padding:0 10mm 1mm}.who small{font-size:5mm;font-weight:700}' +
+      '.kid{height:62mm;margin:4mm 0 3mm}.stats{display:flex;gap:4mm;width:100%}.stats div{flex:1;border:.5mm solid #d8c8a8;border-radius:3mm;padding:2.5mm;background:#fff}' +
+      '.stats b{display:block;font-size:9mm;color:#c0392b}.stats span{font-size:4mm}.city{margin:4mm 0 0;font-size:4.6mm}' +
+      '.bd{flex:1;width:100%;margin-top:3mm;overflow:hidden}.bd h2{font-size:4.8mm;margin:0 0 2mm;color:#2c4c7c}.bd>div{display:flex;flex-wrap:wrap;justify-content:center;gap:2mm}' +
+      'figure{margin:0;width:20mm}figure img{width:16mm;height:16mm}figcaption{font-size:2.9mm;font-weight:700}' +
+      '.msg{font-size:4.6mm;margin:2mm 0}.sign{font-size:4.6mm;line-height:1.7}.sign b{font-size:6.5mm}@media print{.bar{display:none}}</style></head><body>' +
+      '<div class="bar"><button onclick="print()">인쇄</button> ' + list.length + '장 · 배율 100%, 여백 없음</div>' + pages + '</body></html>');
+    w.document.close();
+  }
+
+  /* ── 잠금 ── */
+  function teachLock(msg) {
+    if (!TP) return;
+    var was = TP.pin;
+    TP.pin = ''; TP.pins = null; TP.gifts = null; TP.show = {}; TP.msg = msg || '';
+    if (was || msg) teachRender();
+  }
+  function teachLockedHtml() {
+    if (MODE === 'demo') return '<p class="empty-txt">미리보기 화면에서는 고칠 수 없어요.</p>';
+    return '<form id="tLockForm" class="t-line"><label>교사 비밀번호 <input type="password" id="tPin" class="t-in" inputmode="numeric" autocomplete="off"></label>' +
+      '<button type="submit" class="t-btn pri">열기</button></form>' + (TP.msg ? '<p class="t-warn">' + esc(TP.msg) + '</p>' : '') +
+      '<p class="t-help">학생이 만지지 못하게 잠가 두었어요. ⚙ 메뉴에 쓰는 비밀번호와 같아요.</p>';
+  }
+  function teachUnlockNow() {
+    var pin = ($('tPin') || {}).value || '';
+    if (!pin) return;
+    call('teachUnlock', [pin]).then(function (r) {
+      if (!r.ok) { TP.msg = TEACH_WHY[r.reason] || '열 수 없어요.'; teachRender(); return; }
+      TP.pin = pin; TP.at = Date.now(); TP.msg = ''; teachRender();
+    }).catch(function (e) { TP.msg = String(e.message || e); teachRender(); });
+  }
+  // 잠긴 기능 부르기: 거절되면 다시 잠근다
+  function tcall(fn, args) {
+    TP.at = Date.now();
+    return call(fn, [TP.pin].concat(args || [])).then(function (r) {
+      if (r && r.ok === false) { teachLock(TEACH_WHY[r.reason] || '열 수 없어요.'); throw new Error(TEACH_WHY[r.reason] || '열 수 없어요.'); }
+      return r;
+    });
+  }
+  function teachFail(e) { TP.busy = false; alert('하지 못했어요. ' + String((e && e.message) || e)); teachRender(); }
+
+  /* ── 바퀴·결석 사유 고치기 ── */
+  function teachDay(id, date) {
+    var day = T.data.days[date] || {}, has = Object.prototype.hasOwnProperty.call(day, id);
+    return { laps: has ? Math.round(lapsOf(day[id])) : -1, note: (T.data.notes[id] || {})[date] || '' };
+  }
+  function lapText(n) { return n < 0 ? '없음' : String(n); }
+  function renderManage() {
+    var box = $('tManage'), h = '<h2>바퀴·결석 사유 고치기</h2>';
+    if (!TP.pin) { box.innerHTML = h + teachLockedHtml(); return; }
+    if (previousYear()) { box.innerHTML = h + '<p class="empty-txt">위에서 올해 학년도를 고르면 고칠 수 있어요.</p>'; return; }
+    var all = allDates(), today = T.data.today;
+    if (!TP.date || TP.date > today) TP.date = today;
+    var date = TP.date, ran = all.indexOf(date) >= 0, list = teachRoster();
+    var shown = list.filter(function (p) { return !TP.absentOnly || teachDay(p.id, date).laps < 0 || p.id === TP.focus; });
+    if (TP.focus) shown.sort(function (a, b) { return (b.id === TP.focus) - (a.id === TP.focus); });
+    h += '<div class="t-line"><label>날짜 <input type="date" class="t-in" id="mDate" value="' + date + '" max="' + today + '" min="' + T.data.year + '-03-01"></label>' +
+      '<span>' + mdw(date) + (ran ? '' : ' · 아직 아무 기록도 없는 날') + '</span>' +
+      '<label><input type="checkbox" id="mAbsent"' + (TP.absentOnly ? ' checked' : '') + '> 안 온 학생만</label>' +
+      '<label>넣는 곳 <select id="mPlace"><option' + (TP.place === '운동장' ? ' selected' : '') + '>운동장</option><option' + (TP.place === '강당' ? ' selected' : '') + '>강당</option></select></label></div>' +
+      '<p class="t-help">카드를 깜빡했으면 바퀴를 넣고, 잘못 찍혔으면 줄인 뒤 [저장]. ‘없음’은 그날 안 나온 것, 0은 출발만 찍은 것이에요. 직접 넣은 바퀴는 랩타임에 들어가지 않아요.</p>';
+    h += '<div class="tablebox"><table class="t-tbl t-edit"><thead><tr><th>이름</th><th>학년</th><th>지금</th><th>바퀴</th><th>결석 사유</th><th></th></tr></thead><tbody>' +
+      shown.map(function (p) {
+        var c = teachDay(p.id, date), notes = TEACH_NOTES.slice();
+        if (c.note && notes.indexOf(c.note) < 0) notes.push(c.note);
+        return '<tr data-row="' + esc(p.id) + '" data-laps="' + c.laps + '" data-new="' + c.laps + '" data-note="' + esc(c.note) + '"' + (p.id === TP.focus ? ' class="focus"' : '') + '>' +
+          '<td><b>' + esc(p.name) + '</b></td><td>' + gdot(p.grade) + esc(p.grade) + '</td>' +
+          '<td>' + (c.note ? esc(c.note) : c.laps < 0 ? '<span class="t-warn">결석</span>' : '출석 ' + c.laps + '바퀴') + '</td>' +
+          '<td class="t-step"><button type="button" data-act="minus">−</button><b class="num">' + lapText(c.laps) + '</b><button type="button" data-act="plus">＋</button></td>' +
+          '<td><select data-note' + (ran ? '' : ' disabled title="기록이 있는 날에만 적을 수 있어요"') + '>' + notes.map(function (n) {
+            return '<option value="' + esc(n) + '"' + (n === c.note ? ' selected' : '') + '>' + (n ? esc(n) : '-') + '</option>';
+          }).join('') + '<option value="*">직접 쓰기…</option></select></td>' +
+          '<td><button type="button" class="t-btn pri" data-act="saveRow" disabled>저장</button></td></tr>';
+      }).join('') + (shown.length ? '' : '<tr><td colspan="6" class="empty-txt">해당하는 학생이 없어요.</td></tr>') + '</tbody></table></div>';
+    box.innerHTML = h;
+  }
+  function teachDirty(tr) {
+    var changed = tr.getAttribute('data-new') !== tr.getAttribute('data-laps') || tr.querySelector('select[data-note]').value !== tr.getAttribute('data-note');
+    tr.querySelector('[data-act="saveRow"]').disabled = !changed;
+  }
+  function saveRow(tr) {
+    var id = tr.getAttribute('data-row'), date = TP.date, was = +tr.getAttribute('data-laps'), now = +tr.getAttribute('data-new');
+    var note = tr.querySelector('select[data-note]').value, noteWas = tr.getAttribute('data-note');
+    if (now < was && !confirm(teachName(id) + ' · ' + mdw(date) + '\n기록을 ' + lapText(was) + ' → ' + lapText(now) + '(으)로 줄일까요?')) return;
+    tr.querySelector('[data-act="saveRow"]').disabled = true;
+    var job = now === was ? Promise.resolve() : tcall('teachSetLaps', [id, date, now, TP.place]);
+    job.then(function () { if (note !== noteWas) return tcall('teachSetNote', [id, date, note]); })
+      .then(function () { loadTeach(); }).catch(function (e) { teachFail(e); loadTeach(); });
+  }
+
+  /* ── 상점 비밀번호 ── */
+  function renderPins() {
+    var box = $('tPins'), h = '<h2>기내 상점 비밀번호 <small>학생이 잊었을 때</small></h2>';
+    box.hidden = TP.tab !== 'manage' || !TP.pin;
+    if (!TP.pin) return;
+    if (!TP.pins) { box.innerHTML = h + '<button type="button" class="t-btn" data-act="pins">비밀번호 목록 열기</button>'; return; }
+    box.innerHTML = h + '<p class="t-help">[보기]를 누른 학생 것만 보여요.</p><div class="t-pins">' + teachRoster().map(function (p) {
+      var pin = TP.pins[p.id] || '';
+      return '<div><span>' + gdot(p.grade) + esc(p.name) + '</span><b class="num">' + (TP.show[p.id] ? esc(pin) : '••••') + '</b>' +
+        '<button type="button" class="t-btn" data-act="pinShow" data-id="' + esc(p.id) + '">' + (TP.show[p.id] ? '숨기기' : '보기') + '</button>' +
+        '<button type="button" class="t-btn" data-act="pinSet" data-id="' + esc(p.id) + '">바꾸기</button></div>';
+    }).join('') + '</div>';
+  }
+  function loadPins() {
+    tcall('teachPins').then(function (r) {
+      TP.pins = {}; r.list.forEach(function (x) { TP.pins[x.id] = x.pin; }); teachRender();
+    }).catch(teachFail);
+  }
+  function setPin(id) {
+    var next = prompt(teachName(id) + ' 학생의 새 비밀번호 (숫자 4자리)');
+    if (next == null) return;
+    next = next.trim();
+    if (!/^\d{4}$/.test(next)) { alert('숫자 4자리로 적어 주세요.'); return; }
+    tcall('teachSetPin', [id, next]).then(function () { TP.pins[id] = next; TP.show[id] = true; teachRender(); }).catch(teachFail);
+  }
+
+  /* ── 이벤트 선물 ── */
+  function itemName(key) { var i = key.indexOf('.'); return ((TEACH_NAMES[key.slice(0, i)] || {})[key.slice(i + 1)]) || key; }
+  function giftWhat(miles, item) { return [miles ? miles.toLocaleString('ko-KR') + '마일' : '', item ? itemName(item) : ''].filter(Boolean).join(' + '); }
+  function renderGift() {
+    var box = $('tGift'), h = '<h2>이벤트 선물 <small>마일과 물건을 학생에게 보내요</small></h2>';
+    if (!TP.pin) { box.innerHTML = h + teachLockedHtml(); return; }
+    var list = teachRoster(), ids = list.filter(function (p) { return TP.sel[p.id]; });
+    var grades = [];
+    list.forEach(function (p) { if (p.grade && grades.indexOf(p.grade) < 0) grades.push(p.grade); });
+    var pick = function (v, t) { return '<button type="button" data-act="pick" data-v="' + v + '">' + t + '</button>'; };
+    h += '<h3>① 받을 학생 <small>' + ids.length + '명 고름</small></h3><div class="t-filter">' + pick('all', '전체') + pick('today', '오늘 나온 학생') +
+      grades.map(function (g) { return pick('g' + g, g + '학년'); }).join('') + pick('none', '모두 빼기') + '</div>' +
+      '<div class="chips t-who">' + list.map(function (p) {
+        return '<button type="button" class="chip" data-act="who" data-id="' + esc(p.id) + '" aria-pressed="' + !!TP.sel[p.id] + '">' + gdot(p.grade) + esc(p.name) + '</button>';
+      }).join('') + '</div>';
+    h += '<h3>② 마일</h3><div class="t-filter">' + [0, 100, 300, 500, 1000].map(function (n) {
+      return '<button type="button" data-act="miles" data-v="' + n + '" aria-pressed="' + (TP.miles === n) + '">' + (n ? n.toLocaleString('ko-KR') + '마일' : '안 줌') + '</button>';
+    }).join('') + '<label>직접 <input type="number" class="t-num" id="gMiles" min="0" max="100000" step="100" value="' + (TP.miles || '') + '"></label></div>';
+    h += '<h3>③ 물건 <small>한 번에 하나 · 상점에서 지금 안 파는 것(계절·여행 선물)도 줄 수 있어요</small></h3><div class="t-gift-item"><select id="gItem" class="t-in"><option value="">물건 안 줌</option>' +
+      Object.keys(TEACH_NAMES).map(function (slot) {
+        var keys = Object.keys(TEACH_NAMES[slot]).map(function (v) { return slot + '.' + v; }).filter(function (k) { return TEACH_ITEMS.indexOf(k) >= 0; });
+        return keys.length ? '<optgroup label="' + TEACH_SLOT[slot] + '">' + keys.map(function (k) {
+          return '<option value="' + k + '"' + (TP.item === k ? ' selected' : '') + '>' + esc(itemName(k)) + '</option>';
+        }).join('') + '</optgroup>' : '';
+      }).join('') + '</select><canvas id="gView" width="360" height="440"' + (TP.item ? '' : ' hidden') + '></canvas></div>';
+    h += '<h3>④ 한마디 <small>학생에게 보여요 (안 써도 돼요)</small></h3><input type="text" class="t-in t-wide" id="gNote" maxlength="30" placeholder="예: 운동회 선물" value="' + esc(TP.note) + '">';
+    h += '<div class="t-line"><button type="button" class="t-btn pri t-big" data-act="send"' + (ids.length && (TP.miles || TP.item) && !TP.busy ? '' : ' disabled') + '>' +
+      (ids.length && (TP.miles || TP.item) ? ids.length + '명에게 ' + esc(giftWhat(TP.miles, TP.item)) + ' 보내기' : '학생과 선물을 골라 주세요') + '</button></div>' +
+      (TP.sent ? '<p class="t-say">' + esc(TP.sent) + '</p>' : '');
+    box.innerHTML = h;
+    if (TP.item && window.HwKids) {
+      var i = TP.item.indexOf('.'), look = { hair: '', color: '#373034', hat: '', glass: '', suit: '', glove: '', shoe: '', item: '', fx: '', pet: '', top: '', bottom: '', face: '', deco: '', ear: '' };
+      look[TP.item.slice(0, i)] = TP.item.slice(i + 1);
+      window.HwKids.draw($('gView'), look, 600, 'idle');
+    }
+  }
+  function sendGift() {
+    var ids = teachRoster().filter(function (p) { return TP.sel[p.id]; }).map(function (p) { return p.id; });
+    if (!ids.length || !(TP.miles || TP.item)) return;
+    var sig = JSON.stringify([ids, TP.miles, TP.item, TP.note]);
+    if (!confirm(ids.length + '명에게 ' + giftWhat(TP.miles, TP.item) + '을(를) 보낼까요?')) return;
+    // 답을 못 받아 다시 눌러도 같은 지급 번호라 한 번만 들어간다
+    if (TP.sig !== sig) { TP.sig = sig; TP.batch = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+    TP.busy = true; TP.sent = ''; teachRender();
+    tcall('teachGift', [TP.batch, ids, TP.miles, TP.item, TP.note]).then(function (r) {
+      TP.busy = false; TP.sig = '';
+      TP.sent = r.repeated ? '이미 보낸 선물이에요.' : r.count + '명에게 보냈어요.' + (r.had ? ' (' + r.had + '명은 이미 가진 물건이라 빼고)' : '');
+      TP.sel = {}; TP.miles = 0; TP.item = ''; TP.note = ''; TP.gifts = null; teachRender();
+    }).catch(teachFail);
+  }
+  function renderGiftLog() {
+    var box = $('tGiftLog'), h = '<h2>보낸 기록</h2>';
+    box.hidden = TP.tab !== 'gift' || !TP.pin;
+    if (!TP.pin) return;
+    if (!TP.gifts) {
+      box.innerHTML = h + '<p class="empty-txt">불러오는 중…</p>';
+      if (!TP.loading) { TP.loading = true; tcall('teachGifts').then(function (r) { TP.loading = false; TP.gifts = r.list; teachRender(); }).catch(function (e) { TP.loading = false; teachFail(e); }); }
+      return;
+    }
+    box.innerHTML = h + (TP.gifts.length ? '<div class="tablebox"><table class="t-tbl"><thead><tr><th>날짜</th><th>선물</th><th>받은 학생</th><th>한마디</th><th></th></tr></thead><tbody>' +
+      TP.gifts.map(function (g) {
+        var names = g.ids.map(teachName), who = names.length > 3 ? names.slice(0, 3).join(', ') + ' 외 ' + (names.length - 3) + '명' : names.join(', ');
+        return '<tr' + (g.cancelled ? ' class="off"' : '') + '><td>' + md(g.date) + '</td><td><b>' + esc(giftWhat(g.miles, g.item)) + '</b></td><td title="' + esc(names.join(', ')) + '">' + esc(who) + '</td><td>' + esc(g.note) + '</td>' +
+          '<td>' + (g.cancelled ? '취소함' : '<button type="button" class="t-btn" data-act="cancel" data-id="' + esc(g.batch) + '">취소</button>') + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="t-help">취소하면 마일은 빠지고, 선물로 들어간 물건은 가져와요(입고 있으면 벗겨요).</p>' : '<p class="empty-txt">아직 보낸 선물이 없어요.</p>');
+  }
+  function cancelGift(batch) {
+    if (!confirm('이 선물을 취소할까요?')) return;
+    tcall('teachGiftCancel', [batch]).then(function () { TP.gifts = null; teachRender(); }).catch(teachFail);
+  }
+
+  /* ── 누르기·고치기 ── */
+  function teachClick(ev) {
+    var b = ev.target.closest('[data-act]'); if (!b) return;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v'), tr = b.closest('tr[data-row]');
+    if (act === 'paceAuto') { save('hw_pace_' + yearKST(T.data.today), ''); renderPace(); }
+    else if (act === 'cert') printCerts();
+    else if (act === 'minus' || act === 'plus') {
+      var n = Math.max(-1, Math.min(60, +tr.getAttribute('data-new') + (act === 'plus' ? 1 : -1)));
+      // 없던 날에 ＋ 를 누르면 1바퀴부터 (0 = 출발만은 − 로 내려간다)
+      if (act === 'plus' && +tr.getAttribute('data-new') < 0) n = 1;
+      tr.setAttribute('data-new', n); tr.querySelector('.t-step b').textContent = lapText(n); teachDirty(tr);
+    }
+    else if (act === 'saveRow') saveRow(tr);
+    else if (act === 'pins') loadPins();
+    else if (act === 'pinShow') { TP.at = Date.now(); TP.show[id] = !TP.show[id]; renderPins(); }
+    else if (act === 'pinSet') setPin(id);
+    else if (act === 'pick') {
+      TP.sel = {}; TP.sent = '';
+      teachRoster().forEach(function (p) {
+        if (v === 'all' || v === 'g' + p.grade || (v === 'today' && teachDay(p.id, T.data.today).laps >= 0)) TP.sel[p.id] = true;
+      });
+      renderGift();
+    }
+    else if (act === 'who') { TP.sel[id] = !TP.sel[id]; TP.sent = ''; renderGift(); }
+    else if (act === 'miles') { TP.miles = +v; TP.sent = ''; renderGift(); }
+    else if (act === 'send') sendGift();
+    else if (act === 'cancel') cancelGift(id);
+  }
+  function teachChange(ev) {
+    var el = ev.target;
+    if (el.id === 'paceDays') { save('hw_pace_' + yearKST(T.data.today), String(Math.max(0, Math.floor(+el.value) || 0))); renderPace(); }
+    else if (el.id === 'mDate') { if (el.value) { TP.date = el.value; TP.focus = ''; renderManage(); } }
+    else if (el.id === 'mAbsent') { TP.absentOnly = el.checked; renderManage(); }
+    else if (el.id === 'mPlace') TP.place = el.value;
+    else if (el.id === 'gMiles') { TP.miles = Math.max(0, Math.min(100000, Math.floor(+el.value) || 0)); TP.sent = ''; renderGift(); }
+    else if (el.id === 'gItem') { TP.item = el.value; TP.sent = ''; renderGift(); }
+    else if (el.id === 'gNote') TP.note = el.value.trim();
+    else if (el.hasAttribute('data-note') && el.tagName === 'SELECT') {
+      if (el.value === '*') {
+        var text = (prompt('결석 사유를 적어 주세요 (20자까지). ‘결’이 들어가면 결석, ‘출석’이 들어가면 출석으로 셉니다.') || '').trim().slice(0, 20);
+        if (text) { var o = document.createElement('option'); o.value = text; o.textContent = text; el.insertBefore(o, el.lastChild); }
+        el.value = text || el.closest('tr').getAttribute('data-note');
+      }
+      teachDirty(el.closest('tr'));
+    }
+  }
+
   /* ════════ 미리보기용 예시 데이터 (구글에 올리면 쓰이지 않음) ════════ */
   var DEMO = (function () {
     if (HAS_GAS) return {};
@@ -6936,7 +7396,7 @@ window.NBPix = (function () {
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261227.1248</div>
+<div id="hwVer">버전 261227.1404</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
