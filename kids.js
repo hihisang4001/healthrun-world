@@ -13,7 +13,7 @@ const HUE={'hat.cap':[0,16],'hat.ribbon':[322,26],'hat.headphones':[215,35],'hat
 // 새 옷의 처음 색 (원본 그림은 상의가 초록, 하의가 파랑이다). 장갑·신발은 색을 안 골랐을 때의 색
 const DEFAULT_TINT={'top.hoodie':'#2d6cc8','top.sweat':'#ff7a30','top.stripe':'#e0483c','top.shirt':'#7fd0ff','top.knit':'#e1af37','top.padding':'#8250be','top.tank':'#4caf50','top.cardigan':'#ff9ec4',
   'bottom.jeans':'#2d6cc8','bottom.cargo':'#b5651d','bottom.skirt':'#e0483c','bottom.slacks':'#373034','bottom.jogger':'#b4b9c8','bottom.leggings':'#141414','bottom.shorts':'#3ca0e1','bottom.longskirt':'#8250be',
-  'suit.dress':'#ff9ec4','suit.raincoat':'#e1af37','glove.1':'#e0483c','shoe.1':'#e0483c',
+  'suit.dress':'#ff9ec4','suit.raincoat':'#e1af37','glove.1':'#e0483c','shoe.1':'#e0483c','item.carrier':'#3ca0e1',
   'glove.mitten':'#3ca0e1','glove.half':'#373034','glove.band':'#e0483c','glove.keeper':'#4caf50','glove.boxing':'#e0483c','glove.paw':'#b5651d','glove.knit':'#e0483c',
   'shoe.sandal':'#2d6cc8','shoe.hightop':'#e0483c','shoe.dress':'#804622','shoe.boots':'#e1af37','shoe.soccer':'#2d6cc8','shoe.bunny':'#ff9ec4','shoe.skate':'#eb64a0','shoe.wing':'#3ca0e1','shoe.fur':'#804622','shoe.flipper':'#3cbea0'};
 // 그 자리에 입은 것의 색 ('' = 원본 그대로). 예전 모습값('#ffd23c' 장갑·신발)도 읽는다
@@ -60,6 +60,36 @@ function dyed(name,color,id,skip){
   for(const[i,l]of v){const n=ramp(t,l/mid);p[i]=n[0];p[i+1]=n[1];p[i+2]=n[2]}
   g.putImageData(d,0,0);cache.set(key,c);return c;
 }
+// 한 벌 옷은 두 군데 색을 고른다: [부분 이름, 원본 그림에서 그 부분을 고르는 조건(r,g,b,세로 자리,가로 자리)] 둘
+const isWhite=(r,g,b)=>Math.min(r,g,b)>150&&Math.max(r,g,b)-Math.min(r,g,b)<30;
+const HEM=348;   // 우비 자락 끝. 이 아래 초록은 바지
+const TWO={
+  'suit.1':[['옷',hueTest([0,16])],['줄무늬',isWhite]],
+  'suit.taekwondo':[['도복',isWhite],['띠',(r,g,b,y,x)=>y<345&&x>158&&x<260&&r>=20&&r<50&&g<45&&b<45]],   // 띠 색은 자세마다 달라 자리로도 고른다
+  'suit.soccer':[['윗옷',(r,g,b)=>b>60&&b>r*2&&b>g*1.5],['반바지',isWhite]],
+  'suit.hanbok':[['저고리',(r,g,b)=>b>200&&g>150&&r<150],['바지',(r,g,b)=>b>70&&b<160&&r<60&&g<70]],
+  'suit.dress':[['원피스',isGreen],['깃·허리띠',isWhite]],
+  'suit.raincoat':[['우비',(r,g,b,y)=>y<HEM&&isGreen(r,g,b)],['바지',(r,g,b,y)=>y>=HEM&&isGreen(r,g,b)]],
+  'suit.pajama':[['잠옷',(r,g,b)=>b>100&&b>r*1.5&&b>g*1.2],['별',(r,g,b)=>r>200&&g>180&&b<90]],
+  'suit.astronaut':[['우주복',isWhite],['줄무늬',(r,g,b)=>b>150&&r<60&&g<110]],
+  'suit.chef':[['앞치마',(r,g,b)=>r>70&&r<190&&g>r*.25&&g<r*.62&&b<g],['스카프',(r,g,b)=>r>220&&g>70&&g<140&&b<40]]};
+// 색은 '바탕색+포인트색'. 빈 칸은 처음 색(원피스·우비 바탕) 또는 원래 색, 우비 바지는 우비를 따라간다
+function twoColors(id,color){const[a='',b='']=(color||'').split('+'),first=a||DEFAULT_TINT[id]||'';return[first,b||(id==='suit.raincoat'?first:'')]}
+function suitArt(name,color,id,shoes){
+  if(!color||!TWO[id])return img[name];
+  const key='t'+name+color+id;if(cache.has(key))return cache.get(key);
+  const c=mk(R,R),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img[name],0,0);
+  const d=g.getImageData(0,0,R,R),p=d.data,shoe=new Set(shoes),found=[[],[]];
+  for(let k=0;k<R*R;k++){const i=k*4;if(!p[i+3])continue;
+    const n=TWO[id].findIndex(part=>part[1](p[i],p[i+1],p[i+2],Math.floor(k/R),k%R));
+    // 흰 부분(과 빨간 운동복)은 신발을 빼고 물들인다. 축구 유니폼은 신발까지 함께
+    if(n<0||(id!=='suit.soccer'&&(id==='suit.1'||TWO[id][n][1]===isWhite)&&shoe.has(k)))continue;
+    found[n].push([i,(p[i]+p[i+1]+p[i+2])/3])}
+  twoColors(id,color).forEach((to,n)=>{const v=found[n];if(!to||!v.length)return;
+    const t=hex(to),mid=v.map(a=>a[1]).sort((a,b)=>a-b)[v.length>>1]||128;
+    for(const[i,l]of v){const to_=ramp(t,l/mid);p[i]=to_[0];p[i+1]=to_[1];p[i+2]=to_[2]}});
+  g.putImageData(d,0,0);cache.set(key,c);return c;
+}
 // 물건 그림: 색을 골랐으면 그 색으로
 function piece(name,s,slot){const c=tintOf(s,slot);return c&&(HUE[slot+'.'+s[slot]]||DEFAULT_TINT[slot+'.'+s[slot]])?dyed(name,c,slot+'.'+s[slot]):img[name]}
 function tint(p,list,color,test,level){const t=hex(color);for(const k of list){const i=k*4;if(!test(p[i],p[i+1],p[i+2]))continue;
@@ -79,7 +109,7 @@ function bodyLayer(pose,s){
     if(img[tk+'_up'])ug.drawImage(s.top?dye(tk+'_up'):img[tk+'_up'],0,0);
   }else{
     const id='suit.'+s.suit,color=s.suit?tintOf(s,'suit'):'';
-    const layer=n=>color&&(HUE[id]||DEFAULT_TINT[id])?dyed(n,color,id,HUE[id]?shoes:[]):img[n];   // 빨간 운동복만 빨간 신발을 빼고 물들인다
+    const layer=n=>suitArt(n,color,id,shoes);   // 신발은 물들이지 않는다(축구 유니폼만 함께)
     g.drawImage(layer(pose),0,0);
     if(img[pose+'_up'])ug.drawImage(layer(pose+'_up'),0,0);
   }
@@ -152,7 +182,12 @@ function compose(s,pose,face,dh=0,sway=0,size=1){
   if(s.hat)g.drawImage(piece('hat_'+s.hat,s,'hat'),0,TOP_HATS.includes(s.hat)&&s.hair==='afro'?-42:0);   // 폭탄머리에는 위에 올려 쓴다
   g.restore();
   g.drawImage(B.up,0,0);
-  if(s.item){const h=B.grip[1],G=M.GRIP[s.item],x0=Math.min(34,Math.round(h.x-G[0])),y0=Math.round(h.y-G[1]),it=piece('item_'+s.item,s,'item');
+  if(s.item==='carrier'){   // 캐리어는 손에 들지 않고 발치에 세워 끈다. 달릴 때는 손잡이가 손까지 늘어난다
+    const h=B.grip[1];
+    if(h.y>=230&&h.y<290)for(let n=0;n<=10;n++){const x=Math.round((296+(h.x-296)*n/10-2)/6)*6+2,y=Math.round((300+(h.y-300)*n/10-3)/6)*6+3;
+      g.fillStyle='#1a0c08';g.fillRect(x-6,y-3,18,12);g.fillStyle='#b4b9c8';g.fillRect(x,y,6,6)}
+    g.drawImage(piece('item_carrier',s,'item'),0,0)}
+  else if(s.item){const h=B.grip[1],G=M.GRIP[s.item],x0=Math.min(34,Math.round(h.x-G[0])),y0=Math.round(h.y-G[1]),it=piece('item_'+s.item,s,'item');
     for(let y=0;y<R;y+=12){const k=Math.max(0,Math.min(1,(G[1]-y)/90));g.drawImage(it,0,y,R,12,x0-Math.round(sway*k*1.6)*6,y0+y,R,12)}}
   g.drawImage(B.hands,0,0);
   g.restore();
@@ -539,6 +574,21 @@ function drawGear(kind,s,hands_,shoeList,g,ug,origin,split){
   return extra;
 }
 
+// 캐리어: 바퀴 달린 여행 가방. 몸 그림과 같은 칸에 발치 오른쪽으로 그려 둔다. 초록 농담은 고른 색으로 물들인다
+DATA.item_carrier=(()=>{
+  const c=mk(R,R),g=c.getContext('2d'),INK='#1a0c08';
+  const box=(i,j,w,h,col)=>{g.fillStyle=col;g.fillRect(6*i+2,6*j+3,6*w,6*h)};
+  for(const i of[48,53]){box(i-1,50,3,4,INK);box(i,50,1,4,'#b4b9c8')}   // 손잡이 기둥
+  box(46,48,10,3,INK);box(47,49,8,1,'#6b6570');                          // 손잡이 대
+  box(47,53,10,14,INK);box(46,54,12,12,INK);                             // 몸통 (모서리 둥글게)
+  box(47,54,10,12,'#2fbf3a');box(47,54,10,1,'#7be084');box(47,55,1,10,'#7be084');
+  box(56,55,1,10,'#178a20');box(47,65,10,1,'#178a20');
+  for(const i of[50,53])box(i,56,1,8,'#178a20');                          // 골
+  box(51,58,2,2,'#ffd23c');box(48,61,2,1,'#ffffff');box(48,62,2,1,'#e0483c');box(54,60,2,2,'#f2f2f2');   // 여행 스티커
+  for(const i of[47,54]){box(i,66,3,2,INK);box(i+1,66,1,1,'#b4b9c8')}     // 바퀴
+  return c.toDataURL();
+})();
+
 const NICK=['다람쥐','호랑이','펭귄','토끼','고래','여우','사자','판다','수달','기린','햄스터','돌고래','부엉이','코알라','늑대','참새','거북이','물개','고양이','강아지','두더지','카멜레온','알파카','너구리','미어캣','해달','앵무새','반달곰','치타','꿀벌'];
 const pick=(a,i,k)=>a[(i*k+((i/3)|0))%a.length];
 const CREW=NICK.map((n,i)=>({n,look:{hair:['spiky','twin','bob'][i%3],color:COL[(i*3)%10],hat:pick(['','cap','','wizard','frog',''],i,5),
@@ -564,7 +614,7 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
     var color = tintOf(s, slot), art = img[pose];
     if (slot === 'top') art = recolor(pose, color, isGreen, 'g', value === 'knit' ? 'top_knit_walk1' : '');
     else if (slot === 'bottom') art = recolor(pose, color, isBlue, 'b');
-    else if (color && (HUE['suit.' + value] || DEFAULT_TINT['suit.' + value])) art = dyed(pose, color, 'suit.' + value, HUE['suit.' + value] ? M.SHOES[pose] : []);
+    else art = suitArt(pose, color, 'suit.' + value, M.SHOES[pose]);
     var off = new Uint8Array(R * R), fill = new Uint8Array(R * R), o = sheet(img[pose])[1].getImageData(0, 0, R, R).data;
     (M.HANDS[pose] || []).forEach(function (h) { h.mask.forEach(function (k) { off[k] = 1; }); });
     if (slot !== 'top') (M.SHOES[pose] || []).forEach(function (k) { off[k] = 1; });
@@ -572,7 +622,7 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
       var i = k * 4, r = o[i], g = o[i + 1], b = o[i + 2];
       if (!o[i + 3]) continue;
       // 살색. 상의·하의 원본은 초록·파랑·흰색뿐이라 그늘진 살색까지 넓게 뺀다
-      if (slot === 'suit' ? r > 170 && r > g + 20 && g > b + 5 && g > 100 : r > 110 && r > g + 25 && g >= b - 5) off[k] = 1;
+      if (slot === 'suit' ? r > 170 && r > g + 20 && g > b + 5 && g > 100 && b > 40 : r > 110 && r > g + 25 && g >= b - 5) off[k] = 1;
       else if (!off[k] && Math.max(r, g, b) > 70) fill[k] = 1;
     }
     var near = new Uint8Array(R * R), wide = new Uint8Array(R * R), n = 7;
