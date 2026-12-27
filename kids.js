@@ -549,8 +549,109 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
   Promise.all(Object.keys(DATA).map(function (k) {
     return new Promise(function (r) { var i = new Image(); i.onload = i.onerror = r; i.src = DATA[k]; img[k] = i; });
   })).then(function () { ready = true; });
+  /* ── 물건만 그리기 (캐릭터 없이, 교사용 현황판) ── */
+  function sheet(src) { var c = mk(R, R), g = c.getContext('2d', { willReadFrequently: true }); if (src) g.drawImage(src, 0, 0); return [c, g]; }
+  // src 에서 keep(칸) 이 참인 칸만 남긴다
+  function keepOnly(src, keep) {
+    var a = sheet(src), d = a[1].getImageData(0, 0, R, R), p = d.data;
+    for (var k = 0; k < R * R; k++) if (p[k * 4 + 3] && !keep(k)) p[k * 4 + 3] = 0;
+    a[1].putImageData(d, 0, 0); return a[0];
+  }
+  // 옷: 몸 그림에서 살색·손·신발을 빼고, 옷에서 먼 테두리 선도 지운다
+  function clothOnly(s, slot) {
+    var value = s[slot], pose = slot === 'suit' ? (value === '1' ? 'idle_s' : 'idle_' + value) : slot + '_' + value + '_idle';
+    if (!img[pose]) return null;
+    var color = tintOf(s, slot), art = img[pose];
+    if (slot === 'top') art = recolor(pose, color, isGreen, 'g', value === 'knit' ? 'top_knit_walk1' : '');
+    else if (slot === 'bottom') art = recolor(pose, color, isBlue, 'b');
+    else if (color && (HUE['suit.' + value] || DEFAULT_TINT['suit.' + value])) art = dyed(pose, color, 'suit.' + value, HUE['suit.' + value] ? M.SHOES[pose] : []);
+    var off = new Uint8Array(R * R), fill = new Uint8Array(R * R), o = sheet(img[pose])[1].getImageData(0, 0, R, R).data;
+    (M.HANDS[pose] || []).forEach(function (h) { h.mask.forEach(function (k) { off[k] = 1; }); });
+    if (slot !== 'top') (M.SHOES[pose] || []).forEach(function (k) { off[k] = 1; });
+    for (var k = 0; k < R * R; k++) {
+      var i = k * 4, r = o[i], g = o[i + 1], b = o[i + 2];
+      if (!o[i + 3]) continue;
+      // 살색. 상의·하의 원본은 초록·파랑·흰색뿐이라 그늘진 살색까지 넓게 뺀다
+      if (slot === 'suit' ? r > 170 && r > g + 20 && g > b + 5 && g > 100 : r > 110 && r > g + 25 && g >= b - 5) off[k] = 1;
+      else if (!off[k] && Math.max(r, g, b) > 70) fill[k] = 1;
+    }
+    var near = new Uint8Array(R * R), wide = new Uint8Array(R * R), n = 7;
+    for (var y = 0; y < R; y++) for (var x = 0; x < R; x++) if (fill[y * R + x]) for (var a = Math.max(0, x - n); a <= Math.min(R - 1, x + n); a++) wide[y * R + a] = 1;
+    for (var y2 = 0; y2 < R; y2++) for (var x2 = 0; x2 < R; x2++) if (wide[y2 * R + x2]) for (var c = Math.max(0, y2 - n); c <= Math.min(R - 1, y2 + n); c++) near[c * R + x2] = 1;
+    return solid(keepOnly(art, function (k) { return !off[k] && near[k]; }));
+  }
+  // 떨어져 나온 작은 점(다리·신발 테두리 조각)은 지운다
+  function solid(src) {
+    var a = sheet(src), d = a[1].getImageData(0, 0, R, R), p = d.data, seen = new Uint8Array(R * R);
+    for (var s0 = 0; s0 < R * R; s0++) {
+      if (seen[s0] || !p[s0 * 4 + 3]) continue;
+      var part = [s0]; seen[s0] = 1;
+      for (var n = 0; n < part.length; n++) {
+        var k = part[n], x = k % R;
+        [x > 0 ? k - 1 : -1, x < R - 1 ? k + 1 : -1, k - R, k + R].forEach(function (m) {
+          if (m >= 0 && m < R * R && !seen[m] && p[m * 4 + 3]) { seen[m] = 1; part.push(m); }
+        });
+      }
+      if (part.length < 400) part.forEach(function (k) { p[k * 4 + 3] = 0; });
+    }
+    a[1].putImageData(d, 0, 0); return a[0];
+  }
+  // 장갑·신발: 색만 바꾸는 것('1')은 그 자리만, 모양이 있는 것은 gear.js 가 찍은 칸만
+  function gearOnly(s, slot) {
+    if (s[slot] === '1') {
+      var B = bodyLayer('idle', s), all = sheet(B.body); all[1].drawImage(B.up, 0, 0);
+      var on = new Uint8Array(R * R);
+      if (slot === 'shoe') M.SHOES.idle.forEach(function (k) { on[k] = 1; });
+      else B.grip.forEach(function (h) { h.mask.forEach(function (k) { on[k] = 1; }); });
+      return keepOnly(all[0], function (k) { return on[k]; });
+    }
+    var body = sheet(img.idle), up = sheet(), set = new Uint8Array(R * R);
+    drawGear('idle', s, M.HANDS.idle, M.SHOES.idle, body[1], up[1], img.idle, false).forEach(function (k) { set[k] = 1; });
+    body[1].drawImage(up[0], 0, 0);
+    if (slot === 'shoe') M.SHOES.idle.forEach(function (k) { set[k] = 1; });   // 신발은 바탕 운동화에 덧그린 모양이라 함께
+    return keepOnly(body[0], function (k) { return set[k]; });
+  }
+  // 그림이 있는 자리만 잘라 칸 가운데에 크게
+  function place(x, canvas, art, most) {
+    if (!art || !art.width) return;
+    var w = art.width, h = art.height, a = mk(w, h), g = a.getContext('2d', { willReadFrequently: true }); g.drawImage(art, 0, 0);
+    var p = g.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) if (p[(j * w + i) * 4 + 3] > 20) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    if (x1 < 0) return;
+    var bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.min(canvas.width * .86 / bw, canvas.height * .86 / bh, most || 99);
+    x.drawImage(a, x0, y0, bw, bh, Math.round((canvas.width - bw * k) / 2), Math.round((canvas.height - bh * k) / 2), Math.round(bw * k), Math.round(bh * k));
+  }
+  var FX_ICON = { sweat: ['drop', '#5cc4f5'], heart: ['heart', '#ff5c8a'], star: ['star', '#ffd23c'], note: ['note', '#8250be'], snow: ['snow', '#8fd0f7'], petal: ['petal', '#ff8fb8'], bubble: ['bubble', '#3ca0e1'], bolt: ['bolt', '#f5b800'], butterfly: ['butterfly', '#ffb300'], leaf: ['leaf', '#e0483c'], splash: ['splash', '#5cc4f5'] };
+  function item(canvas, key, color) {
+    var x = canvas.getContext('2d'), at = key.indexOf('.'), slot = key.slice(0, at), value = key.slice(at + 1), s = {}, q = canvas.width / 200;
+    x.clearRect(0, 0, canvas.width, canvas.height); x.imageSmoothingEnabled = false;
+    for (var n in BASIC) s[n] = BASIC[n];
+    s[slot] = value;
+    if (color) { if (slot === 'hair') s.color = color; else { s.tint = {}; s.tint[slot] = color; } }
+    if (slot === 'fx') {
+      if (value === 'dust') { dust(x, 70 * q, 120 * q, 2 * q, -1, 0); dust(x, 130 * q, 110 * q, 1.6 * q, 1, 0); return; }
+      var f = FX_ICON[value]; if (!f) return;
+      icon(x, f[0], 72 * q, 80 * q, 13 * q, f[1]); icon(x, f[0], 146 * q, 130 * q, 9 * q, f[1]); icon(x, f[0], 150 * q, 50 * q, 6 * q, f[1]);
+      return;
+    }
+    var art = null, c;
+    if (slot === 'face') {   // 표정은 몸 없이 얼굴만
+      c = sheet(); c[1].drawImage(img.body, 0, 0, R, M.NECK, 0, 0, R, M.NECK); buzz(c[1], s.color); c[1].drawImage(img.blush, 0, 0); paintFace(c[1], value); art = c[0];
+    }
+    else if (slot === 'pet') art = img['pet_' + value];
+    else if (slot === 'hat') art = img['hat_' + value] && piece('hat_' + value, s, 'hat');
+    else if (slot === 'glass') art = solid(piece(value === '1' ? 'glass' : 'glass_' + value, s, 'glass'));
+    else if (slot === 'item') art = img['item_' + value] && piece('item_' + value, s, 'item');
+    else if (slot === 'hair') art = img['hair_' + value] && recolor('hair_' + value, s.color, isGreen, 'g', '');
+    else if (slot === 'deco') { c = sheet(); paintDeco(c[1], value); art = c[0]; }
+    else if (slot === 'ear') { c = sheet(); paintEar(c[1], value, color || undefined); art = c[0]; }
+    else if (slot === 'shoe' || slot === 'glove') art = gearOnly(s, slot);
+    else art = clothOnly(s, slot);
+    place(x, canvas, art, slot === 'deco' || slot === 'ear' ? canvas.width / 55 : 0);   // 점 하나가 칸을 덮지 않게
+  }
   // 달리는 모습. stamp() 와 같은 자리에 그리되 땀방울·흙먼지 그림은 뺀다(알아보기 어렵다는 의견)
   window.HwKids = {
+    item: function (canvas, key, color) { if (ready) item(canvas, key, color); },
     draw: function (canvas, look, t, anim) {   // anim: 'run'(기본)·'idle'·'cheer'
       if (!ready) return;
       var x = canvas.getContext('2d'), sc = Math.min(canvas.width / 360, canvas.height / 440);
