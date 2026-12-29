@@ -1006,6 +1006,14 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 .t-slot figure { margin: 0; width: 84px; text-align: center; }
 .t-slot canvas { width: 80px; height: 80px; background: #eef3f0; border: 1px solid #e0e6e1; border-radius: 10px; }
 .t-slot figcaption { font-size: 12px; font-weight: 700; line-height: 1.3; }
+/* 비밀번호를 확인하는 동안 화면을 덮는 알림 창 */
+.t-wait { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 1500; display: flex; align-items: center; justify-content: center; background: rgba(20, 32, 26, .45); }
+.t-wait[hidden] { display: none; }
+.t-wait div { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 260px; padding: 30px 38px; border-radius: 20px; background: #fff; color: #1c2420; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
+.t-wait b { font-size: 21px; }
+.t-wait span { color: #5a6660; font-size: 15px; }
+.t-wait i { width: 46px; height: 46px; box-sizing: border-box; border: 6px solid #d9e8de; border-top-color: #22704a; border-radius: 50%; animation: t-spin .9s linear infinite; }
+@keyframes t-spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -2106,7 +2114,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261230.0616';  // sw.js의 VERSION과 일치
+  var APP_VER = '261230.0621';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -6865,7 +6873,7 @@ const Snd=(()=>{
 
     $('tBody').addEventListener('click', teachClick);
     $('tBody').addEventListener('change', teachChange);
-    $('tBody').addEventListener('submit', function (ev) { ev.preventDefault(); if (ev.target.id === 'tLockForm') teachUnlockNow(); });
+    $('tBody').addEventListener('submit', function (ev) { ev.preventDefault(); if (ev.target.classList.contains('t-lock')) teachUnlockNow(ev.target); });
     // 학생 자세히 창에서 바로 고치러 가기
     var go = teachEl('<button type="button" class="t-btn" id="dFix">기록 고치기</button>');
     $('dClose').parentNode.insertBefore(go, $('dClose'));
@@ -7012,17 +7020,36 @@ const Snd=(()=>{
   }
   function teachLockedHtml(why) {
     if (MODE === 'demo') return '<p class="empty-txt">미리보기 화면에서는 열 수 없어요.</p>';
-    return '<form id="tLockForm" class="t-line"><label>교사 비밀번호 <input type="password" id="tPin" class="t-in" inputmode="numeric" autocomplete="off"></label>' +
+    return '<form class="t-line t-lock"><label>교사 비밀번호 <input type="password" class="t-in" inputmode="numeric" autocomplete="off"></label>' +
       '<button type="submit" class="t-btn pri">열기</button></form>' + (TP.msg ? '<p class="t-warn">' + esc(TP.msg) + '</p>' : '') +
       '<p class="t-help">' + (why || '학생이 만지지 못하게 잠가 두었어요.') + ' ⚙ 메뉴에 쓰는 비밀번호와 같아요.</p>';
   }
-  function teachUnlockNow() {
-    var pin = ($('tPin') || {}).value || '';
-    if (!pin) return;
+  // 잠금 칸은 [관리]와 [마일·아이템·선물]에 하나씩 있다. 누른 칸(form)에서 읽어야 숨어 있는 다른 탭의 빈 칸을 읽지 않는다
+  function teachUnlockNow(form) {
+    if (TP.checking) return;
+    var pin = form.querySelector('input').value.trim();
+    var fail = function (msg) {
+      TP.msg = msg; teachRender();
+      Array.prototype.forEach.call($('tBody').querySelectorAll('.t-lock input'), function (el) { if (el.offsetParent) el.focus(); });
+    };
+    if (!pin) { fail('비밀번호를 입력해 주세요.'); return; }
+    TP.checking = true; teachWait('비밀번호를 확인하고 있어요');
+    var done = function () { TP.checking = false; teachWait(''); };
     call('teachUnlock', [pin]).then(function (r) {
-      if (!r.ok) { TP.msg = TEACH_WHY[r.reason] || '열 수 없어요.'; teachRender(); return; }
+      done();
+      if (!r.ok) { fail(TEACH_WHY[r.reason] || '열 수 없어요.'); return; }
       TP.pin = pin; TP.at = Date.now(); TP.msg = ''; teachRender();
-    }).catch(function (e) { TP.msg = String(e.message || e); teachRender(); });
+    }).catch(function (e) {
+      done();
+      var why = String((e && e.message) || e);
+      fail(e && e.name === 'AbortError' ? '시트의 답이 늦어요. 잠시 뒤 다시 눌러 주세요.' : /fetch|network|load failed/i.test(why) ? '인터넷 연결을 확인하고 다시 눌러 주세요.' : why);
+    });
+  }
+  // 기다리는 동안 화면을 덮는 알림 창. 빈 글이면 닫는다
+  function teachWait(text) {
+    var box = $('tWait');
+    if (!box) { box = teachEl('<div class="t-wait" id="tWait" role="status" hidden><div><i></i><b></b><span>잠시만 기다려 주세요…</span></div></div>'); document.body.appendChild(box); }
+    box.querySelector('b').textContent = text; box.hidden = !text;
   }
   // 잠긴 기능 부르기: 거절되면 다시 잠근다
   function tcall(fn, args) {
@@ -7532,7 +7559,7 @@ const Snd=(()=>{
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261230.0616</div>
+<div id="hwVer">버전 261230.0621</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
