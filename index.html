@@ -1024,14 +1024,14 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
   <div class="wrap">
     <form class="start" id="cfgForm" novalidate>
       <h1>아침 건강달리기 연결</h1>
-      <p class="lead">구글 시트 [설정] 탭의 접속 코드를 입력해 주세요.</p>
-      <label class="field" for="cfgApi">
+      <p class="lead">교사 비밀번호를 한 번만 넣으면 이 기기가 연결돼요.</p>
+      <label class="field" for="cfgApi" hidden>
         <span>웹 앱 주소</span>
         <input id="cfgApi" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
       </label>
       <label class="field" for="cfgKey">
-        <span>접속 코드</span>
-        <input id="cfgKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="접속 코드를 입력하세요">
+        <span>교사 비밀번호</span>
+        <input id="cfgKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="numeric" placeholder="비밀번호를 입력하세요">
       </label>
       <button type="submit" class="go" id="cfgSave">연결하기</button>
       <div id="cfgMsg" hidden></div>
@@ -2106,7 +2106,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261228.0305';  // sw.js의 VERSION과 일치
+  var APP_VER = '261229.2301';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -2147,7 +2147,7 @@ window.NBPix = (function () {
     queue = readQueue();
     if (storageFault) throw new Error('저장 공간을 확인해 주세요. 연결은 변경하지 않았어요.');
     var previous = CFG ? CFG.api : load('hw_api', '');
-    if (queue.length && previous !== api) throw new Error('대기 기록이 있어요. 기존 웹 앱 주소로 먼저 연결하세요.');
+    if (queue.length && previous && previous !== api) throw new Error('대기 기록이 있어요. 기존 웹 앱 주소로 먼저 연결하세요.');
     if (!CFG || CFG.api !== api || CFG.key !== key) forgetPrivateData();
     localStorage.setItem('hw_api', JSON.stringify(api));
     localStorage.setItem('hw_cfg', JSON.stringify({ api: api, key: key }));
@@ -2161,7 +2161,7 @@ window.NBPix = (function () {
     if (S.running) stopRun();
     // 다른 탭에서 새로 연결한 기기 정보는 유지한다.
     try {
-      var current = load('hw_cfg', null);
+      var current = loadCfg();
       if (current && CFG && current.api === CFG.api && current.key === CFG.key) {
         localStorage.setItem('hw_api', JSON.stringify(CFG.api));
         (localStorage.removeItem('world-test'), localStorage.removeItem('hw_cfg'));
@@ -2172,7 +2172,7 @@ window.NBPix = (function () {
     S.roster = []; S.byId = {}; S.today = {}; S.totals = {};
     if ($('tDlg').open) $('tDlg').close();
     initSetup();
-    if (msg) { $('cfgMsg').hidden = false; $('cfgMsg').className = 'err'; $('cfgMsg').textContent = msg; }
+    if (msg) { $('cfgMsg').hidden = false; $('cfgMsg').className = 'err'; $('cfgMsg').textContent = /접속 코드/.test(msg) ? '연결이 풀렸어요. 교사 비밀번호로 다시 연결해 주세요.' : msg; }
   }
 
   /* ── 서버 호출 ── */
@@ -2185,7 +2185,9 @@ window.NBPix = (function () {
   }
   function call(fn, args) {
     return rawCall(fn, args).then(function (d) {
-      if (d && Array.isArray(d.route)) d.route = worldRoute(d.route, (d.settings || S.settings).trackM);
+      [d, d && d.snapshot].forEach(function (x) {   // 체크를 저장한 답에도 코스가 들어 있다
+        if (x && Array.isArray(x.route)) x.route = worldRoute(x.route, (x.settings || S.settings).trackM);
+      });
       return d;
     });
   }
@@ -2262,6 +2264,12 @@ window.NBPix = (function () {
     // 동일한 문서 안에서만 화면을 바꾼다. 접속 코드는 주소에 넣지 않는다.
     $('tvLink').href = 'tv.html';
   }
+  var DEVICE_API = 'https://script.google.com/macros/s/AKfycbwX47pBIDi_QtwW5iaFyrw653dPzLSJv7IFEGhUOgd0fsSu19nMzDcgF55shRPkHmvj7A/exec';
+  function joinMsg(r) {
+    if (r.reason === 'locked') return '여러 번 틀려서 잠겼어요. ' + (r.wait > 5400 ? Math.ceil(r.wait / 3600) + '시간' : Math.max(1, Math.ceil(r.wait / 60)) + '분') + ' 뒤에 다시 하거나, 시트 메뉴 [건강달리기]에서 잠금을 풀어 주세요.';
+    return { pin: '비밀번호가 맞지 않아요.', nopin: '시트 [설정] 탭의 교사 비밀번호 칸이 비어 있어요. 4자리 이상 숫자로 정해 주세요.',
+      short: '시트 [설정] 탭의 교사 비밀번호를 숫자 4자리 이상으로 바꿔 주세요.' }[r.reason] || '설정을 확인해 주세요.';
+  }
   var setupReady = false, gasView = 'board';
   function initSetup() {
     if (S.running) stopRun();
@@ -2272,11 +2280,11 @@ window.NBPix = (function () {
     document.body.classList.remove('tv');
     $('v-setup').hidden = false;
     $('cfgKey').value = '';
-    $('cfgApi').parentNode.hidden = HAS_GAS;
-    if (!HAS_GAS) $('cfgApi').value = CFG ? CFG.api : load('hw_api', '');
+    $('cfgApi').parentNode.hidden = true;
+    if (!HAS_GAS) $('cfgApi').value = DEVICE_API;
     if (queue.length) {
       $('cfgMsg').hidden = false;
-      $('cfgMsg').textContent = '이 기기에 저장 대기 ' + queue.length + '건이 있어요. 기존 주소와 접속 코드로 연결해 주세요.';
+      $('cfgMsg').textContent = '이 기기에 저장 대기 ' + queue.length + '건이 있어요. 교사 비밀번호로 다시 연결하면 이어서 보내요.';
     }
     if (setupReady) return;
     setupReady = true;
@@ -2287,16 +2295,17 @@ window.NBPix = (function () {
         $('cfgSave').disabled = false;
         msg.hidden = false; msg.className = 'err';
         var m = String(err && err.message || err);
-        msg.textContent = /접속|명단|대기 기록|설정|저장 공간|버전/.test(m) ? m : '연결하지 못했어요. 인터넷 연결과 웹 앱 주소를 확인해 주세요.';
+        msg.textContent = /비밀번호|잠겼|접속|명단|대기 기록|설정|저장 공간|버전/.test(m) ? m : '연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
       }
-      if (!HAS_GAS && !/^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[\w-]+\/exec$/.test(api)) {
-        fail('설정에서 https://script.google.com/ 으로 시작하고 /exec 로 끝나는 웹 앱 주소를 입력하세요.'); return;
-      }
-      if (!key) { fail('접속 코드를 입력하세요.'); return; }
+      if (!key) { fail('교사 비밀번호를 입력하세요.'); return; }
       msg.hidden = false; msg.className = 'okmsg'; msg.textContent = '연결 확인 중…';
       $('cfgSave').disabled = true;
-      if (HAS_GAS) KEY = key;
-      (HAS_GAS ? call('getAccess') : apiCall(api, key, 'getAccess', [])).then(function (d) {
+      apiCall(api, '', 'deviceLogin', [key]).then(function (d) {
+        $('cfgKey').value = '';
+        if (d && d.ok === false) throw new Error(joinMsg(d));
+        key = d && d.key;
+        if (!key) throw new Error('서버 버전을 확인해 주세요.');
+        if (HAS_GAS) KEY = key;
         if (!d || d.protocol !== 136) throw new Error('서버 버전을 확인해 주세요.');
         if (HAS_GAS) {
           configMode = false; $('v-setup').hidden = true; $('cfgKey').value = '';
@@ -6883,8 +6892,8 @@ const Snd=(()=>{
     var parts = [['today', renderPace], ['awards', renderCert], ['manage', renderManage], ['manage', renderPins], ['wallet', renderWallet], ['wallet', renderGift], ['wallet', renderGiftLog]];
     parts.forEach(function (p) { if (p[0] === TP.tab) { try { p[1](); } catch (e) { window.nbShowErr('교사용 화면', e); } } });
   }
-  function teachRoster() {
-    return (T.data.roster || []).filter(function (p) { return !p.missing && inPeriod(p, T.data.today); })
+  function teachRoster(day) {   // 그날 다니던 학생 (안 적으면 오늘)
+    return (T.data.roster || []).filter(function (p) { return !p.missing && inPeriod(p, day || T.data.today); })
       .sort(function (a, b) { return (gradeNum(a) - gradeNum(b)) || (a.id < b.id ? -1 : 1); });
   }
   function teachName(id) { var p = studentFor(id); return p ? p.name : id; }
@@ -7023,6 +7032,9 @@ const Snd=(()=>{
       return r;
     });
   }
+  // 저절로 읽는 표가 실패하면 표 안에 알리고 멈춘다 (알림 창을 띄우고 다시 읽으면 끝없이 되풀이된다)
+  function teachAgain(why) { return '<p class="t-warn">불러오지 못했어요. ' + esc(why) + '</p><button type="button" class="t-btn" data-act="again">다시 불러오기</button>'; }
+  function teachWhy(e) { return TP.pin ? String((e && e.message) || e) || '인터넷 연결을 확인해 주세요.' : ''; }
   function teachFail(e) { TP.busy = false; alert('하지 못했어요. ' + String((e && e.message) || e)); teachRender(); }
 
   /* ── 바퀴·결석 사유 고치기 ── */
@@ -7037,7 +7049,7 @@ const Snd=(()=>{
     if (previousYear()) { box.innerHTML = h + '<p class="empty-txt">위에서 올해 학년도를 고르면 고칠 수 있어요.</p>'; return; }
     var all = allDates(), today = T.data.today;
     if (!TP.date || TP.date > today) TP.date = today;
-    var date = TP.date, ran = all.indexOf(date) >= 0, list = teachRoster();
+    var date = TP.date, ran = all.indexOf(date) >= 0, list = teachRoster(date);
     var shown = list.filter(function (p) { return !TP.absentOnly || teachDay(p.id, date).laps < 0 || p.id === TP.focus; });
     if (TP.focus) shown.sort(function (a, b) { return (b.id === TP.focus) - (a.id === TP.focus); });
     h += '<div class="t-line"><label>날짜 <input type="date" class="t-in" id="mDate" value="' + date + '" max="' + today + '" min="' + T.data.year + '-03-01"></label>' +
@@ -7103,12 +7115,13 @@ const Snd=(()=>{
   /* ── 마일 · 아이템 · 선물 (한 화면: 왼쪽 학생 표, 오른쪽 선물 보내기) ── */
   function teachNum(n) { return n.toLocaleString('ko-KR'); }
   // 보낸 뒤·잠근 뒤에는 다시 읽는다. 그 전에 부른 답은 버린다
-  function staleWallets() { TP.wallets = null; TP.walletLoading = false; TP.walletSeq++; }
+  function staleWallets() { TP.wallets = null; TP.walletErr = ''; TP.walletLoading = false; TP.walletSeq++; }
   function renderWallet() {
     var box = $('tWallet'), h = '<h2>학생별 마일 · 아이템 <small>기내 상점 (올해)</small></h2>';
     $('tShop').classList.toggle('solo', !TP.pin || previousYear());
     if (!TP.pin) { box.innerHTML = h + teachLockedHtml('친구의 마일을 학생이 보지 못하고, 선물도 함부로 못 보내게 잠가 두었어요.'); return; }
     if (previousYear()) { box.innerHTML = h + '<p class="empty-txt">위에서 올해 학년도를 고르면 볼 수 있어요.</p>'; return; }
+    if (TP.walletErr) { box.innerHTML = h + teachAgain(TP.walletErr); return; }
     if (!TP.wallets || TP.walletsFor !== T.data) {   // 처음이거나 [새로 고침]을 누른 뒤
       box.innerHTML = h + '<p class="empty-txt">불러오는 중…</p>';
       var data = T.data, seq = TP.walletSeq;
@@ -7118,7 +7131,7 @@ const Snd=(()=>{
           if (seq !== TP.walletSeq) return;
           TP.walletLoading = false; TP.wallets = {}; TP.walletsFor = data;
           r.list.forEach(function (x) { TP.wallets[x.id] = x; }); teachRender();
-        }).catch(function (e) { TP.walletLoading = false; teachFail(e); });
+        }).catch(function (e) { if (seq !== TP.walletSeq) return; TP.walletLoading = false; TP.walletErr = teachWhy(e); teachRender(); });
       }
       return;
     }
@@ -7135,7 +7148,7 @@ const Snd=(()=>{
         return '<tr' + (TP.sel[p.id] ? ' class="sel"' : '') + '><td><label class="t-pick"><input type="checkbox" data-who="' + esc(p.id) + '"' + (TP.sel[p.id] ? ' checked' : '') + '><b>' + esc(p.name) + '</b></label></td>' +
           '<td>' + gdot(p.grade) + esc(p.grade) + '</td>' +
           '<td class="r"><b class="t-miles">' + teachNum(w.left) + '</b>' + (w.short ? ' <span class="t-warn">(' + teachNum(w.short) + ' 모자람)</span>' : '') + '</td>' +
-          '<td class="r">' + teachNum(w.earned) + '</td><td class="r">' + (w.gift ? teachNum(w.gift) : '-') + '</td><td class="r">' + teachNum(w.spent) + '</td>' +
+          '<td class="r">' + teachNum(w.earned - w.gift) + '</td><td class="r">' + (w.gift ? teachNum(w.gift) : '-') + '</td><td class="r">' + teachNum(w.spent) + '</td>' +
           '<td class="r"><button type="button" class="t-btn" data-act="bag" data-id="' + esc(p.id) + '" aria-expanded="' + open + '">' + w.owned.length + '개 ' + (open ? '▲' : '▼') + '</button></td></tr>' +
           (open ? '<tr class="t-bag"><td colspan="7">' + bagHtml(p.id, w) + '</td></tr>' : '');
       }).join('') + '</tbody></table></div>';
@@ -7211,9 +7224,10 @@ const Snd=(()=>{
     var box = $('tGiftLog'), h = '<h2>보낸 기록</h2>';
     box.hidden = TP.tab !== 'wallet' || !TP.pin;
     if (!TP.pin) return;
+    if (TP.giftErr) { box.innerHTML = h + teachAgain(TP.giftErr); return; }
     if (!TP.gifts) {
       box.innerHTML = h + '<p class="empty-txt">불러오는 중…</p>';
-      if (!TP.loading) { TP.loading = true; tcall('teachGifts').then(function (r) { TP.loading = false; TP.gifts = r.list; teachRender(); }).catch(function (e) { TP.loading = false; teachFail(e); }); }
+      if (!TP.loading) { TP.loading = true; tcall('teachGifts').then(function (r) { TP.loading = false; TP.gifts = r.list; teachRender(); }).catch(function (e) { TP.loading = false; TP.giftErr = teachWhy(e); teachRender(); }); }
       return;
     }
     box.innerHTML = h + (TP.gifts.length ? '<div class="tablebox"><table class="t-tbl"><thead><tr><th>날짜</th><th>선물</th><th>받은 학생</th><th>한마디</th><th></th></tr></thead><tbody>' +
@@ -7259,6 +7273,7 @@ const Snd=(()=>{
       renderWallet(); renderGift();
     }
     else if (act === 'miles') { TP.miles = +v; TP.sent = ''; renderGift(); }
+    else if (act === 'again') { TP.walletErr = ''; TP.giftErr = ''; teachRender(); }
     else if (act === 'send') sendGift();
     else if (act === 'cancel') cancelGift(id);
     else if (act === 'reset') resetShop(id);
@@ -7517,7 +7532,7 @@ const Snd=(()=>{
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261228.0305</div>
+<div id="hwVer">버전 261229.2301</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
