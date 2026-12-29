@@ -923,12 +923,11 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 .bp-hole { position: absolute; left: 50%; top: 2.6mm; width: 4mm; height: 4mm; margin-left: -2mm; box-sizing: border-box; border-radius: 50%; border: .35mm dashed currentColor; opacity: .75; }   /* 목걸이 구멍 뚫는 자리 */
 #v-cards .qcard .bp-head .gchip { font-size: 21px; line-height: 1.15; padding: .2mm 2.4mm .6mm; border-radius: 1.6mm; background: #fff; color: #0b2a5b; }
 .bp-body { display: grid; grid-template-columns: minmax(0, 1fr) 40mm; min-height: 0; }
-.bp-info { display: flex; flex-direction: column; justify-content: space-between; padding: 2.4mm 1.5mm 2.4mm 3.5mm; min-width: 0; line-height: 1.2; }
-.bp-info small { font-size: 11px; color: #6b7f9e; }
-#v-cards .qcard .nm { font-size: calc(var(--nm) * 1px); line-height: 1.1; white-space: nowrap; overflow: hidden; }
-.bp-way { display: flex; align-items: center; justify-content: space-between; gap: 1mm; font-size: 15px; white-space: nowrap; border-top: .4mm dotted #b7c7dd; border-bottom: .4mm dotted #b7c7dd; padding: 1mm 0; }
-.bp-way img { width: 18mm; height: auto; image-rendering: pixelated; }
-#v-cards .qcard .code { font-size: 12px; color: #6b7f9e; margin-top: 0; }
+.bp-info { display: flex; flex-direction: column; min-width: 0; min-height: 0; line-height: 1.2; }
+#v-cards .qcard .nm { flex: none; box-sizing: border-box; height: 16.5mm; padding-top: 1.6mm; display: flex; align-items: center; justify-content: center; font-size: calc(var(--nm) * 1px); line-height: 1.1; white-space: nowrap; overflow: hidden; }
+.bp-way { flex: none; margin: 0 2mm; padding: 1mm 0 0; border-top: .4mm dotted #b7c7dd; font-size: 14.5px; text-align: center; white-space: nowrap; }
+/* 세계 명소 그림(card_world.png): 아래에 붙이고 남는 높이를 채운다. 위쪽은 흰색으로 옅어져 조금 잘려도 티가 안 난다 */
+.bp-art { flex: 1 1 0; min-height: 0; width: 100%; display: block; object-fit: cover; object-position: 50% 100%; border-bottom-left-radius: 2.4mm; }
 #v-cards .qcard .qrbox { display: flex; align-items: center; justify-content: center; padding: 0; border-left: .6mm dashed #b7c7dd; border-radius: 0; }
 /* 휴대폰으로 보기: 같은 탑승권을 화면 높이에 맞춰 크게 */
 #v-cards .pv-card .qcard { grid-template-rows: auto minmax(0, 1fr); border-width: .9vh; padding: 0; gap: 0; overflow: hidden; }
@@ -936,12 +935,9 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 #v-cards .pv-card .bp-head { font-size: 5vh; padding: 1.8vh 3vh; }
 #v-cards .pv-card .qcard .bp-head .gchip { font-size: 6.4vh; padding: .2vh 2vh .6vh; margin: 0; border-radius: 1.4vh; }
 #v-cards .pv-card .bp-body { grid-template-columns: minmax(0, 1fr) auto; }
-#v-cards .pv-card .bp-info { padding: 3vh 1.5vh 3vh 3vh; }
-#v-cards .pv-card .bp-info small { font-size: 3vh; }
-#v-cards .pv-card .qcard .nm { font-size: calc(var(--nm) * .36vh); }
-#v-cards .pv-card .bp-way { font-size: 4.4vh; gap: 1vh; padding: 1.4vh 0; }
-#v-cards .pv-card .bp-way img { width: 14vh; }
-#v-cards .pv-card .qcard .code { font-size: 3.4vh; }
+#v-cards .pv-card .qcard .nm { height: auto; padding: 6vh 0 5vh; font-size: calc(var(--nm) * .36vh); }
+#v-cards .pv-card .bp-way { font-size: 4.2vh; margin: 0 2vh; padding: 1.2vh 0 0; }
+#v-cards .pv-card .bp-art { border-radius: 0; object-fit: contain; }
 #v-cards .pv-card .qcard .qrbox { padding: 0 1.6vh; border-radius: 0; }
 #v-cards .gchip { display: inline; background: none; color: inherit; font-size: inherit; padding: 0; margin: 0; border-radius: 0; }
 @media print { #hwVer { display: none; } }
@@ -2114,7 +2110,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261230.0621';  // sw.js의 VERSION과 일치
+  var APP_VER = '261230.0642';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -5967,8 +5963,8 @@ const Snd=(()=>{
     var nm = Math.max(25, Math.min(48, Math.floor(150 / Math.max(1, String(p.name).length))));
     return '<div class="qcard" data-id="' + esc(p.id) + '" style="--gc:' + c + ';--gi:' + ink + ';--nm:' + nm + '">' +
       '<div class="bp-head"><span>세계 일주 탑승권</span><i class="bp-hole"></i>' + (g ? '<span class="gchip">' + esc(g) + '학년</span>' : '') + '</div>' +
-      '<div class="bp-body"><div class="bp-info"><small>탑승객</small><div class="nm">' + esc(p.name) + '</div>' +
-      '<div class="bp-way"><span>내북초</span><img src="img/plane.png" alt=""><span>세계</span></div><div class="code">번호 ' + esc(p.id) + '</div></div>' +
+      '<div class="bp-body"><div class="bp-info"><div class="nm">' + esc(p.name) + '</div>' +
+      '<div class="bp-way">내북초 출발 → 세계 여행</div><img class="bp-art" src="img/card_world.png" alt=""></div>' +
       '<div class="qrbox">' + qrSvg(p.id) + '</div></div></div>';
   }
 
@@ -7559,7 +7555,7 @@ const Snd=(()=>{
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261230.0621</div>
+<div id="hwVer">버전 261230.0642</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
