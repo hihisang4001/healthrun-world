@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내북초 세계일주 — 전체 아이템 착장 테스트 (261231.0726)</title>
+<title>내북초 세계일주 — 전체 아이템 착장 테스트 (261231.0829)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#eef3fa;color:#1e293b;display:flex;min-height:100vh}
@@ -52,7 +52,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
 </head>
 <body>
 <div class="left">
-  <h1><span>🧥 착장 피팅룸</span><span class="ver">v261231.0726</span></h1>
+  <h1><span>🧥 착장 피팅룸</span><span class="ver">v261231.0829</span></h1>
   <div id="stageWrap" class="stage-wrap bg-sky">
     <canvas id="stage" width="300" height="366"></canvas>
   </div>
@@ -97,7 +97,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
   <div class="grid" id="grid"></div>
 </div>
 
-<script src="./kids.js?v=261231.0726"></script>
+<script src="./kids.js?v=261231.0829"></script>
 <script>
 const SHOP_NAMES = {hair:{'':'까까머리',spiky:'삐죽 머리',twin:'양 갈래',bob:'단발',pony:'포니테일',curly:'곱슬머리',part:'가르마 머리',
     twoblock:'투블럭',crew:'스포츠머리',bowl:'바가지 머리',mohawk:'모히칸',slick:'올백',afro:'폭탄머리',comma:'쉼표 머리',
@@ -107,13 +107,13 @@ const SHOP_NAMES = {hair:{'':'까까머리',spiky:'삐죽 머리',twin:'양 갈�
   ear:{ring:'링 귀걸이',pearl:'진주 귀걸이',star:'별 귀걸이',heart:'하트 귀걸이',gem:'보석 귀걸이',clover:'클로버 귀걸이',moon:'달 귀걸이',drop:'물방울 귀걸이',blossom:'벚꽃 귀걸이',acorn:'도토리 귀걸이',
     cherry:'체리 귀걸이',ribbon:'리본 귀걸이',flower:'꽃 귀걸이',shell:'조개 귀걸이',lightning:'번개 귀걸이',wing:'날개 귀걸이',strawberry:'딸기 귀걸이',crown:'왕관 귀걸이'},
   top:{hoodie:'후드티',sweat:'맨투맨',stripe:'줄무늬 티',shirt:'카라 셔츠',knit:'꽈배기 니트',padding:'패딩 점퍼',tank:'러닝 유니폼',cardigan:'가디건',
-    sailor:'세일러 티',varsity:'야구 점퍼',polo:'폴로 티',check:'체크 남방',hawaii:'하와이안 셔츠',heart:'하트 티',jersey:'농구 유니폼',jeogori:'색동 저고리',vest:'니트 조끼',track:'트랙 재킷',biker:'라이더 재킷',turtle:'터틀넥 니트',snow:'눈꽃 스웨터'},
+    sailor:'세일러 티',varsity:'야구 점퍼',polo:'폴로 티',check:'체크 남방',hawaii:'하와이안 셔츠',heart:'하트 티',jersey:'농구 유니폼',jeogori:'색동 저고리',vest:'니트 조끼',track:'트랙 재킷',biker:'라이더 재킷',turtle:'터틀넥 니트',snow:'눈꽃 스웨터',blouse:'프릴 블라우스',ribbontank:'리본 민소매',puff:'퍼프 소매 티',ribbonknit:'리본 니트',cape:'털 케이프'},
   bottom:{jeans:'청바지',cargo:'카고 반바지',skirt:'주름치마',slacks:'정장 바지',jogger:'조거 팬츠',leggings:'레깅스',shorts:'러닝 반바지',longskirt:'긴 치마',
-    tutu:'튜튜 치마',denim:'청반바지',culottes:'와이드 반바지',capri:'칠부 바지',surf:'서핑 반바지',plaid:'체크 치마',hoops:'농구 반바지',chima:'한복 치마',chino:'면바지',ripped:'찢어진 청바지',wide:'통바지',snow:'눈밭 바지',fleece:'털 치마'},
+    tutu:'튜튜 치마',denim:'청반바지',culottes:'와이드 반바지',capri:'칠부 바지',surf:'서핑 반바지',plaid:'체크 치마',hoops:'농구 반바지',chima:'한복 치마',chino:'면바지',ripped:'찢어진 청바지',wide:'통바지',snow:'눈밭 바지',fleece:'털 치마',floral:'꽃무늬 치마',dots:'물방울 치마',bow:'리본 반바지',lace:'레이스 치마',party:'별 치마'},
   hat:{cap:'야구 모자',frog:'개구리 모자',wizard:'마법사 모자',ribbon:'리본 머리띠',bunny:'토끼 귀 띠',straw:'밀짚모자',headphones:'헤드폰',helmet:'자전거 헬멧',bear:'곰돌이 모자',pirate:'해적 모자',crown:'황금 왕관',
     cat:'고양이 귀 띠',chef:'요리사 모자',police:'경찰 모자',halo:'천사 링',devil:'악마 뿔 띠',explorer:'탐험가 모자',
     nonla:'베트남 논',doppi:'도파 모자',pharaoh:'파라오 장식',fez:'페즈 모자',beret:'베레모',laurel:'월계관',santa:'산타 모자',liberty:'여신의 왕관',sombrero:'솜브레로',carnival:'카니발 깃털',earflap:'남극 털모자',lei:'피지 꽃 화관',gat:'갓',blossom:'벚꽃 화관',shark:'상어 모자',pumpkin:'호박 모자',beanie:'방울 털모자'},
-  glass:{'1':'동그란 안경',sun:'선글라스',star:'별 안경',heart:'하트 안경',red:'뿔테 안경',snorkel:'물안경',cat:'캣아이 안경',pixel:'도트 선글라스',monocle:'외알 안경',goggle:'파일럿 고글'},suit:{'1':'운동복',taekwondo:'태권도복',soccer:'축구 유니폼',hanbok:'한복',dress:'원피스',raincoat:'우비',pajama:'별 잠옷',astronaut:'우주복',chef:'요리사 옷',police:'경찰복',firefighter:'소방관복',explorer:'탐험가복',wizard:'마법사 로브',hero:'슈퍼히어로복',royal:'왕실 예복'},
+  glass:{'1':'동그란 안경',sun:'선글라스',star:'별 안경',heart:'하트 안경',red:'뿔테 안경',snorkel:'물안경',cat:'캣아이 안경',pixel:'도트 선글라스',monocle:'외알 안경',goggle:'파일럿 고글'},suit:{'1':'운동복',taekwondo:'태권도복',soccer:'축구 유니폼',hanbok:'한복',dress:'원피스',raincoat:'우비',pajama:'별 잠옷',astronaut:'우주복',chef:'요리사 옷',police:'경찰복',firefighter:'소방관복',explorer:'탐험가복',wizard:'마법사 로브',hero:'슈퍼히어로복',royal:'왕실 예복',princess:'공주 드레스',fairy:'요정 원피스',sunflower:'해바라기 원피스',idol:'무대 의상',hanbokg:'치마저고리',witch:'마녀 원피스'},
   shoe:{'1':'운동화',sandal:'샌들',hightop:'농구화',dress:'구두',boots:'장화',soccer:'축구화',bunny:'토끼 슬리퍼',skate:'롤러스케이트',wing:'날개 신발',fur:'털 부츠',flipper:'오리발',
     loafer:'로퍼',maryjane:'메리제인 구두',slipper:'슬리퍼',catboot:'고양이 부츠',starshoe:'별 운동화',rocket:'로켓 부츠'},
   item:{carrier:'캐리어',flag:'깃발',balloon:'풍선',icecream:'아이스크림',cottoncandy:'솜사탕',pinwheel:'바람개비',pompom:'응원 수술',teddy:'곰 인형',wand:'요술봉',
@@ -133,6 +133,10 @@ const SHOP_ITEMS = {                                 // '자리.값': 가격
   'hair.regent': 1500, 'hair.wolf': 1500,
   'top.sailor': 1200, 'top.varsity': 1500, 'top.polo': 1200, 'top.check': 1200, 'top.hawaii': 1200, 'top.heart': 1000, 'top.jersey': 1000, 'top.jeogori': 1500, 'top.vest': 1200, 'top.track': 1200, 'top.biker': 1500, 'top.turtle': 1200, 'top.snow': 1500,
   'bottom.tutu': 1000, 'bottom.denim': 700, 'bottom.culottes': 800, 'bottom.capri': 800, 'bottom.surf': 700, 'bottom.plaid': 1000, 'bottom.hoops': 700, 'bottom.chima': 1000, 'bottom.chino': 1000, 'bottom.ripped': 1000, 'bottom.wide': 1000, 'bottom.snow': 1000, 'bottom.fleece': 1000,
+  // 여학생용 새 옷 (2026-12-31)
+  'top.blouse': 1200, 'top.ribbontank': 1000, 'top.puff': 1200, 'top.ribbonknit': 1200, 'top.cape': 1500,
+  'bottom.floral': 1000, 'bottom.dots': 1000, 'bottom.bow': 800, 'bottom.lace': 1000, 'bottom.party': 1000,
+  'suit.princess': 3000, 'suit.fairy': 2800, 'suit.sunflower': 2500, 'suit.idol': 3000, 'suit.hanbokg': 2800, 'suit.witch': 2800,
   // 상의 · 하의 (따로 사서 섞어 입는다)
   'top.hoodie': 1200, 'top.sweat': 1200, 'top.stripe': 1200, 'top.shirt': 1200, 'top.knit': 1200, 'top.padding': 1500, 'top.tank': 1000, 'top.cardigan': 1200,
   'bottom.jeans': 1000, 'bottom.cargo': 1000, 'bottom.skirt': 1000, 'bottom.slacks': 1000, 'bottom.jogger': 1000, 'bottom.leggings': 1000, 'bottom.shorts': 700, 'bottom.longskirt': 1000,
@@ -170,59 +174,43 @@ const SHOP_ITEMS = {                                 // '자리.값': 가격
   'hat.blossom': 1500, 'ear.blossom': 500, 'item.tulip': 1000, 'pet.butterfly': 2500, 'fx.butterfly': 800, 'item.watermelon': 1000, 'fx.splash': 800, 'hat.shark': 2000, 'shoe.flipper': 700, 'pet.crab': 2500, 'item.songpyeon': 1000, 'ear.acorn': 500, 'pet.squirrel': 2500, 'hat.pumpkin': 1500, 'fx.leaf': 800, 'hat.beanie': 1500, 'shoe.fur': 700, 'item.candycane': 1000, 'pet.snowman': 2500
 };
 const SHOP_MONTHLY = {
+  // 2026-12-31 선생님: 상의·하의·머리는 달마다 남 1개 + 여 1개, 다른 종류도 한쪽 성별만 열리는 달이 없게 한다 (tools/test_shop.js)
   // 4월: 봄 소풍·새 친구
-  'hair.comma': 4, 'hair.pony': 4, 'top.cardigan': 4, 'bottom.longskirt': 4, 'hat.ribbon': 4, 'item.pinwheel': 4, 'fx.petal': 4, 'pet.rabbit': 4, 'face.wink': 4, 'ear.clover': 4,
-  'face.shy': 4, 'ear.flower': 4, 'shoe.maryjane': 4, 'fx.clover': 4, 'pet.duck': 4,
-  'hat.cat': 4, 'glass.cat': 4, 'item.camera': 4,
-  'hat.blossom': 4, 'ear.blossom': 4, 'item.tulip': 4,
+  'hair.comma': 4, 'hair.pony': 4, 'top.sailor': 4, 'top.varsity': 4, 'bottom.tutu': 4, 'bottom.chino': 4,
+  'shoe.maryjane': 4, 'shoe.hightop': 4, 'hat.ribbon': 4, 'hat.cat': 4, 'hat.blossom': 4, 'hat.frog': 4, 'glass.cat': 4, 'glass.goggle': 4, 'item.pinwheel': 4, 'item.camera': 4, 'item.tulip': 4,
+  'fx.petal': 4, 'fx.clover': 4, 'pet.rabbit': 4, 'pet.duck': 4, 'face.wink': 4, 'face.shy': 4, 'ear.clover': 4, 'ear.flower': 4, 'ear.blossom': 4,
   // 5월: 어린이날·놀이
-  'hair.braids': 5, 'hair.bowl': 5, 'top.stripe': 5, 'bottom.cargo': 5, 'suit.pajama': 5, 'hat.bunny': 5, 'item.cottoncandy': 5, 'fx.star': 5, 'pet.hamster': 5, 'face.tongue': 5, 'ear.star': 5,
-  'face.proud': 5, 'ear.cherry': 5, 'fx.ribbon': 5, 'pet.corgi': 5,
-  'hat.police': 5, 'item.donut': 5, 'suit.police': 5,
-  'pet.butterfly': 5, 'fx.butterfly': 5,
+  'hair.braids': 5, 'hair.bowl': 5, 'top.stripe': 5, 'top.blouse': 5, 'bottom.cargo': 5, 'bottom.floral': 5,
+  'suit.pajama': 5, 'suit.police': 5, 'suit.princess': 5, 'hat.bunny': 5, 'hat.police': 5, 'item.cottoncandy': 5, 'item.donut': 5,
+  'fx.star': 5, 'fx.ribbon': 5, 'fx.butterfly': 5, 'pet.hamster': 5, 'pet.corgi': 5, 'pet.butterfly': 5, 'face.tongue': 5, 'face.proud': 5, 'ear.star': 5, 'ear.cherry': 5,
   // 6월: 장마·여름 준비
-  'hair.odango': 6, 'hair.crew': 6, 'suit.raincoat': 6, 'shoe.boots': 6, 'glass.star': 6, 'item.icecream': 6, 'fx.bubble': 6, 'pet.turtle': 6, 'face.cool': 6, 'ear.heart': 6,
-  'face.sparkle': 6, 'ear.shell': 6, 'shoe.slipper': 6, 'fx.cloud': 6, 'pet.dino': 6,
-  'item.microphone': 6, 'suit.firefighter': 6,
-  'item.watermelon': 6, 'fx.splash': 6,
+  'hair.odango': 6, 'hair.crew': 6, 'top.polo': 6, 'top.ribbontank': 6, 'bottom.capri': 6, 'bottom.dots': 6,
+  'suit.raincoat': 6, 'suit.firefighter': 6, 'suit.fairy': 6, 'shoe.boots': 6, 'shoe.slipper': 6, 'glass.star': 6, 'item.icecream': 6, 'item.microphone': 6, 'item.watermelon': 6,
+  'fx.bubble': 6, 'fx.cloud': 6, 'fx.splash': 6, 'pet.turtle': 6, 'pet.dino': 6, 'face.cool': 6, 'face.sparkle': 6, 'ear.heart': 6, 'ear.shell': 6,
   // 7월: 여름 방학·스포츠
-  'hair.mohawk': 7, 'hair.twoblock': 8, 'suit.soccer': 7, 'shoe.soccer': 7, 'hat.straw': 7, 'glass.sun': 7, 'fx.bolt': 7, 'pet.sparrow': 7, 'bottom.jogger': 7,
-  'face.pout': 7, 'ear.lightning': 7, 'fx.fire': 7, 'pet.hedgehog': 7,
-  'hat.explorer': 7, 'glass.goggle': 7, 'suit.explorer': 7,
-  'hat.shark': 7, 'shoe.flipper': 7,
+  'hair.mohawk': 7, 'hair.sidetail': 7, 'top.hawaii': 7, 'top.heart': 7, 'bottom.surf': 7, 'bottom.bow': 7,
+  'suit.soccer': 7, 'suit.explorer': 7, 'suit.sunflower': 7, 'shoe.soccer': 7, 'shoe.flipper': 7, 'hat.straw': 7, 'hat.explorer': 7, 'hat.shark': 7, 'glass.sun': 7,
+  'fx.bolt': 7, 'fx.fire': 7, 'pet.sparrow': 7, 'pet.hedgehog': 7, 'face.pout': 7, 'ear.lightning': 7,
   // 8월: 2학기 맞이·변신
-  'hair.wave': 8, 'hair.curly': 10, 'top.shirt': 8, 'bottom.leggings': 8, 'suit.chef': 8, 'hat.frog': 8, 'shoe.skate': 8, 'pet.beaver': 8, 'face.star': 8, 'ear.moon': 8,
-  'face.cry': 8, 'ear.strawberry': 8, 'shoe.starshoe': 8, 'fx.paw': 8, 'pet.fox': 8,
-  'hat.chef': 8, 'glass.pixel': 8, 'item.sword': 8, 'suit.hero': 8,
-  'pet.crab': 8,
+  'hair.twoblock': 8, 'hair.wave': 8, 'top.jersey': 8, 'top.puff': 8, 'bottom.hoops': 8, 'bottom.lace': 8,
+  'suit.chef': 8, 'suit.hero': 8, 'suit.idol': 8, 'shoe.skate': 8, 'shoe.starshoe': 8, 'hat.chef': 8, 'glass.pixel': 8, 'item.sword': 8, 'item.wand': 8,
+  'fx.paw': 8, 'pet.beaver': 8, 'pet.fox': 8, 'pet.crab': 8, 'face.star': 8, 'face.cry': 8, 'ear.moon': 8, 'ear.strawberry': 8,
   // 9월: 가을 운동회·추석
-  'hair.halfup': 9, 'hair.sidetail': 7, 'suit.taekwondo': 9, 'suit.hanbok': 9, 'shoe.hightop': 9, 'item.pompom': 9, 'fx.note': 9, 'face.kitty': 9,
-  'face.dizzy': 9, 'ear.ribbon': 9, 'shoe.loafer': 9, 'pet.deer': 9,
-  'item.songpyeon': 9, 'ear.acorn': 9, 'pet.squirrel': 9,
+  'hair.halfup': 9, 'hair.regent': 9, 'top.jeogori': 9, 'top.vest': 9, 'bottom.slacks': 9, 'bottom.chima': 9,
+  'suit.taekwondo': 9, 'suit.hanbok': 9, 'suit.hanbokg': 9, 'shoe.loafer': 9, 'item.pompom': 9, 'item.songpyeon': 9,
+  'fx.note': 9, 'pet.deer': 9, 'pet.squirrel': 9, 'face.kitty': 9, 'face.dizzy': 9, 'ear.ribbon': 9, 'ear.acorn': 9,
   // 10월: 마법과 모험
-  'hair.afro': 11, 'hair.slick': 10, 'bottom.slacks': 10, 'hat.wizard': 10, 'hat.pirate': 10, 'item.wand': 10, 'shoe.wing': 10, 'pet.raccoon': 10,
-  'face.cheeky': 10, 'fx.rainbow': 10, 'pet.owl': 10,
-  'hat.devil': 10, 'glass.monocle': 10, 'item.book': 10, 'suit.wizard': 10,
-  'hat.pumpkin': 10, 'fx.leaf': 10,
+  'hair.curly': 10, 'hair.slick': 10, 'top.cardigan': 10, 'top.biker': 10, 'bottom.ripped': 10, 'bottom.plaid': 10,
+  'suit.wizard': 10, 'suit.witch': 10, 'shoe.wing': 10, 'hat.wizard': 10, 'hat.pirate': 10, 'hat.devil': 10, 'hat.pumpkin': 10, 'item.book': 10,
+  'fx.rainbow': 10, 'fx.leaf': 10, 'pet.raccoon': 10, 'pet.owl': 10, 'face.cheeky': 10,
   // 11월: 포근한 겨울 준비
-  'hair.bun': 11, 'hair.long': 12, 'top.knit': 11, 'top.padding': 12, 'hat.bear': 11, 'shoe.bunny': 11, 'item.teddy': 11, 'fx.snow': 11,
-  'face.puppy': 11, 'ear.wing': 11, 'shoe.catboot': 11, 'fx.sparkle': 11, 'pet.redpanda': 11,
-  'hat.beanie': 11, 'shoe.fur': 11,
+  'hair.afro': 11, 'hair.bun': 11, 'top.knit': 11, 'top.ribbonknit': 11, 'bottom.jogger': 11, 'bottom.fleece': 11,
+  'shoe.bunny': 11, 'shoe.catboot': 11, 'shoe.fur': 11, 'hat.bear': 11, 'hat.beanie': 11, 'item.teddy': 11,
+  'fx.snow': 11, 'fx.sparkle': 11, 'pet.redpanda': 11, 'face.puppy': 11, 'ear.wing': 11,
   // 12월: 연말 스페셜
-  'suit.dress': 12, 'suit.astronaut': 12, 'hat.headphones': 12, 'hat.crown': 12, 'glass.heart': 12, 'shoe.dress': 12, 'item.carrier': 12, 'face.heart': 12, 'ear.gem': 12,
-  'ear.crown': 12, 'shoe.rocket': 12, 'fx.firework': 12,
-  'hat.halo': 12, 'item.trophy': 12, 'suit.royal': 12,
-  'item.candycane': 12, 'pet.snowman': 12,
-  // 새 옷·머리
-  'top.sailor': 4, 'bottom.tutu': 4,
-  'top.varsity': 5, 'bottom.denim': 5,
-  'top.polo': 6, 'top.check': 6, 'bottom.culottes': 6, 'bottom.capri': 6,
-  'top.hawaii': 7, 'top.heart': 7, 'bottom.surf': 7,
-  'top.jersey': 8, 'bottom.hoops': 8,
-  'top.jeogori': 9, 'top.vest': 9, 'bottom.chima': 9, 'bottom.chino': 9, 'hair.regent': 9,
-  'top.track': 10, 'top.biker': 10, 'bottom.ripped': 10,
-  'top.turtle': 11, 'bottom.plaid': 11, 'bottom.wide': 11,
-  'top.snow': 12, 'bottom.snow': 12, 'bottom.fleece': 12, 'hair.wolf': 12,
+  'hair.long': 12, 'hair.wolf': 12, 'top.snow': 12, 'top.cape': 12, 'bottom.snow': 12, 'bottom.party': 12,
+  'suit.dress': 12, 'suit.astronaut': 12, 'suit.royal': 12, 'shoe.dress': 12, 'shoe.rocket': 12, 'hat.headphones': 12, 'hat.crown': 12, 'hat.halo': 12, 'glass.monocle': 12, 'glass.heart': 12, 'item.carrier': 12, 'item.trophy': 12, 'item.candycane': 12,
+  'fx.firework': 12, 'pet.snowman': 12, 'face.heart': 12, 'ear.gem': 12, 'ear.crown': 12,
 };
 const SHOP_TRAVEL = {
   'pet.panda': [1, 5000], 'hat.nonla': [2, 3000], 'item.lotus': [3, 2500], 'pet.otter': [4, 5000], 'glass.snorkel': [5, 2500],
@@ -235,8 +223,9 @@ const SHOP_TRAVEL = {
 };
 const SHOP_COLORS = ['#373034', '#804622', '#b5651d', '#e1af37', '#f6e27a', '#e0483c', '#ff7a30', '#eb64a0', '#ff9ec4', '#8250be',
   '#b48be8', '#2d6cc8', '#3ca0e1', '#7fd0ff', '#3cbea0', '#4caf50', '#9ed65a', '#b4b9c8', '#f2f2f2', '#141414'];
-const SHOP_FIXED_SUITS = ['suit.police', 'suit.firefighter', 'suit.explorer', 'suit.wizard', 'suit.hero', 'suit.royal'];
-const NEW_ITEMS = new Set(["bottom.capri", "bottom.chima", "bottom.chino", "bottom.culottes", "bottom.denim", "bottom.fleece", "bottom.hoops", "bottom.plaid", "bottom.ripped", "bottom.snow", "bottom.surf", "bottom.tutu", "bottom.wide", "hair.regent", "hair.wolf", "top.biker", "top.check", "top.hawaii", "top.heart", "top.jeogori", "top.jersey", "top.polo", "top.sailor", "top.snow", "top.track", "top.turtle", "top.varsity", "top.vest"]);
+const SHOP_FIXED_SUITS = ['suit.police', 'suit.firefighter', 'suit.explorer', 'suit.wizard', 'suit.hero', 'suit.royal',
+  'suit.princess', 'suit.fairy', 'suit.sunflower', 'suit.idol', 'suit.hanbokg', 'suit.witch'];
+const NEW_ITEMS = new Set(["bottom.bow", "bottom.dots", "bottom.floral", "bottom.lace", "bottom.party", "suit.fairy", "suit.hanbokg", "suit.idol", "suit.princess", "suit.sunflower", "suit.witch", "top.blouse", "top.cape", "top.puff", "top.ribbonknit", "top.ribbontank"]);
 
 Object.keys(SHOP_TRAVEL).forEach(k => SHOP_ITEMS[k] = SHOP_TRAVEL[k][1]);
 
