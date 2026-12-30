@@ -2119,7 +2119,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261230.2244';  // sw.js의 VERSION과 일치
+  var APP_VER = '261230.2254';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -2842,8 +2842,8 @@ window.NBPix = (function () {
     var name = hwItemName('pet.' + base.pet) || '애완동물';
     var batchim = (name.charCodeAt(name.length - 1) - 0xAC00) % 28 !== 0;
     var egg = window.HwKids && window.HwKids.isEgg && window.HwKids.isEgg(base.pet);
-    if (nowLv >= 3) return '👑 ' + name + (batchim ? '과' : '와') + ' 단짝이 되었어요!';
-    return egg ? '🐣 ' + name + (batchim ? '이' : '가') + ' 알에서 부화했어요!' : '🌟 ' + name + (batchim ? '이' : '가') + ' 씩씩하게 자랐어요!';
+    if (nowLv >= 3) return egg ? '🎉 ' + name + (batchim ? '이' : '가') + ' 알에서 완전히 나왔어요!' : '🎉 ' + name + (batchim ? '이' : '가') + ' 이동장에서 나왔어요!';
+    return egg ? '🐣 ' + name + ' 알이 깨졌어요! 빼꼼!' : '👀 ' + name + (batchim ? '이' : '가') + ' 이동장에서 빼꼼!';
   }
   function hwBonus() {
     var b = S.confirmed && S.confirmed.bonus;
@@ -7684,7 +7684,7 @@ const Snd=(()=>{
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261230.2244</div>
+<div id="hwVer">버전 261230.2254</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
