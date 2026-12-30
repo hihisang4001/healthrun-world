@@ -6,17 +6,17 @@ const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const COL=['#804622','#373034','#e1af37','#eb64a0','#3ca0e1','#8250be','#3cbea0','#b4b9c8','#e0483c','#4caf50'];
 const cache=new Map();
 // 상점에서 아무것도 사지 않은 처음 모습: 까까머리, 흰 티, 검정 반바지
-const BASIC={hair:'',color:'#373034',hat:'',glass:'',suit:'',glove:'',shoe:'',item:'',fx:'',pet:'',top:'',bottom:'',face:'',deco:'',ear:''};
+const BASIC={hair:'',color:'#373034',hat:'',glass:'',suit:'',shoe:'',item:'',fx:'',pet:'',top:'',bottom:'',face:'',deco:'',ear:''};
 // 색을 고를 수 있는 옛 물건: 원본 그림에서 바꿀 색 [색상 각도, 허용 폭, 최소 밝기]
 const HUE={'hat.cap':[0,16],'hat.ribbon':[322,26],'hat.headphones':[215,35],'hat.helmet':[132,30],'glass.red':[0,14],'glass.star':[55,18],'glass.heart':[330,20],
   'item.flag':[30,12,.4],'item.balloon':[197,24],'item.cottoncandy':[325,30],'suit.1':[0,16]};
-// 새 옷의 처음 색 (원본 그림은 상의가 초록, 하의가 파랑이다). 장갑·신발은 색을 안 골랐을 때의 색
+// 새 옷의 처음 색 (원본 그림은 상의가 초록, 하의가 파랑이다). 신발은 색을 안 골랐을 때의 색
 const DEFAULT_TINT={'top.hoodie':'#2d6cc8','top.sweat':'#ff7a30','top.stripe':'#e0483c','top.shirt':'#7fd0ff','top.knit':'#e1af37','top.padding':'#8250be','top.tank':'#4caf50','top.cardigan':'#ff9ec4',
   'bottom.jeans':'#2d6cc8','bottom.cargo':'#b5651d','bottom.skirt':'#e0483c','bottom.slacks':'#373034','bottom.jogger':'#b4b9c8','bottom.leggings':'#141414','bottom.shorts':'#3ca0e1','bottom.longskirt':'#8250be',
-  'suit.dress':'#ff9ec4','suit.raincoat':'#e1af37','glove.1':'#e0483c','shoe.1':'#e0483c','item.carrier':'#3ca0e1',
-  'glove.mitten':'#3ca0e1','glove.half':'#373034','glove.band':'#e0483c','glove.keeper':'#4caf50','glove.boxing':'#e0483c','glove.paw':'#b5651d','glove.knit':'#e0483c',
+  'suit.dress':'#ff9ec4','suit.raincoat':'#e1af37','shoe.1':'#e0483c','item.carrier':'#3ca0e1',
+  
   'shoe.sandal':'#2d6cc8','shoe.hightop':'#e0483c','shoe.dress':'#804622','shoe.boots':'#e1af37','shoe.soccer':'#2d6cc8','shoe.bunny':'#ff9ec4','shoe.skate':'#eb64a0','shoe.wing':'#3ca0e1','shoe.fur':'#804622','shoe.flipper':'#3cbea0'};
-// 그 자리에 입은 것의 색 ('' = 원본 그대로). 예전 모습값('#ffd23c' 장갑·신발)도 읽는다
+// 그 자리에 입은 것의 색 ('' = 원본 그대로). 예전 모습값('#ffd23c' 신발)도 읽는다
 function tintOf(s,slot){const v=s[slot];if(!v)return'';if(v[0]==='#')return v;return(s.tint&&s.tint[slot])||DEFAULT_TINT[slot+'.'+v]||''}
 // 반바지의 회색 칸을 검정으로 (신발의 회색 그늘은 그대로)
 function blackShorts(p,pose){const shoe=new Set(M.SHOES[pose]);
@@ -94,7 +94,7 @@ function suitArt(name,color,id,shoes){
 function piece(name,s,slot){const c=tintOf(s,slot);return c&&(HUE[slot+'.'+s[slot]]||DEFAULT_TINT[slot+'.'+s[slot]])?dyed(name,c,slot+'.'+s[slot]):img[name]}
 function tint(p,list,color,test,level){const t=hex(color);for(const k of list){const i=k*4;if(!test(p[i],p[i+1],p[i+2]))continue;
   const n=ramp(t,level(p[i],p[i+1],p[i+2]));p[i]=n[0];p[i+1]=n[1];p[i+2]=n[2]}}
-// 몸 그림 한 벌: 한벌옷이면 그 그림, 상의·하의를 골랐으면 아래(하의)에 위(상의)를 겹친다. 그 위에 신발·장갑 색
+// 몸 그림 한 벌: 한벌옷이면 그 그림, 상의·하의를 골랐으면 아래(하의)에 위(상의)를 겹친다. 그 위에 신발 색
 function bodyLayer(pose,s){
   const split=!s.suit&&!!(s.top||s.bottom),tk=split?'top_'+(s.top||'')+'_'+pose:pose,bk=split?'bottom_'+(s.bottom||'')+'_'+pose:pose;
   const hands_=M.HANDS[tk]||M.HANDS[pose.replace(/^top_.*?_/,'')],shoes=M.SHOES[bk]||M.SHOES[pose];
@@ -113,9 +113,9 @@ function bodyLayer(pose,s){
     g.drawImage(layer(pose),0,0);
     if(img[pose+'_up'])ug.drawImage(layer(pose+'_up'),0,0);
   }
-  // 모양이 다른 장갑·신발(gear.js)은 여기서 물들이지 않고 아래에서 따로 그린다
+  // 모양이 다른 신발(gear.js)은 여기서 물들이지 않고 아래에서 따로 그린다
   const plain=v=>v==='1'||(v||'')[0]==='#';
-  const shoe=plain(s.shoe)?tintOf(s,'shoe'):'',glove=plain(s.glove)?tintOf(s,'glove'):'';
+  const shoe=plain(s.shoe)?tintOf(s,'shoe'):'';
   // 신발 칸은 물들이기 전 그림에서 고른다: 빨간 운동화면 빨간 칸, 흰 운동화면 흰 칸 (옷 색이 신발색을 따라가지 않게)
   let sole=[],level=(r,gr,b)=>(r+gr+b)/3/215;
   if(shoe){const x=mk(R,R),xg=x.getContext('2d',{willReadFrequently:true});xg.drawImage(img[split?bk:pose],0,0);const o=xg.getImageData(0,0,R,R).data;
@@ -124,7 +124,6 @@ function bodyLayer(pose,s){
     else sole=shoes.filter(k=>{const r=o[k*4],gr=o[k*4+1],b=o[k*4+2];return Math.max(r,gr,b)-Math.min(r,gr,b)<30&&r+gr+b>200})}
   for(const gg of [g,ug]){const d=gg.getImageData(0,0,R,R),p=d.data;
     if(shoe)tint(p,sole,shoe,()=>true,level);
-    if(glove)for(const h of hands_)tint(p,h.skin,glove,(r,gr,b)=>r>150&&r>gr+20,(r,gr,b)=>(r+gr+b)/3/195);
     if(gg===g&&!s.suit&&!split)blackShorts(p,pose);
     gg.putImageData(d,0,0)}
   const extra=typeof drawGear==='function'?drawGear(pose.startsWith('cheer')?'cheer':pose.startsWith('walk')?(pose.endsWith('2')?'walk2':'walk1'):'idle',s,hands_,shoes,g,ug,img[split?bk:pose],split):[];
@@ -133,7 +132,11 @@ function bodyLayer(pose,s){
   for(const h of hands_)for(const k of h.mask)for(let j=0;j<4;j++)hd.data[k*4+j]=src[k*4+j];
   for(const k of extra)for(let j=0;j<4;j++)hd.data[k*4+j]=src[k*4+j];
   const hands=mk(R,R);hands.getContext('2d').putImageData(hd,0,0);
-  return{body:c,up,hands,grip:hands_};
+  // 물건을 쥐는 손이 차지하는 오른쪽 끝과 위쪽 끝
+  const gh=hands_[1],hand={x1:Math.round(gh.x),y0:Math.round(gh.y)};
+  for(let y=Math.max(0,Math.round(gh.y)-48);y<Math.min(R,gh.y+48);y++)for(let x=Math.max(0,Math.round(gh.x)-48);x<Math.min(R,gh.x+48);x++)
+    if(hd.data[(y*R+x)*4+3]){if(x>hand.x1)hand.x1=x;if(y<hand.y0)hand.y0=y}
+  return{body:c,up,hands,grip:hands_,hand};
 }
 // 한 장면 그리기: pose = idle|walk1|walk2|cheer, face = ''|blink|happy
 const bodies=new Map();
@@ -142,6 +145,12 @@ const boxes=new Map();
 function hatBox(v){if(!boxes.has(v)){const c=mk(R,R),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img['hat_'+v],0,0);const d=g.getImageData(0,0,R,R).data;
     let x0=R,x1=0,y0=R;for(let y=0;y<R;y++)for(let x=0;x<R;x++)if(d[(y*R+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y}boxes.set(v,{x0,x1:x1+1,y0})}
   return boxes.get(v)}
+// 쥐는 모양의 소품: 물건 그림 안에서 잡는 곳(가로, 세로 비율). 나머지 물건은 items.js 의 GRIP 을 그대로 쓴다
+const HELD={camera:[.2,.74],donut:[.2,.74],book:[.18,.76],sword:[.2,.82],trophy:[.3,.76],microphone:[.08,.92]};
+const spans=new Map();
+function itemBox(v){if(!spans.has(v)){const c=mk(R,R),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img['item_'+v],0,0);const d=g.getImageData(0,0,R,R).data;
+    let x0=R,x1=0,y0=R,y1=0;for(let y=0;y<R;y++)for(let x=0;x<R;x++)if(d[(y*R+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}spans.set(v,{x0,y0,w:x1+1-x0,h:y1+1-y0})}
+  return spans.get(v)}
 // 그림이 없는 물건이 적혀 있으면 벗은 것으로 그린다 (화면이 멈추지 않게)
 function drawable(s){
   const need={hair:v=>img['hair_'+v],hat:v=>img['hat_'+v],glass:v=>img[v==='1'?'glass':'glass_'+v],suit:v=>img[v==='1'?'idle_s':'idle_'+v],item:v=>img['item_'+v],
@@ -156,7 +165,7 @@ function compose(s,pose,face,dh=0,sway=0,size=1){
   const suit=s.suit, bp=suit?pose.replace(/^(idle|walk|cheer)/,'$1_'+(suit==='1'?'s':suit)):pose;
   const over=!!(s.hat&&M.OVER&&M.OVER[s.hat]);   // 머리띠·왕관처럼 머리 위에 얹는 모자
   g.save();g.translate(0,PAD);
-  const bk=JSON.stringify([bp,s.suit,s.top,s.bottom,tintOf(s,'suit'),tintOf(s,'top'),tintOf(s,'bottom'),tintOf(s,'shoe'),tintOf(s,'glove'),s.shoe,s.glove]);
+  const bk=JSON.stringify([bp,s.suit,s.top,s.bottom,tintOf(s,'suit'),tintOf(s,'top'),tintOf(s,'bottom'),tintOf(s,'shoe'),s.shoe]);
   if(!bodies.has(bk)){if(bodies.size>400)bodies.clear();bodies.set(bk,bodyLayer(bp,s))}
   const B=bodies.get(bk);
   // 머리
@@ -182,20 +191,22 @@ function compose(s,pose,face,dh=0,sway=0,size=1){
   if(s.hat)g.drawImage(piece('hat_'+s.hat,s,'hat'),0,TOP_HATS.includes(s.hat)&&s.hair==='afro'?-42:0);   // 폭탄머리에는 위에 올려 쓴다
   g.restore();
   g.drawImage(B.up,0,0);
-  const front=s.item==='camera'||s.item==='donut'||s.item==='book';
   const drawItem=()=>{
     if(s.item==='carrier'){   // 캐리어는 손에 들지 않고 발치에 세워 끈다. 달릴 때는 손잡이가 손까지 늘어난다
       const h=B.grip[1];
       if(h.y>=230&&h.y<290)for(let n=0;n<=10;n++){const x=Math.round((296+(h.x-296)*n/10-2)/6)*6+2,y=Math.round((300+(h.y-300)*n/10-3)/6)*6+3;
         g.fillStyle='#1a0c08';g.fillRect(x-6,y-3,18,12);g.fillStyle='#b4b9c8';g.fillRect(x,y,6,6)}
       g.drawImage(piece('item_carrier',s,'item'),0,0)}
+    else if(HELD[s.item]){
+      // 만세에서는 손 위에 받쳐 들고(검·마이크는 손잡이를 쥔다), 그 밖에는 손 바깥에서 안쪽 아래를 쥔다. 손이 큰 만큼 바깥으로 비켜 덜 가린다
+      const h=B.grip[1],b=itemBox(s.item),cheer=bp.startsWith('cheer'),up=cheer&&s.item!=='sword'&&s.item!=='microphone',[rx,ry]=up?[.45,.9]:HELD[s.item];
+      const ax=cheer?h.x:h.x+Math.max(0,B.hand.x1-h.x-16),ay=up?B.hand.y0+14:h.y;
+      g.drawImage(piece('item_'+s.item,s,'item'),Math.min(R-2-b.x0-b.w,Math.round(ax-b.x0-b.w*rx)),Math.round(ay-b.y0-b.h*ry))}
     else if(s.item){const h=B.grip[1],G=M.GRIP[s.item],x0=Math.min(34,Math.round(h.x-G[0])),y0=Math.round(h.y-G[1]),it=piece('item_'+s.item,s,'item');
-      if(front)g.drawImage(it,x0,y0);
-      else for(let y=0;y<R;y+=12){const k=Math.max(0,Math.min(1,(G[1]-y)/90));g.drawImage(it,0,y,R,12,x0-Math.round(sway*k*1.6)*6,y0+y,R,12)}}
+      for(let y=0;y<R;y+=12){const k=Math.max(0,Math.min(1,(G[1]-y)/90));g.drawImage(it,0,y,R,12,x0-Math.round(sway*k*1.6)*6,y0+y,R,12)}}
   };
-  if(!front)drawItem();
-  g.drawImage(B.hands,0,0);
-  if(front)drawItem();
+  drawItem();
+  g.drawImage(B.hands,0,0);   // 손이 물건 위에 와야 쥔 모양이 된다
   g.restore();
   // 흰 테두리(스티커): 배경이 복잡해도 캐릭터가 또렷하다
   const o=mk(W,H),og=o.getContext('2d');
@@ -655,17 +666,16 @@ function paintEar(g,id,color){
   if(!Object.prototype.hasOwnProperty.call(FACE_ART.EARS,id))return;
   g.save();FACE_ART.earring(g,id,color||EAR_COLOR[id]);g.restore();
 }
-// 장갑·신발 모양을 코드로 찍는 도트 (418×418 몸 캔버스 기준, 한 칸 6px: x=6i+2, y=6j+3)
-// 'glove.1'·'shoe.1'은 app.html 의 물들이기를 그대로 쓰고, 여기 적힌 모양만 그 위에 그린다.
-const GLOVE_IDS=['mitten','half','band','keeper','boxing','paw','knit','lace','stripe','star','catpaw','armor','ribbon'];
+// 신발 모양을 코드로 찍는 도트 (418×418 몸 캔버스 기준, 한 칸 6px: x=6i+2, y=6j+3)
+// 'shoe.1'은 app.html 의 물들이기를 그대로 쓰고, 여기 적힌 모양만 그 위에 그린다.
 const SHOE_IDS=['sandal','hightop','dress','boots','soccer','bunny','skate','wing','fur','flipper','loafer','maryjane','slipper','catboot','starshoe','rocket'];
 function drawGear(kind,s,hands_,shoeList,g,ug,origin,split){
   const extra=[];
-  const glove=GLOVE_IDS.includes(s.glove)?s.glove:'',shoe=SHOE_IDS.includes(s.shoe)?s.shoe:'';
-  if(!glove&&!shoe)return extra;
+  const shoe=SHOE_IDS.includes(s.shoe)?s.shoe:'';
+  if(!shoe)return extra;
   const INK='#1a0c08',WHITE='#ffffff',CREAM='#fff6e6',SHADE='#d9d2c4',SKIN='#fdd4a5',SKIN2='#e59a5c',PINK='#ff9ec4';
   const tone=(c,f)=>'#'+[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16);return Math.round(f<1?v*f:v+(255-v)*(f-1)).toString(16).padStart(2,'0')}).join('');
-  const A=g.getImageData(0,0,R,R).data,U=ug.getImageData(0,0,R,R).data;
+  const A=g.getImageData(0,0,R,R).data;
   const key=(i,j)=>i+','+j, XY=k=>k.split(',').map(Number);
   const pixels=(i,j,fn)=>{for(let y=Math.max(0,6*j+3);y<Math.min(R,6*j+9);y++)for(let x=Math.max(0,6*i+2);x<Math.min(R,6*i+8);x++)fn(y*R+x,x,y)};
   const cellOf=k=>key(Math.floor((k%R-2)/6),Math.floor((Math.floor(k/R)-3)/6));
@@ -685,86 +695,6 @@ function drawGear(kind,s,hands_,shoeList,g,ug,origin,split){
       if(set.has(key(i-1,j))&&set.has(key(i,j-1))&&i+j<best){best=i+j;lit=[i,j]}}
     if(lit)fill(ctx,lit[0],lit[1],tone(c,1.5))};
   const span=set=>{const a=[...set].map(XY);return{i0:Math.min(...a.map(p=>p[0])),i1:Math.max(...a.map(p=>p[0])),j0:Math.min(...a.map(p=>p[1])),j1:Math.max(...a.map(p=>p[1]))}};
-
-  if(glove){
-    const c=tintOf(s,'glove')||'#e0483c';
-    // 손끝이 향하는 쪽
-    const DIR={idle:[[0,1],[0,1]],cheer:[[-.25,-1],[.25,-1]],walk1:[[1,0],[0,1]],walk2:[[0,1],[-1,0]]}[kind];
-    hands_.forEach((h,n)=>{
-      const onUp=h.skin.filter(k=>U[k*4+3]).length>h.skin.length*.4,D=onUp?U:A,ctx=onUp?ug:g;
-      const hand=cells(h.skin,skinPx(D),12);if(hand.size<4)return;
-      const d=DIR[n]||[0,1],len=Math.hypot(d[0],d[1]),dx=d[0]/len,dy=d[1]/len;
-      const proj=k=>{const[i,j]=XY(k);return i*dx+j*dy},side=k=>{const[i,j]=XY(k);return-i*dy+j*dx};
-      const P=[...hand].map(proj),S=[...hand].map(side),p0=Math.min(...P),p1=Math.max(...P),s0=Math.min(...S),s1=Math.max(...S);
-      const t=k=>(proj(k)-p0)/(p1-p0||1),u=k=>(side(k)-s0)/(s1-s0||1)-.5;
-      const where=(set,fn)=>new Set([...set].filter(fn));
-      const fat=()=>new Set([...dil(hand)].filter(k=>t(k)>.12));
-      if(glove==='half'){
-        paint(ctx,where(hand,k=>t(k)<.62),c);
-        for(const k of hand)if(t(k)>=.45&&t(k)<.62){const[i,j]=XY(k);fill(ctx,i,j,tone(c,.6))}
-      }else if(glove==='band'){
-        const band=where(dil(hand),k=>t(k)>=-.05&&t(k)<.36);
-        outline(ctx,band);paint(ctx,band,c);
-        for(const k of band)if(t(k)>=.1&&t(k)<.24){const[i,j]=XY(k);fill(ctx,i,j,WHITE)}
-      }else if(glove==='mitten'||glove==='knit'){
-        const body=new Set([...hand,...where(fat(),k=>t(k)>.3)]),cuff=where(dil(hand),k=>t(k)>=-.1&&t(k)<=.22);
-        cuff.forEach(k=>body.delete(k));
-        outline(ctx,new Set([...body,...cuff]));paint(ctx,body,c);
-        if(glove==='knit')for(const k of body)if(t(k)>=.5&&t(k)<.66){const[i,j]=XY(k);fill(ctx,i,j,(i+j)%2?WHITE:tone(c,1.35))}
-        for(const k of cuff){const[i,j]=XY(k);fill(ctx,i,j,glove==='knit'?((i+j)%2?tone(c,.6):tone(c,1.3)):((i+j)%2?CREAM:SHADE))}
-      }else if(glove==='keeper'){
-        const body=new Set([...hand,...fat()]),cuff=where(dil(hand),k=>t(k)>=-.05&&t(k)<=.2);
-        cuff.forEach(k=>body.delete(k));
-        outline(ctx,new Set([...body,...cuff]));paint(ctx,body,c);
-        for(const k of body)if(t(k)>=.36&&t(k)<=.72&&Math.abs(u(k))<.26){const[i,j]=XY(k);fill(ctx,i,j,WHITE)}
-        for(const k of cuff){const[i,j]=XY(k);fill(ctx,i,j,'#3a3338')}
-      }else if(glove==='lace'){
-        const body=new Set([...hand]),cuff=where(dil(hand),k=>t(k)>=-.12&&t(k)<=.26);
-        cuff.forEach(k=>body.delete(k));
-        outline(ctx,new Set([...body,...cuff]));paint(ctx,body,c);
-        for(const k of cuff){const[i,j]=XY(k);fill(ctx,i,j,(i+j)%2?WHITE:CREAM)}
-      }else if(glove==='stripe'){
-        const body=new Set([...hand,...where(fat(),k=>t(k)>.25)]);
-        outline(ctx,body);paint(ctx,body,c);
-        for(const k of body)if(Math.floor(t(k)*5)%2===1){const[i,j]=XY(k);fill(ctx,i,j,WHITE)}
-      }else if(glove==='star'){
-        const body=new Set([...hand]);
-        outline(ctx,body);paint(ctx,body,c);
-        for(const k of body)if(Math.abs(t(k)-.5)<.22&&Math.abs(u(k))<.26){const[i,j]=XY(k);fill(ctx,i,j,'#ffd23c')}
-      }else if(glove==='armor'){
-        const body=new Set([...hand,...fat()]),cuff=where(dil(hand),k=>t(k)>=-.1&&t(k)<=.24);
-        cuff.forEach(k=>body.delete(k));
-        outline(ctx,new Set([...body,...cuff]));paint(ctx,body,c);
-        for(const k of body)if(u(k)<-.18){const[i,j]=XY(k);fill(ctx,i,j,tone(c,1.6))}
-        for(const k of cuff){const[i,j]=XY(k);fill(ctx,i,j,t(k)<.08?'#ffd23c':tone(c,.65))}
-      }else if(glove==='ribbon'){
-        const body=new Set([...hand]),cuff=where(dil(hand),k=>t(k)>=-.05&&t(k)<=.26);
-        cuff.forEach(k=>body.delete(k));
-        outline(ctx,new Set([...body,...cuff]));paint(ctx,body,c);
-        for(const k of cuff){const[i,j]=XY(k);fill(ctx,i,j,Math.abs(u(k))<.22?'#ff5c8a':WHITE)}
-      }else{   // 권투 글러브 · 곰 발바닥 · 고양이 발: 둥근 덩어리
-        const a=[...hand].map(XY),mi=a.reduce((v,p)=>v+p[0],0)/a.length,mj=a.reduce((v,p)=>v+p[1],0)/a.length;
-        const rad=Math.max(p1-p0,s1-s0)/2+(glove==='boxing'?1.3:glove==='catpaw'?.5:.8),ci=mi+dx*.6,cj=mj+dy*.6;
-        const ball=new Set();
-        for(let j=Math.floor(cj-rad);j<=cj+rad;j++)for(let i=Math.floor(ci-rad);i<=ci+rad;i++)if(Math.hypot(i-ci,j-cj)<=rad+.15)ball.add(key(i,j));
-        const wrist=where(dil(hand),k=>t(k)>=-.05&&t(k)<=.16&&!ball.has(k));
-        outline(ctx,new Set([...ball,...wrist]));paint(ctx,ball,c);
-        const at=(a_,b_,col)=>{const i=Math.round(ci+dx*a_-dy*b_),j=Math.round(cj+dy*a_+dx*b_);if(ball.has(key(i,j)))fill(ctx,i,j,col)};
-        if(glove==='boxing'){
-          for(const k of wrist){const[i,j]=XY(k);fill(ctx,i,j,CREAM)}
-          for(const k of ball){const[i,j]=XY(k),q=(i-ci)*dx+(j-cj)*dy;if(q<-rad+1.3)fill(ctx,i,j,CREAM)}
-          at(0,n?-1:1,tone(c,.6));at(1,n?-1:1,tone(c,.6))   // 엄지 선
-        }else{
-          for(const k of wrist){const[i,j]=XY(k);fill(ctx,i,j,glove==='catpaw'?WHITE:c)}
-          // 큰 발바닥(손목 쪽)과 발가락 셋(손끝 쪽)
-          const x=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)],y=[-x[1],x[0]],oi=Math.round(ci),oj=Math.round(cj);
-          const dot=(a_,b_)=>{const i=oi+x[0]*a_+y[0]*b_,j=oj+x[1]*a_+y[1]*b_;if(ball.has(key(i,j)))fill(ctx,i,j,glove==='catpaw'?'#ff7f95':PINK)};
-          for(const b_ of[-1,0,1]){dot(-1,b_);dot(0,b_)}
-          dot(2,-2);dot(2,0);dot(2,2)
-        }
-      }
-    });
-  }
 
   if(shoe){
     const c=tintOf(s,'shoe')||'#e0483c';
@@ -877,7 +807,7 @@ Object.assign(DATA,{"pet_egg_whole":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 const NICK=['다람쥐','호랑이','펭귄','토끼','고래','여우','사자','판다','수달','기린','햄스터','돌고래','부엉이','코알라','늑대','참새','거북이','물개','고양이','강아지','두더지','카멜레온','알파카','너구리','미어캣','해달','앵무새','반달곰','치타','꿀벌'];
 const pick=(a,i,k)=>a[(i*k+((i/3)|0))%a.length];
 const CREW=NICK.map((n,i)=>({n,look:{hair:['spiky','twin','bob'][i%3],color:COL[(i*3)%10],hat:pick(['','cap','','wizard','frog',''],i,5),
-  glass:i%7===3?'1':'',suit:i%4===1?'1':'',glove:i%5===2?'#ffd23c':'',shoe:i%3===0?'#4a90e2':'',item:i%9===4?'flag':i%9===7?'balloon':''}}));
+  glass:i%7===3?'1':'',suit:i%4===1?'1':'',shoe:i%3===0?'#4a90e2':'',item:i%9===4?'flag':i%9===7?'balloon':''}}));
 const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
 
   var ready = false;
@@ -931,7 +861,7 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
     }
     a[1].putImageData(d, 0, 0); return a[0];
   }
-  // 장갑·신발: 색만 바꾸는 것('1')은 그 자리만, 모양이 있는 것은 gear.js 가 찍은 칸만
+  // 신발: 색만 바꾸는 것('1')은 그 자리만, 모양이 있는 것은 gear.js 가 찍은 칸만
   function gearOnly(s, slot) {
     if (s[slot] === '1') {
       var B = bodyLayer('idle', s), all = sheet(B.body); all[1].drawImage(B.up, 0, 0);
@@ -981,7 +911,7 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
     else if (slot === 'hair') art = img['hair_' + value] && recolor('hair_' + value, s.color, isGreen, 'g', '');
     else if (slot === 'deco') { c = sheet(); paintDeco(c[1], value); art = c[0]; }
     else if (slot === 'ear') { c = sheet(); paintEar(c[1], value, color || undefined); art = c[0]; }
-    else if (slot === 'shoe' || slot === 'glove') art = gearOnly(s, slot);
+    else if (slot === 'shoe') art = gearOnly(s, slot);
     else art = clothOnly(s, slot);
     place(x, canvas, art, slot === 'deco' || slot === 'ear' ? canvas.width / 55 : 0);   // 점 하나가 칸을 덮지 않게
   }
@@ -991,8 +921,9 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
     item: function (canvas, key, color) { if (ready) item(canvas, key, color); },
     draw: function (canvas, look, t, anim) {   // anim: 'run'(기본)·'idle'·'cheer'
       if (!ready) return;
-      var x = canvas.getContext('2d'), sc = Math.min(canvas.width / 360, canvas.height / 440);
-      var cx = canvas.width / 2 + (look && look.pet ? (look.hair === 'afro' ? 24 : 40) * sc : 0), foot = canvas.height - 14, F = frameAt(t, anim || 'run', 0, ''), o = compose(look || BASIC, F.p, F.f, F.dh, F.sw, 1);
+      var wide = !!(look && look.pet && HELD[look.item]);   // 펫과 손 소품이 함께면 소품 끝이 잘리지 않게 조금 작게
+      var x = canvas.getContext('2d'), sc = Math.min(canvas.width / (wide ? 385 : 360), canvas.height / 440);
+      var cx = canvas.width / 2 + (look && look.pet ? (wide ? (look.hair === 'afro' ? 24 : 34) : look.hair === 'afro' ? 24 : 40) * sc : 0), foot = canvas.height - 14, F = frameAt(t, anim || 'run', 0, ''), o = compose(look || BASIC, F.p, F.f, F.dh, F.sw, 1);
       x.clearRect(0, 0, canvas.width, canvas.height); x.imageSmoothingEnabled = false;
       x.fillStyle = 'rgba(60,40,20,.28)'; x.beginPath(); x.ellipse(cx, foot, 96 * sc * (1 + F.bob / 90), 17 * sc, 0, 0, 7); x.fill();
       x.drawImage(o, Math.round(cx - M.CX * sc), Math.round(foot - (M.BOT + PAD - F.bob) * sc), Math.round(W * sc), Math.round(H * sc));
