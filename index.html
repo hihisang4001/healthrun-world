@@ -836,6 +836,7 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 .hw-bonus { flex: none; background: #ffd23c; color: #c4432b; border: 3px solid #4a2c1a; border-radius: 4px; padding: 0 1.6cqw; font-size: min(6cqh, 3.8cqw); line-height: 1.35; white-space: nowrap; animation: hwPop .5s ease-out .15s both; }
 .hw-wish { background: #ffeaf0; color: #9c1f3b; border: 3px solid #c4432b; border-radius: 6px; padding: .7cqh 1.6cqw; font-size: min(6.2cqh, 3.7cqw); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hw-wish.ready { background: #ffd23c; color: #4a2c1a; border-color: #4a2c1a; animation: hwPop .5s ease-out .2s both; }
+.hw-grow { background: #d9f7e5; color: #165c3a; border: 3px solid #1d7f57; border-radius: 6px; padding: .7cqh 1.6cqw; font-size: min(6.2cqh, 3.7cqw); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: hwPop .55s ease-out .15s both; }
 .hw-wish b { font-weight: 400; color: #c4432b; }
 .hw-bonus-bar { background: #ffd23c; color: #4a2c1a; border: 4px solid #4a2c1a; border-radius: 8px; padding: 8px 14px; text-align: center; font-size: 18px; margin-bottom: 10px; box-shadow: inset 0 0 0 3px #fff1b0; }
 .hw-bonus-pill { background: #ffd23c; color: #c4432b; border: 2px solid #4a2c1a; border-radius: 4px; padding: 2px 8px; font-size: 14px; white-space: nowrap; }
@@ -891,7 +892,7 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 .hw-q span { align-self: center; display: flex; align-items: center; justify-content: center; width: min(66cqh, 36cqw); aspect-ratio: 1; border-radius: 50%; background: #fff4d6; color: #c4432b; border: 6px solid #4a2c1a; font-size: min(48cqh, 26cqw); }
 /* 두 장 이상: 캐릭터 · 이름/바퀴/비행기 · +1 */
 #runPanel .fbstack.half .card.hw.ok, #runPanel .fbstack.half .card.hw.kickoff { grid-template-columns: 30% minmax(0, 1fr) 18%; grid-template-rows: minmax(0, 1fr) auto; padding: 6px 10px; }
-#runPanel .fbstack.half .card.hw .hw-head, #runPanel .fbstack.half .card.hw .hw-coins, #runPanel .fbstack.half .card.hw .hw-wish { display: none; }
+#runPanel .fbstack.half .card.hw .hw-head, #runPanel .fbstack.half .card.hw .hw-coins, #runPanel .fbstack.half .card.hw .hw-wish, #runPanel .fbstack.half .card.hw .hw-grow { display: none; }
 #runPanel .fbstack.half .card.hw.ok .hw-kidbox, #runPanel .fbstack.half .card.hw.kickoff .hw-kidbox { grid-column: 1; grid-row: 1 / 3; }
 #runPanel .fbstack.half .card.hw.ok .hw-info, #runPanel .fbstack.half .card.hw.kickoff .hw-info { grid-column: 2; grid-row: 1; justify-content: space-evenly; padding: 0 1cqw; }
 #runPanel .fbstack.half .card.hw .hw-line .hw-grade { display: inline; font-size: min(11cqh, 3.6cqw); }
@@ -2118,7 +2119,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '261230.2202';  // sw.js의 VERSION과 일치
+  var APP_VER = '261230.2222';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -2815,9 +2816,34 @@ window.NBPix = (function () {
      새 카드는 아래(카메라 쪽)에서 올라오며 앞 카드를 밀어 올린다 */
   var CARD_MS = 5000, CARD_GAP_MS = 1000, CARD_MAX = 4;   // 카드는 5초, 앞 카드가 사라진 뒤에도 1초는 남는다
   /* ── 세계 일주 모양: 결과 판에 캐릭터·바퀴 동전·다음 도시를 붙인다 ── */
-  function hwLook(id) {   // 상점에서 입은 모습. 아직 없으면 그림 쪽의 기본 차림
-    var looks = S.confirmed && S.confirmed.looks;
-    return (looks && looks[id]) || null;
+  function hwDeltaLaps(id) {   // 오늘 아직 서버에 반영되지 않은 바퀴 수
+    var day = todayStr(), track = (S.settings && S.settings.trackM) || 320;
+    var cToday = S.confirmed && S.confirmed.todayDate === day && S.confirmed.today ? S.confirmed.today[id] : null;
+    var nToday = S.today ? S.today[id] : null;
+    var cLaps = cToday ? Math.floor((cToday.m || 0) / track + 1e-9) : 0;
+    var nLaps = nToday ? Math.floor((nToday.m || 0) / track + 1e-9) : 0;
+    return Math.max(0, nLaps - cLaps);
+  }
+  function hwLook(id) {   // 상점에서 입은 모습. 애완동물이 있으면 방금 뛴 바퀴까지 반영한 성장 단계로
+    var looks = S.confirmed && S.confirmed.looks, base = (looks && looks[id]) || null;
+    if (!base || !base.pet) return base;
+    var add = hwDeltaLaps(id), pl = (base.petLaps || 0) + add, lv = pl >= 40 ? 3 : pl >= 15 ? 2 : 1;
+    if (!add && lv === base.petLv) return base;
+    var out = {}; for (var k in base) out[k] = base[k];
+    out.petLaps = pl; out.petLv = lv;
+    return out;
+  }
+  function hwPetGrow(id, step) {   // 방금 뛴 바퀴로 애완동물이 딱 15바퀴(2단계)나 40바퀴(3단계)를 넘었을 때 축하 알림
+    var looks = S.confirmed && S.confirmed.looks, base = (looks && looks[id]) || null;
+    if (!base || !base.pet || !(step > 0)) return '';
+    var nowLaps = (base.petLaps || 0) + hwDeltaLaps(id), prevLaps = Math.max(0, nowLaps - step);
+    var prevLv = prevLaps >= 40 ? 3 : prevLaps >= 15 ? 2 : 1, nowLv = nowLaps >= 40 ? 3 : nowLaps >= 15 ? 2 : 1;
+    if (nowLv <= prevLv) return '';
+    var name = hwItemName('pet.' + base.pet) || '애완동물';
+    var batchim = (name.charCodeAt(name.length - 1) - 0xAC00) % 28 !== 0;
+    var egg = window.HwKids && window.HwKids.isEgg && window.HwKids.isEgg(base.pet);
+    if (nowLv >= 3) return '👑 ' + name + (batchim ? '과' : '와') + ' 단짝이 되었어요!';
+    return egg ? '🐣 ' + name + (batchim ? '이' : '가') + ' 알에서 부화했어요!' : '🌟 ' + name + (batchim ? '이' : '가') + ' 씩씩하게 자랐어요!';
   }
   function hwBonus() {
     var b = S.confirmed && S.confirmed.bonus;
@@ -2907,17 +2933,18 @@ window.NBPix = (function () {
       card.appendChild(info_);
       return;
     }
-    var g = p ? gradeOf(p) : '', step = gym ? 5 : 1, bon = hwBonus(), wish = id ? hwWish(id) : null;
+    var g = p ? gradeOf(p) : '', step = gym ? 5 : 1, bon = hwBonus(), wish = id ? hwWish(id) : null, grow = ok && id ? hwPetGrow(id, gym ? 1 : 1) : '';
     var head = hwEl('div', 'hw-head', '<div class="hw-ribbon">' + (kick ? '출발!' : gym ? '찰칵! 다섯 바퀴 더!' : '찰칵! 한 바퀴 더!') + '</div>');
     if (bon) head.appendChild(hwEl('span', 'hw-bonus', '⚡ ' + bon.rate + '배!'));
     if (g) { head.appendChild(hwChip(g)); line.appendChild(hwChip(g)); }
     if (laps) { var m = /^(오늘 )(\d+)(바퀴째)$/.exec(laps.firstChild ? laps.firstChild.textContent : ''); if (m) laps.firstChild.replaceWith.apply(laps.firstChild, [document.createTextNode(m[1]), hwEl('em', '', m[2]), document.createTextNode(m[3])]); info_.appendChild(laps); }
     if (sub) info_.appendChild(sub);
-    if (ok && info.n > 0 && !rule && !wish) info_.appendChild(hwEl('div', 'hw-coins', hwCoins(info.n, step)));
+    if (ok && info.n > 0 && !rule && !wish && !grow) info_.appendChild(hwEl('div', 'hw-coins', hwCoins(info.n, step)));
     if (rule) info_.appendChild(rule);
-    if (wish) info_.appendChild(hwEl('div', 'hw-wish' + (wish.remain === 0 ? ' ready' : ''),
+    if (grow) info_.appendChild(hwEl('div', 'hw-grow', esc(grow)));
+    else if (wish) info_.appendChild(hwEl('div', 'hw-wish' + (wish.remain === 0 ? ' ready' : ''),
       wish.remain === 0 ? '🎉 찜한 <b>' + esc(wish.name) + '</b>, 이제 살 수 있어요!' : '❤️ 찜한 <b>' + esc(wish.name) + '</b>까지 <b>' + wish.laps + '바퀴</b>!'));
-    if (rule || wish || (laps && laps.querySelector('.conv'))) card.classList.add('hw-tight');
+    if (rule || wish || grow || (laps && laps.querySelector('.conv'))) card.classList.add('hw-tight');
     card.appendChild(head);
     card.appendChild(info_);
     card.appendChild(hwKid(id));
@@ -7657,7 +7684,7 @@ const Snd=(()=>{
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 261230.2202</div>
+<div id="hwVer">버전 261230.2222</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
