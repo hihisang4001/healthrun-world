@@ -6,7 +6,7 @@ const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const COL=['#804622','#373034','#e1af37','#eb64a0','#3ca0e1','#8250be','#3cbea0','#b4b9c8','#e0483c','#4caf50'];
 const cache=new Map();
 // 상점에서 아무것도 사지 않은 처음 모습: 까까머리, 흰 티, 검정 반바지
-const BASIC={hair:'',color:'#373034',hat:'',glass:'',suit:'',shoe:'',item:'',fx:'',pet:'',top:'',bottom:'',face:'',deco:'',ear:''};
+const BASIC={hair:'',color:'#373034',hat:'',glass:'',suit:'',shoe:'',item:'',fx:'',pet:'',top:'',bottom:'',face:'',ear:''};
 // 색을 고를 수 있는 옛 물건: 원본 그림에서 바꿀 색 [색상 각도, 허용 폭, 최소 밝기]
 const HUE={'hat.cap':[0,16],'hat.ribbon':[322,26],'hat.headphones':[215,35],'hat.helmet':[132,30],'glass.red':[0,14],'glass.star':[55,18],'glass.heart':[330,20],
   'item.flag':[30,12,.4],'item.balloon':[197,24],'item.cottoncandy':[325,30],'suit.1':[0,16]};
@@ -154,7 +154,7 @@ function itemBox(v){if(!spans.has(v)){const c=mk(R,R),g=c.getContext('2d',{willR
 // 그림이 없는 물건이 적혀 있으면 벗은 것으로 그린다 (화면이 멈추지 않게)
 function drawable(s){
   const need={hair:v=>img['hair_'+v],hat:v=>img['hat_'+v],glass:v=>img[v==='1'?'glass':'glass_'+v],suit:v=>img[v==='1'?'idle_s':'idle_'+v],item:v=>img['item_'+v],
-    top:v=>img['top_'+v+'_idle'],bottom:v=>img['bottom_'+v+'_idle'],face:v=>FACE_IDS.includes(v),deco:v=>DECO_IDS.includes(v),ear:v=>EAR_IDS.includes(v)};
+    top:v=>img['top_'+v+'_idle'],bottom:v=>img['bottom_'+v+'_idle'],face:v=>FACE_IDS.includes(v),ear:v=>EAR_IDS.includes(v)};
   let out=s;for(const k in need)if(s[k]&&!need[k](s[k]))out={...out,[k]:''};
   return out;
 }
@@ -179,7 +179,6 @@ function compose(s,pose,face,dh=0,sway=0,size=1){
   g.save();g.translate(0,dh);
   g.drawImage(head,0,0);
   if(face&&!s.face)g.drawImage(img['face_'+face],0,0);
-  if(s.deco)paintDeco(g,s.deco);
   if(s.hair){const n=s.hat&&!over?'under_'+s.hair+'_'+s.hat:'hair_'+s.hair;const hc=recolor(n,s.color,isGreen,'g',M.TRIM&&M.TRIM[n]?'hair_'+s.hair:'');
     // 긴 머리는 아래쪽일수록 늦게 따라온다
     const amp=s.hair==='twin'?sway*2:s.hair==='bob'?sway:0;
@@ -394,11 +393,10 @@ Object.assign(M.GRIP,{"icecream":[276.53646477132264,279.123609394314],"cottonca
 M.OVER={"bunny":1,"ribbon":1,"crown":1,"headphones":1,"doppi":1,"fez":1,"beret":1,"laurel":1,"liberty":1,"carnival":1,"lei":1,"cat":1,"chef":1,"halo":1,"devil":1,"blossom":1};
 M.PET={"dog":[222,257],"cat":[180,251],"frog":[186,229],"turtle":[314,215],"sparrow":[200,269],"beaver":[242,262],"raccoon":[228,267],"rabbit":[172,333],"hamster":[212,268],"chick":[191,227],"panda":[192,281],"otter":[231,279],"elephant":[258,247],"camel":[225,284],"giraffe":[197,375],"lemur":[241,258],"penguin":[183,269],"puffin":[224,295],"tortoise":[300,280],"alpaca":[196,309],"kiwi":[311,241],"koala":[272,258],"fox":[214,277],"corgi":[204,287],"hedgehog":[230,256],"redpanda":[252,257],"deer":[250,258],"duck":[192,254],"owl":[206,250],"dino":[199,270],"butterfly":[320,262],"crab":[322,229],"squirrel":[243,274],"snowman":[234,279]};
 M.TRIM={"under_spiky_straw":1,"under_spiky_pirate":1,"under_spiky_helmet":1,"under_spiky_bear":1,"under_spiky_nonla":1,"under_spiky_pharaoh":1,"under_spiky_santa":1,"under_spiky_sombrero":1,"under_spiky_earflap":1,"under_spiky_gat":1,"under_spiky_police":1,"under_spiky_explorer":1,"under_spiky_shark":1,"under_spiky_pumpkin":1,"under_spiky_beanie":1,"under_twin_straw":1,"under_twin_pirate":1,"under_twin_helmet":1,"under_twin_bear":1,"under_twin_nonla":1,"under_twin_pharaoh":1,"under_twin_santa":1,"under_twin_sombrero":1,"under_twin_earflap":1,"under_twin_gat":1,"under_twin_police":1,"under_twin_explorer":1,"under_twin_shark":1,"under_twin_pumpkin":1,"under_twin_beanie":1,"under_bob_straw":1,"under_bob_pirate":1,"under_bob_helmet":1,"under_bob_bear":1,"under_bob_nonla":1,"under_bob_pharaoh":1,"under_bob_santa":1,"under_bob_sombrero":1,"under_bob_earflap":1,"under_bob_gat":1,"under_bob_police":1,"under_bob_explorer":1,"under_bob_shark":1,"under_bob_pumpkin":1,"under_bob_beanie":1,"under_pony_cap":1,"under_pony_wizard":1,"under_pony_frog":1,"under_pony_straw":1,"under_pony_pirate":1,"under_pony_helmet":1,"under_pony_bear":1,"under_pony_nonla":1,"under_pony_pharaoh":1,"under_pony_santa":1,"under_pony_sombrero":1,"under_pony_earflap":1,"under_pony_gat":1,"under_pony_police":1,"under_pony_explorer":1,"under_pony_shark":1,"under_pony_pumpkin":1,"under_pony_beanie":1,"under_curly_cap":1,"under_curly_wizard":1,"under_curly_frog":1,"under_curly_straw":1,"under_curly_pirate":1,"under_curly_helmet":1,"under_curly_bear":1,"under_curly_nonla":1,"under_curly_pharaoh":1,"under_curly_santa":1,"under_curly_sombrero":1,"under_curly_earflap":1,"under_curly_gat":1,"under_curly_police":1,"under_curly_explorer":1,"under_curly_shark":1,"under_curly_pumpkin":1,"under_curly_beanie":1,"under_part_cap":1,"under_part_wizard":1,"under_part_frog":1,"under_part_straw":1,"under_part_pirate":1,"under_part_helmet":1,"under_part_bear":1,"under_part_nonla":1,"under_part_pharaoh":1,"under_part_santa":1,"under_part_sombrero":1,"under_part_earflap":1,"under_part_gat":1,"under_part_police":1,"under_part_explorer":1,"under_part_shark":1,"under_part_pumpkin":1,"under_part_beanie":1,"under_twoblock_cap":1,"under_twoblock_wizard":1,"under_twoblock_frog":1,"under_twoblock_straw":1,"under_twoblock_pirate":1,"under_twoblock_helmet":1,"under_twoblock_bear":1,"under_twoblock_nonla":1,"under_twoblock_pharaoh":1,"under_twoblock_santa":1,"under_twoblock_sombrero":1,"under_twoblock_earflap":1,"under_twoblock_gat":1,"under_twoblock_police":1,"under_twoblock_explorer":1,"under_twoblock_shark":1,"under_twoblock_pumpkin":1,"under_twoblock_beanie":1,"under_crew_cap":1,"under_crew_wizard":1,"under_crew_frog":1,"under_crew_straw":1,"under_crew_pirate":1,"under_crew_helmet":1,"under_crew_bear":1,"under_crew_nonla":1,"under_crew_pharaoh":1,"under_crew_santa":1,"under_crew_sombrero":1,"under_crew_earflap":1,"under_crew_gat":1,"under_crew_police":1,"under_crew_explorer":1,"under_crew_shark":1,"under_crew_pumpkin":1,"under_crew_beanie":1,"under_bowl_cap":1,"under_bowl_wizard":1,"under_bowl_frog":1,"under_bowl_straw":1,"under_bowl_pirate":1,"under_bowl_helmet":1,"under_bowl_bear":1,"under_bowl_nonla":1,"under_bowl_pharaoh":1,"under_bowl_santa":1,"under_bowl_sombrero":1,"under_bowl_earflap":1,"under_bowl_gat":1,"under_bowl_police":1,"under_bowl_explorer":1,"under_bowl_shark":1,"under_bowl_pumpkin":1,"under_bowl_beanie":1,"under_mohawk_cap":1,"under_mohawk_wizard":1,"under_mohawk_frog":1,"under_mohawk_straw":1,"under_mohawk_pirate":1,"under_mohawk_helmet":1,"under_mohawk_bear":1,"under_mohawk_nonla":1,"under_mohawk_pharaoh":1,"under_mohawk_santa":1,"under_mohawk_sombrero":1,"under_mohawk_earflap":1,"under_mohawk_gat":1,"under_mohawk_police":1,"under_mohawk_explorer":1,"under_mohawk_shark":1,"under_mohawk_pumpkin":1,"under_mohawk_beanie":1,"under_slick_cap":1,"under_slick_wizard":1,"under_slick_frog":1,"under_slick_straw":1,"under_slick_pirate":1,"under_slick_helmet":1,"under_slick_bear":1,"under_slick_nonla":1,"under_slick_pharaoh":1,"under_slick_santa":1,"under_slick_sombrero":1,"under_slick_earflap":1,"under_slick_gat":1,"under_slick_police":1,"under_slick_explorer":1,"under_slick_shark":1,"under_slick_pumpkin":1,"under_slick_beanie":1,"under_afro_cap":1,"under_afro_wizard":1,"under_afro_frog":1,"under_afro_straw":1,"under_afro_pirate":1,"under_afro_helmet":1,"under_afro_bear":1,"under_afro_nonla":1,"under_afro_pharaoh":1,"under_afro_santa":1,"under_afro_sombrero":1,"under_afro_earflap":1,"under_afro_gat":1,"under_afro_police":1,"under_afro_explorer":1,"under_afro_shark":1,"under_afro_pumpkin":1,"under_afro_beanie":1,"under_comma_cap":1,"under_comma_wizard":1,"under_comma_frog":1,"under_comma_straw":1,"under_comma_pirate":1,"under_comma_helmet":1,"under_comma_bear":1,"under_comma_nonla":1,"under_comma_pharaoh":1,"under_comma_santa":1,"under_comma_sombrero":1,"under_comma_earflap":1,"under_comma_gat":1,"under_comma_police":1,"under_comma_explorer":1,"under_comma_shark":1,"under_comma_pumpkin":1,"under_comma_beanie":1,"under_long_cap":1,"under_long_wizard":1,"under_long_frog":1,"under_long_straw":1,"under_long_pirate":1,"under_long_helmet":1,"under_long_bear":1,"under_long_nonla":1,"under_long_pharaoh":1,"under_long_santa":1,"under_long_sombrero":1,"under_long_earflap":1,"under_long_gat":1,"under_long_police":1,"under_long_explorer":1,"under_long_shark":1,"under_long_pumpkin":1,"under_long_beanie":1,"under_wave_cap":1,"under_wave_wizard":1,"under_wave_frog":1,"under_wave_straw":1,"under_wave_pirate":1,"under_wave_helmet":1,"under_wave_bear":1,"under_wave_nonla":1,"under_wave_pharaoh":1,"under_wave_santa":1,"under_wave_sombrero":1,"under_wave_earflap":1,"under_wave_gat":1,"under_wave_police":1,"under_wave_explorer":1,"under_wave_shark":1,"under_wave_pumpkin":1,"under_wave_beanie":1,"under_braids_cap":1,"under_braids_wizard":1,"under_braids_frog":1,"under_braids_straw":1,"under_braids_pirate":1,"under_braids_helmet":1,"under_braids_bear":1,"under_braids_nonla":1,"under_braids_pharaoh":1,"under_braids_santa":1,"under_braids_sombrero":1,"under_braids_earflap":1,"under_braids_gat":1,"under_braids_police":1,"under_braids_explorer":1,"under_braids_shark":1,"under_braids_pumpkin":1,"under_braids_beanie":1,"under_bun_cap":1,"under_bun_wizard":1,"under_bun_frog":1,"under_bun_straw":1,"under_bun_pirate":1,"under_bun_helmet":1,"under_bun_bear":1,"under_bun_nonla":1,"under_bun_pharaoh":1,"under_bun_santa":1,"under_bun_sombrero":1,"under_bun_earflap":1,"under_bun_gat":1,"under_bun_police":1,"under_bun_explorer":1,"under_bun_shark":1,"under_bun_pumpkin":1,"under_bun_beanie":1,"under_odango_cap":1,"under_odango_wizard":1,"under_odango_frog":1,"under_odango_straw":1,"under_odango_pirate":1,"under_odango_helmet":1,"under_odango_bear":1,"under_odango_nonla":1,"under_odango_pharaoh":1,"under_odango_santa":1,"under_odango_sombrero":1,"under_odango_earflap":1,"under_odango_gat":1,"under_odango_police":1,"under_odango_explorer":1,"under_odango_shark":1,"under_odango_pumpkin":1,"under_odango_beanie":1,"under_sidetail_cap":1,"under_sidetail_wizard":1,"under_sidetail_frog":1,"under_sidetail_straw":1,"under_sidetail_pirate":1,"under_sidetail_helmet":1,"under_sidetail_bear":1,"under_sidetail_nonla":1,"under_sidetail_pharaoh":1,"under_sidetail_santa":1,"under_sidetail_sombrero":1,"under_sidetail_earflap":1,"under_sidetail_gat":1,"under_sidetail_police":1,"under_sidetail_explorer":1,"under_sidetail_shark":1,"under_sidetail_pumpkin":1,"under_sidetail_beanie":1,"under_halfup_cap":1,"under_halfup_wizard":1,"under_halfup_frog":1,"under_halfup_straw":1,"under_halfup_pirate":1,"under_halfup_helmet":1,"under_halfup_bear":1,"under_halfup_nonla":1,"under_halfup_pharaoh":1,"under_halfup_santa":1,"under_halfup_sombrero":1,"under_halfup_earflap":1,"under_halfup_gat":1,"under_halfup_police":1,"under_halfup_explorer":1,"under_halfup_shark":1,"under_halfup_pumpkin":1,"under_halfup_beanie":1};
-// 표정·얼굴 장식·귀걸이를 코드로 찍는 도트 (418×418 머리 캔버스 기준)
-// 그리는 순서: 머리 → 볼터치(blush) → paintFace → paintDeco → 머리카락 → paintEar
+// 표정·귀걸이를 코드로 찍는 도트 (418×418 머리 캔버스 기준)
+// 그리는 순서: 머리 → 볼터치(blush) → paintFace → 머리카락 → paintEar
 // paintFace 뒤에 앱의 face_* 그림(감은 눈·웃는 눈·입)을 덧씌우면 새 표정이 가려진다
 const FACE_IDS=['happy','wink','star','heart','surprise','tongue','sleepy','grin','cool','kitty','shy','proud','sparkle','pout','cry','dizzy','cheeky','puppy'];
-const DECO_IDS=['freckles','blushheart','blushstar','bandage','mustache','whiskers','rosy','dot','taegeuk','rainbow','blossom','sunblock','leaf','rudolph','clover','moon','lightning','crown','tear','music','ribbon','strawberry'];
 const EAR_IDS=['ring','pearl','star','heart','gem','clover','moon','drop','blossom','acorn','cherry','ribbon','flower','shell','lightning','wing','strawberry','crown'];
 const EAR_COLOR={ring:'#ffc92e',pearl:'#f4f1fa',star:'#ffd23c',heart:'#ff4d77',gem:'#35b8f0',clover:'#3fc45a',moon:'#ffe14a',drop:'#4aa8ff',blossom:'#ff9ec4',acorn:'#b5651d',
   cherry:'#e8384f',ribbon:'#ff6ea0',flower:'#ffd23c',shell:'#7fd0ff',lightning:'#ffd23c',wing:'#e8f4ff',strawberry:'#ff4d6d',crown:'#ffd23c'};
@@ -415,25 +413,6 @@ const FACE_ART=(()=>{
   function sprite(g,rows,ci,j0,pal=PAL){
     const half=rows[0].length>>1;
     rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')cell(g,ci-half+x,j0+y,pal[ch])}));
-  }
-  // 반 칸(3px) 테두리를 두른 스티커
-  function sticker(g,rows,ci,j0,pal,edge){
-    const half=rows[0].length>>1;
-    g.fillStyle=edge;
-    rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')g.fillRect(X(ci-half+x)-3,Y(j0+y)-3,B+6,B+6)}));
-    sprite(g,rows,ci,j0,pal);
-  }
-  // 고해상도(3px 마이크로 도트) 스티커: 작은 볼 장식을 2배 해상도로 또렷하게 그린다
-  function hiSticker(g,rows,cx,cy,pal,edge){
-    const P=3, w=rows[0].length, h=rows.length;
-    const x0=Math.round(cx-w*P/2), y0=Math.round(cy-h*P/2);
-    const on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&rows[y][x]!=='.';
-    g.fillStyle=edge||INK;
-    for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++){
-      if(on(x,y))continue;
-      if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1))g.fillRect(x0+x*P,y0+y*P,P,P);
-    }
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(on(x,y)){g.fillStyle=pal[rows[y][x]];g.fillRect(x0+x*P,y0+y*P,P,P)}
   }
   function skinOf(g){
     const d=g.getImageData(209,171,1,1).data;
@@ -503,112 +482,6 @@ const FACE_ART=(()=>{
       coverMouth(g,sk);mouth(g,['#.#.#','.#.#.'])},
   };
 
-  const HEARTP=['hh.hh','hwhhh','.hhh.','..h..'];
-  // 고양이 수염: 반 칸 두께의 가는 선 [열, y]
-  const WHISK=[[10,189],[9,189],[8,192],[7,192],[6,192],[8,198],[7,198],[6,198],[10,201],[9,201]];
-  const DECO={
-    freckles(g){const c=[[-9,30],[-7,30],[-5,30],[-8,32],[-6,32]];cells(g,c.concat(c.map(([i,j])=>[-i,j])),'#a2502a')},
-    blushheart(g){for(const c of[-6,6])sticker(g,HEARTP,c,30,{h:'#ff4d6d',w:WHITE},'#9c1838')},
-    blushstar(g){sticker(g,['..y..','yywyy','.yyy.','.y.y.'],6,30,{y:'#ffd21f',w:WHITE},'#8a4a10')},
-    bandage(g){
-      rect(g,'#8a4a25',191,165,36,18);rect(g,'#8a4a25',188,168,42,12);
-      rect(g,'#e9a96c',191,168,36,12);rect(g,'#fbe6c4',200,168,18,12);
-      for(const[x,y]of[[194,171],[194,177],[221,171],[221,177]])rect(g,'#a9633a',x,y,3,3);
-    },
-    mustache(g){const c='#43210f';for(const s of[-1,1])
-      cells(g,[[6*s,30],[5*s,31],[2*s,31],[s,31],[4*s,32],[3*s,32],[2*s,32],[s,32]],c)},
-    whiskers(g){sprite(g,['ppp','.p.'],0,30,{p:'#f0567a'});
-      g.fillStyle=INK;for(const s of[-1,1])for(const[i,y]of WHISK)g.fillRect(X(i*s),y,B,3)},
-    rosy(g){for(const c of[-6,6])sprite(g,['.KKK.','KkkkK','.KKK.'],c,30.5,{K:'#fc9c8c',k:'#ff7478'})},
-    dot(g){cells(g,[[7,31],[8,31],[7,32],[8,32]],INK)},
-    taegeuk(g){sticker(g,['.RRR.','RRRRB','RBBBB','.BBB.'],-6,30,PAL,WHITE)},
-    rainbow(g){sprite(g,['..RRR..','.RYYYR.','RYBBBYR','RYB.BYR'],6,30,{R:'#e8303c',Y:'#ffc400',B:'#2b78e0'})},
-    blossom(g){sticker(g,['.p.p.','ppypp','.pyp.','.p.p.'],6,30,{p:'#ff8fb8',y:'#ffd23c'},'#a83a6a')},
-    sunblock(g){for(const s of[-1,1])for(const j of[30,31.5])g.fillStyle=WHITE,g.fillRect(X(s*8)-(s<0?0:6),Y(j),18,6);g.fillStyle=WHITE;g.fillRect(X(0),Y(28.5),B,12)},
-    leaf(g){sticker(g,['r.r.r','rrrrr','.rrr.','..b..'],-6,30,{r:'#e8502c',b:'#8a4a10'},'#7a2410')},
-    rudolph(g){sticker(g,['.rr.','rwrr','rrrr','.rr.'],0,28,{r:'#e8303c',w:WHITE},'#7a1018')},
-    clover(g){hiSticker(g,[
-      '.gg..gg..',
-      'glggglgg.',
-      'gggggggg.',
-      '.ggddgg..',
-      'glgggggg.',
-      'gggggggg.',
-      '.gg..gg..',
-      '....d....',
-      '.....d...'
-    ],X(-6.5),Y(31.5),{g:'#38c456',l:'#8ef09c',d:'#1c7c34'},'#164a22')},
-    moon(g){hiSticker(g,[
-      '...yyy..',
-      '.yylly..',
-      'yyl.....',
-      'yy......',
-      'yy....w.',
-      'yy......',
-      'yyd.....',
-      '.yyddy..',
-      '...yyy..'
-    ],X(6.5),Y(31.5),{y:'#ffd83b',l:'#fff6a8',d:'#d99014',w:WHITE},'#6e4208')},
-    lightning(g){hiSticker(g,[
-      '....yyy.',
-      '...ylly.',
-      '..ylly..',
-      '.yyyyyy.',
-      '..dddyl.',
-      '....yly.',
-      '...ydy..',
-      '..yd....',
-      '.y......'
-    ],X(-6.5),Y(31.5),{y:'#ffd22b',l:'#fff7a8',d:'#e08610'},'#6e3a08')},
-    crown(g){hiSticker(g,[
-      'y....y....y',
-      'yl..yly..ly',
-      'yy.yylyy.yy',
-      'yyyyyyyyyyy',
-      'yrybyyybyry',
-      'ydddddddddy'
-    ],X(6.5),Y(31.5),{y:'#ffd22b',l:'#fff6a8',d:'#d48c10',r:'#ff3b60',b:'#38a8ff'},'#6e3a08')},
-    tear(g){hiSticker(g,[
-      '...c...',
-      '..cwc..',
-      '.cwwcc.',
-      'cwcccc.',
-      'ccclcc.',
-      '.ccdc..',
-      '..dd...'
-    ],X(-6.2),Y(30.8),{c:'#58c4ff',w:WHITE,l:'#b8ecff',d:'#2478d8'},'#163c7a')},
-    music(g){hiSticker(g,[
-      '....ppppp',
-      '....plllp',
-      '....p...p',
-      '....p...p',
-      '..ppp..pp',
-      '.plpp.plp',
-      '.pppp.ppp',
-      '..dd...dd'
-    ],X(6.5),Y(31.5),{p:'#9b5de5',l:'#d8b8ff',d:'#5e2ca5'},'#381466')},
-    ribbon(g){hiSticker(g,[
-      '.pp.....pp.',
-      'plpp...pplp',
-      'ppppp.ppppp',
-      'pppdpppdppp',
-      '.pp..d..pp.',
-      '...p...p...',
-      '..p.....p..'
-    ],X(-6.5),Y(31.5),{p:'#ff6ea0',l:'#ffc2d8',d:'#c82862'},'#701438')},
-    strawberry(g){hiSticker(g,[
-      '..g.g.g..',
-      '.ggggggg.',
-      '.rrrrrrr.',
-      'rrwrrryrr',
-      'rrrrryrrr',
-      '.ryrrrdr.',
-      '.rrrrddr.',
-      '..rrddr..',
-      '...ddd...'
-    ],X(6.5),Y(31.5),{g:'#38c456',r:'#ff3b5c',w:'#ff9eb0',y:'#ffe680',d:'#b81838'},'#6e0e22')},
-  };
-
   // ── 귀걸이: 고해상도(3px 마이크로 도트). c=주 색, d=진한 색, w=반짝임, g=초록/포인트. 귓불 아래에 고리를 걸고 매단다.
   const EARS={
     ring:['..cccc..','.cw..wc.','c......c','c......c','c......c','.cd..dc.','..dddd..'],
@@ -651,16 +524,12 @@ const FACE_ART=(()=>{
       g.fillStyle='#e8a21c';g.fillRect(cx-2,y0-4,4,4);   // 귓불의 작은 금고리
     }
   }
-  return{FACE,DECO,EARS,skinOf,earring};
+  return{FACE,EARS,skinOf,earring};
 })();
 
 function paintFace(g,id){
   if(!Object.prototype.hasOwnProperty.call(FACE_ART.FACE,id))return;
   g.save();FACE_ART.FACE[id](g,FACE_ART.skinOf(g));g.restore();
-}
-function paintDeco(g,id){
-  if(!Object.prototype.hasOwnProperty.call(FACE_ART.DECO,id))return;
-  g.save();FACE_ART.DECO[id](g);g.restore();
 }
 function paintEar(g,id,color){
   if(!Object.prototype.hasOwnProperty.call(FACE_ART.EARS,id))return;
@@ -909,11 +778,10 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
     else if (slot === 'glass') art = piece(value === '1' ? 'glass' : 'glass_' + value, s, 'glass');
     else if (slot === 'item') art = img['item_' + value] && piece('item_' + value, s, 'item');
     else if (slot === 'hair') art = img['hair_' + value] && recolor('hair_' + value, s.color, isGreen, 'g', '');
-    else if (slot === 'deco') { c = sheet(); paintDeco(c[1], value); art = c[0]; }
     else if (slot === 'ear') { c = sheet(); paintEar(c[1], value, color || undefined); art = c[0]; }
     else if (slot === 'shoe') art = gearOnly(s, slot);
     else art = clothOnly(s, slot);
-    place(x, canvas, art, slot === 'deco' || slot === 'ear' ? canvas.width / 55 : 0);   // 점 하나가 칸을 덮지 않게
+    place(x, canvas, art, slot === 'ear' ? canvas.width / 55 : 0);   // 점 하나가 칸을 덮지 않게
   }
   // 달리는 모습. stamp() 와 같은 자리에 그리되 땀방울·흙먼지 그림은 뺀다(알아보기 어렵다는 의견)
   window.HwKids = {

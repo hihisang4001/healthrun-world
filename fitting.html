@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내북초 세계일주 — 전체 아이템 착장 테스트 (261231.0445)</title>
+<title>내북초 세계일주 — 전체 아이템 착장 테스트 (261231.0449)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#eef3fa;color:#1e293b;display:flex;min-height:100vh}
@@ -51,7 +51,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
 </head>
 <body>
 <div class="left">
-  <h1><span>🧥 착장 피팅룸</span><span class="ver">v261231.0445</span></h1>
+  <h1><span>🧥 착장 피팅룸</span><span class="ver">v261231.0449</span></h1>
   <div id="stageWrap" class="stage-wrap bg-sky">
     <canvas id="stage" width="300" height="366"></canvas>
   </div>
@@ -97,15 +97,13 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
   <div class="grid" id="grid"></div>
 </div>
 
-<script src="./kids.js?v=261231.0445"></script>
+<script src="./kids.js?v=261231.0449"></script>
 <script>
 const SHOP_NAMES = {hair:{'':'까까머리',spiky:'삐죽 머리',twin:'양 갈래',bob:'단발',pony:'포니테일',curly:'곱슬머리',part:'가르마 머리',
     twoblock:'투블럭',crew:'스포츠머리',bowl:'바가지 머리',mohawk:'모히칸',slick:'올백',afro:'폭탄머리',comma:'쉼표 머리',
     long:'긴 생머리',wave:'긴 웨이브',braids:'땋은 양갈래',bun:'똥머리',odango:'쌍똥머리',sidetail:'옆묶음',halfup:'반묶음'},
   face:{happy:'웃는 눈',wink:'윙크',star:'반짝 별눈',heart:'하트 눈',surprise:'깜짝 놀람',tongue:'메롱',sleepy:'졸린 눈',grin:'함박웃음',cool:'자신만만',kitty:'고양이 입',
     shy:'수줍음',proud:'으쓱',sparkle:'초롱초롱',pout:'삐짐',cry:'감동 눈물',dizzy:'어질어질',cheeky:'장난꾸러기',puppy:'강아지 눈'},
-  deco:{freckles:'주근깨',blushheart:'볼 하트',blushstar:'별 스티커',bandage:'반창고',mustache:'콧수염',whiskers:'고양이 수염',rosy:'발그레 볼',dot:'눈 밑 점',taegeuk:'태극 페인팅',rainbow:'무지개 스티커',blossom:'벚꽃 스티커',sunblock:'선크림',leaf:'단풍 스티커',rudolph:'루돌프 코',
-    clover:'네잎클로버',moon:'초승달',lightning:'번개 페인팅',crown:'미니 왕관',tear:'눈물 보석',music:'음표 스티커',ribbon:'볼 리본',strawberry:'딸기 스티커'},
   ear:{ring:'링 귀걸이',pearl:'진주 귀걸이',star:'별 귀걸이',heart:'하트 귀걸이',gem:'보석 귀걸이',clover:'클로버 귀걸이',moon:'달 귀걸이',drop:'물방울 귀걸이',blossom:'벚꽃 귀걸이',acorn:'도토리 귀걸이',
     cherry:'체리 귀걸이',ribbon:'리본 귀걸이',flower:'꽃 귀걸이',shell:'조개 귀걸이',lightning:'번개 귀걸이',wing:'날개 귀걸이',strawberry:'딸기 귀걸이',crown:'왕관 귀걸이'},
   top:{hoodie:'후드티',sweat:'맨투맨',stripe:'줄무늬 티',shirt:'카라 셔츠',knit:'꽈배기 니트',padding:'패딩 점퍼',tank:'러닝 유니폼',cardigan:'가디건'},
@@ -136,8 +134,8 @@ const SHOP_ITEMS = {                                 // '자리.값': 가격
   'suit.1': 2500, 'suit.taekwondo': 2500, 'suit.soccer': 2500, 'suit.hanbok': 2500, 'suit.dress': 2800, 'suit.raincoat': 2500, 'suit.pajama': 2500, 'suit.astronaut': 3000, 'suit.chef': 2500,
   'suit.police': 2800, 'suit.firefighter': 2800, 'suit.explorer': 2800, 'suit.wizard': 3000, 'suit.hero': 3000, 'suit.royal': 3200,
   // 신발 (색은 살 때 고른다)
-  
-  
+
+
   'shoe.1': 500, 'shoe.sandal': 500, 'shoe.hightop': 700, 'shoe.dress': 700, 'shoe.boots': 700, 'shoe.soccer': 800, 'shoe.bunny': 800, 'shoe.skate': 800, 'shoe.wing': 800,
   'shoe.loafer': 700, 'shoe.maryjane': 700, 'shoe.slipper': 500, 'shoe.catboot': 800, 'shoe.starshoe': 800, 'shoe.rocket': 900,
   // 모자 · 안경 · 손에 들기
@@ -155,55 +153,55 @@ const SHOP_ITEMS = {                                 // '자리.값': 가격
   'pet.dog': 3000, 'pet.cat': 3000, 'pet.chick': 2500, 'pet.frog': 2500, 'pet.turtle': 2500, 'pet.sparrow': 2500,
   'pet.hamster': 3000, 'pet.rabbit': 3000, 'pet.beaver': 3500, 'pet.raccoon': 3500,
   'pet.fox': 3000, 'pet.corgi': 3000, 'pet.hedgehog': 3000, 'pet.redpanda': 3500, 'pet.deer': 3000, 'pet.duck': 2500, 'pet.owl': 3000, 'pet.dino': 3500,
-  // 표정 · 얼굴 장식 · 귀걸이
+  // 표정 · 귀걸이
   'face.happy': 800, 'face.wink': 800, 'face.star': 800, 'face.heart': 800, 'face.surprise': 800, 'face.tongue': 800, 'face.sleepy': 800, 'face.grin': 800, 'face.cool': 800, 'face.kitty': 800,
   'face.shy': 800, 'face.proud': 800, 'face.sparkle': 800, 'face.pout': 800, 'face.cry': 800, 'face.dizzy': 800, 'face.cheeky': 800, 'face.puppy': 800,
-  'deco.freckles': 500, 'deco.blushheart': 500, 'deco.blushstar': 500, 'deco.bandage': 500, 'deco.mustache': 500, 'deco.whiskers': 500, 'deco.rosy': 500, 'deco.dot': 500, 'deco.taegeuk': 500, 'deco.rainbow': 500,
-  'deco.clover': 500, 'deco.moon': 500, 'deco.lightning': 500, 'deco.crown': 500, 'deco.tear': 500, 'deco.music': 500, 'deco.ribbon': 500, 'deco.strawberry': 500,
+
+
   'ear.ring': 500, 'ear.pearl': 500, 'ear.star': 500, 'ear.heart': 500, 'ear.gem': 800, 'ear.clover': 500, 'ear.moon': 500, 'ear.drop': 500,
   'ear.cherry': 500, 'ear.ribbon': 500, 'ear.flower': 500, 'ear.shell': 500, 'ear.lightning': 500, 'ear.wing': 800, 'ear.strawberry': 500, 'ear.crown': 800
 };
 const SHOP_MONTHLY = {
   // 4월: 봄 소풍·새 친구
-  'hair.comma': 4, 'hair.pony': 4, 'top.cardigan': 4, 'bottom.longskirt': 4, 'hat.ribbon': 4, 'item.pinwheel': 4, 'fx.petal': 4, 'pet.rabbit': 4, 'face.wink': 4, 'deco.blushheart': 4, 'ear.clover': 4,
-  'face.shy': 4, 'deco.clover': 4, 'ear.flower': 4, 'shoe.maryjane': 4, 'fx.clover': 4, 'pet.duck': 4,
+  'hair.comma': 4, 'hair.pony': 4, 'top.cardigan': 4, 'bottom.longskirt': 4, 'hat.ribbon': 4, 'item.pinwheel': 4, 'fx.petal': 4, 'pet.rabbit': 4, 'face.wink': 4, 'ear.clover': 4,
+  'face.shy': 4, 'ear.flower': 4, 'shoe.maryjane': 4, 'fx.clover': 4, 'pet.duck': 4,
   'hat.cat': 4, 'glass.cat': 4, 'item.camera': 4,
   // 5월: 어린이날·놀이
   'hair.braids': 5, 'hair.bowl': 5, 'top.stripe': 5, 'bottom.cargo': 5, 'suit.pajama': 5, 'hat.bunny': 5, 'item.cottoncandy': 5, 'fx.star': 5, 'pet.hamster': 5, 'face.tongue': 5, 'ear.star': 5,
-  'face.proud': 5, 'deco.strawberry': 5, 'ear.cherry': 5, 'fx.ribbon': 5, 'pet.corgi': 5,
+  'face.proud': 5, 'ear.cherry': 5, 'fx.ribbon': 5, 'pet.corgi': 5,
   'hat.police': 5, 'item.donut': 5, 'suit.police': 5,
   // 6월: 장마·여름 준비
-  'hair.odango': 6, 'hair.crew': 6, 'suit.raincoat': 6, 'shoe.boots': 6, 'glass.star': 6, 'item.icecream': 6, 'fx.bubble': 6, 'pet.turtle': 6, 'face.cool': 6, 'deco.dot': 6, 'ear.heart': 6,
-  'face.sparkle': 6, 'deco.ribbon': 6, 'ear.shell': 6, 'shoe.slipper': 6, 'fx.cloud': 6, 'pet.dino': 6,
+  'hair.odango': 6, 'hair.crew': 6, 'suit.raincoat': 6, 'shoe.boots': 6, 'glass.star': 6, 'item.icecream': 6, 'fx.bubble': 6, 'pet.turtle': 6, 'face.cool': 6, 'ear.heart': 6,
+  'face.sparkle': 6, 'ear.shell': 6, 'shoe.slipper': 6, 'fx.cloud': 6, 'pet.dino': 6,
   'item.microphone': 6, 'suit.firefighter': 6,
   // 7월: 여름 방학·스포츠
-  'hair.mohawk': 7, 'hair.twoblock': 7, 'suit.soccer': 7, 'shoe.soccer': 7, 'hat.straw': 7, 'glass.sun': 7, 'fx.bolt': 7, 'pet.sparrow': 7, 'bottom.jogger': 7, 'deco.blushstar': 7,
-  'face.pout': 7, 'deco.lightning': 7, 'ear.lightning': 7, 'fx.fire': 7, 'pet.hedgehog': 7,
+  'hair.mohawk': 7, 'hair.twoblock': 7, 'suit.soccer': 7, 'shoe.soccer': 7, 'hat.straw': 7, 'glass.sun': 7, 'fx.bolt': 7, 'pet.sparrow': 7, 'bottom.jogger': 7,
+  'face.pout': 7, 'ear.lightning': 7, 'fx.fire': 7, 'pet.hedgehog': 7,
   'hat.explorer': 7, 'glass.goggle': 7, 'suit.explorer': 7,
   // 8월: 2학기 맞이·변신
   'hair.wave': 8, 'hair.curly': 8, 'top.shirt': 8, 'bottom.leggings': 8, 'suit.chef': 8, 'hat.frog': 8, 'shoe.skate': 8, 'pet.beaver': 8, 'face.star': 8, 'ear.moon': 8,
-  'face.cry': 8, 'deco.music': 8, 'ear.strawberry': 8, 'shoe.starshoe': 8, 'fx.paw': 8, 'pet.fox': 8,
+  'face.cry': 8, 'ear.strawberry': 8, 'shoe.starshoe': 8, 'fx.paw': 8, 'pet.fox': 8,
   'hat.chef': 8, 'glass.pixel': 8, 'item.sword': 8, 'suit.hero': 8,
   // 9월: 가을 운동회·추석
-  'hair.halfup': 9, 'hair.sidetail': 9, 'suit.taekwondo': 9, 'suit.hanbok': 9, 'shoe.hightop': 9, 'item.pompom': 9, 'fx.note': 9, 'deco.taegeuk': 9, 'face.kitty': 9,
-  'face.dizzy': 9, 'deco.moon': 9, 'ear.ribbon': 9, 'shoe.loafer': 9, 'pet.deer': 9,
+  'hair.halfup': 9, 'hair.sidetail': 9, 'suit.taekwondo': 9, 'suit.hanbok': 9, 'shoe.hightop': 9, 'item.pompom': 9, 'fx.note': 9, 'face.kitty': 9,
+  'face.dizzy': 9, 'ear.ribbon': 9, 'shoe.loafer': 9, 'pet.deer': 9,
   // 10월: 마법과 모험
-  'hair.afro': 10, 'hair.slick': 10, 'bottom.slacks': 10, 'hat.wizard': 10, 'hat.pirate': 10, 'item.wand': 10, 'shoe.wing': 10, 'pet.raccoon': 10, 'deco.mustache': 10, 'deco.whiskers': 10,
-  'face.cheeky': 10, 'deco.tear': 10, 'fx.rainbow': 10, 'pet.owl': 10,
+  'hair.afro': 10, 'hair.slick': 10, 'bottom.slacks': 10, 'hat.wizard': 10, 'hat.pirate': 10, 'item.wand': 10, 'shoe.wing': 10, 'pet.raccoon': 10,
+  'face.cheeky': 10, 'fx.rainbow': 10, 'pet.owl': 10,
   'hat.devil': 10, 'glass.monocle': 10, 'item.book': 10, 'suit.wizard': 10,
   // 11월: 포근한 겨울 준비
   'hair.bun': 11, 'hair.long': 11, 'top.knit': 11, 'top.padding': 11, 'hat.bear': 11, 'shoe.bunny': 11, 'item.teddy': 11, 'fx.snow': 11,
   'face.puppy': 11, 'ear.wing': 11, 'shoe.catboot': 11, 'fx.sparkle': 11, 'pet.redpanda': 11,
   // 12월: 연말 스페셜
-  'suit.dress': 12, 'suit.astronaut': 12, 'hat.headphones': 12, 'hat.crown': 12, 'glass.heart': 12, 'shoe.dress': 12, 'item.carrier': 12, 'face.heart': 12, 'deco.rainbow': 12, 'ear.gem': 12,
-  'deco.crown': 12, 'ear.crown': 12, 'shoe.rocket': 12, 'fx.firework': 12,
+  'suit.dress': 12, 'suit.astronaut': 12, 'hat.headphones': 12, 'hat.crown': 12, 'glass.heart': 12, 'shoe.dress': 12, 'item.carrier': 12, 'face.heart': 12, 'ear.gem': 12,
+  'ear.crown': 12, 'shoe.rocket': 12, 'fx.firework': 12,
   'hat.halo': 12, 'item.trophy': 12, 'suit.royal': 12
 };
 const SHOP_SEASON = {
-  'hat.blossom': ['spring', 1500], 'item.tulip': ['spring', 1000], 'pet.butterfly': ['spring', 2500], 'deco.blossom': ['spring', 500], 'ear.blossom': ['spring', 500], 'fx.butterfly': ['spring', 800],
-  'hat.shark': ['summer', 2000], 'item.watermelon': ['summer', 1000], 'pet.crab': ['summer', 2500], 'shoe.flipper': ['summer', 700], 'deco.sunblock': ['summer', 500], 'fx.splash': ['summer', 800],
-  'hat.pumpkin': ['autumn', 1500], 'item.songpyeon': ['autumn', 1000], 'pet.squirrel': ['autumn', 2500], 'deco.leaf': ['autumn', 500], 'ear.acorn': ['autumn', 500], 'fx.leaf': ['autumn', 800],
-  'hat.beanie': ['winter', 1500], 'item.candycane': ['winter', 1000], 'pet.snowman': ['winter', 2500], 'shoe.fur': ['winter', 700], 'deco.rudolph': ['winter', 500]
+  'hat.blossom': ['spring', 1500], 'item.tulip': ['spring', 1000], 'pet.butterfly': ['spring', 2500], 'ear.blossom': ['spring', 500], 'fx.butterfly': ['spring', 800],
+  'hat.shark': ['summer', 2000], 'item.watermelon': ['summer', 1000], 'pet.crab': ['summer', 2500], 'shoe.flipper': ['summer', 700], 'fx.splash': ['summer', 800],
+  'hat.pumpkin': ['autumn', 1500], 'item.songpyeon': ['autumn', 1000], 'pet.squirrel': ['autumn', 2500], 'ear.acorn': ['autumn', 500], 'fx.leaf': ['autumn', 800],
+  'hat.beanie': ['winter', 1500], 'item.candycane': ['winter', 1000], 'pet.snowman': ['winter', 2500], 'shoe.fur': ['winter', 700],
 };
 const SHOP_TRAVEL = {
   'pet.panda': [1, 5000], 'hat.nonla': [2, 3000], 'item.lotus': [3, 2500], 'pet.otter': [4, 5000], 'glass.snorkel': [5, 2500],
@@ -217,7 +215,7 @@ const SHOP_TRAVEL = {
 const SHOP_COLORS = ['#373034', '#804622', '#b5651d', '#e1af37', '#f6e27a', '#e0483c', '#ff7a30', '#eb64a0', '#ff9ec4', '#8250be',
   '#b48be8', '#2d6cc8', '#3ca0e1', '#7fd0ff', '#3cbea0', '#4caf50', '#9ed65a', '#b4b9c8', '#f2f2f2', '#141414'];
 const SHOP_FIXED_SUITS = ['suit.police', 'suit.firefighter', 'suit.explorer', 'suit.wizard', 'suit.hero', 'suit.royal'];
-const NEW74 = new Set(["deco.clover", "deco.crown", "deco.lightning", "deco.moon", "deco.music", "deco.ribbon", "deco.strawberry", "deco.tear", "ear.cherry", "ear.crown", "ear.flower", "ear.lightning", "ear.ribbon", "ear.shell", "ear.strawberry", "ear.wing", "face.cheeky", "face.cry", "face.dizzy", "face.pout", "face.proud", "face.puppy", "face.shy", "face.sparkle", "fx.cloud", "fx.clover", "fx.fire", "fx.firework", "fx.paw", "fx.rainbow", "fx.ribbon", "fx.sparkle", "glass.cat", "glass.goggle", "glass.monocle", "glass.pixel", "hat.cat", "hat.chef", "hat.devil", "hat.explorer", "hat.halo", "hat.police", "item.book", "item.camera", "item.donut", "item.microphone", "item.sword", "item.trophy", "pet.corgi", "pet.deer", "pet.dino", "pet.duck", "pet.fox", "pet.hedgehog", "pet.owl", "pet.redpanda", "shoe.catboot", "shoe.loafer", "shoe.maryjane", "shoe.rocket", "shoe.slipper", "shoe.starshoe", "suit.explorer", "suit.firefighter", "suit.hero", "suit.police", "suit.royal", "suit.wizard"]);
+const NEW74 = new Set(["ear.cherry", "ear.crown", "ear.flower", "ear.lightning", "ear.ribbon", "ear.shell", "ear.strawberry", "ear.wing", "face.cheeky", "face.cry", "face.dizzy", "face.pout", "face.proud", "face.puppy", "face.shy", "face.sparkle", "fx.cloud", "fx.clover", "fx.fire", "fx.firework", "fx.paw", "fx.rainbow", "fx.ribbon", "fx.sparkle", "glass.cat", "glass.goggle", "glass.monocle", "glass.pixel", "hat.cat", "hat.chef", "hat.devil", "hat.explorer", "hat.halo", "hat.police", "item.book", "item.camera", "item.donut", "item.microphone", "item.sword", "item.trophy", "pet.corgi", "pet.deer", "pet.dino", "pet.duck", "pet.fox", "pet.hedgehog", "pet.owl", "pet.redpanda", "shoe.catboot", "shoe.loafer", "shoe.maryjane", "shoe.rocket", "shoe.slipper", "shoe.starshoe", "suit.explorer", "suit.firefighter", "suit.hero", "suit.police", "suit.royal", "suit.wizard"]);
 
 Object.keys(SHOP_SEASON).forEach(k => SHOP_ITEMS[k] = SHOP_SEASON[k][1]);
 Object.keys(SHOP_TRAVEL).forEach(k => SHOP_ITEMS[k] = SHOP_TRAVEL[k][1]);
@@ -229,7 +227,7 @@ const COLORABLE = new Set(Object.keys(SHOP_ITEMS).filter(k => {
 
 const SLOTS = [
   ['suit','한벌옷'],['top','상의'],['bottom','하의'],['hair','머리'],['hat','모자'],['glass','안경'],
-  ['face','표정'],['deco','얼굴장식'],['ear','귀걸이'],['shoe','신발'],
+  ['face','표정'],['ear','귀걸이'],['shoe','신발'],
   ['item','손에 들기'],['fx','효과'],['pet','애완동물']
 ];
 const SEA_KO = {spring:'봄',summer:'여름',autumn:'가을',winter:'겨울'};
@@ -240,7 +238,7 @@ const state = {
   q: '',
   anim: 'idle',
   bg: 'bg-sky',
-  look: { hair:'spiky', color:'#373034', hat:'', glass:'', suit:'', shoe:'', item:'', fx:'', pet:'', petLv:3, top:'', bottom:'', face:'', deco:'', ear:'', tint:{} }
+  look: { hair:'spiky', color:'#373034', hat:'', glass:'', suit:'', shoe:'', item:'', fx:'', pet:'', petLv:3, top:'', bottom:'', face:'', ear:'', tint:{} }
 };
 
 const $ = id => document.getElementById(id);
@@ -419,7 +417,7 @@ document.querySelectorAll('[data-f]').forEach(b => {
 });
 $('q').oninput = e => { state.q = e.target.value.trim(); renderGrid(); };
 $('btnReset').onclick = () => {
-  state.look = { hair:'spiky', color:'#373034', hat:'', glass:'', suit:'', shoe:'', item:'', fx:'', pet:'', petLv:3, top:'', bottom:'', face:'', deco:'', ear:'', tint:{} };
+  state.look = { hair:'spiky', color:'#373034', hat:'', glass:'', suit:'', shoe:'', item:'', fx:'', pet:'', petLv:3, top:'', bottom:'', face:'', ear:'', tint:{} };
   renderControls(); renderGrid();
 };
 $('btnRand').onclick = () => {
@@ -433,7 +431,7 @@ $('btnRand').onclick = () => {
     hat: pick('hat'), glass: Math.random() < .6 ? pick('glass') : '',
     suit: useSuit ? pick('suit') : '', top: useSuit ? '' : pick('top'), bottom: useSuit ? '' : pick('bottom'),
     shoe: pick('shoe'), item: pick('item'), fx: pick('fx'), pet: pick('pet'), petLv: 3,
-    face: pick('face'), deco: pick('deco'), ear: pick('ear'), tint: {}
+    face: pick('face'), ear: pick('ear'), tint: {}
   };
   renderControls(); renderGrid();
 };
