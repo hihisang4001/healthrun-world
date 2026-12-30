@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내북초 세계일주 — 전체 아이템 착장 테스트 (261231.0449)</title>
+<title>내북초 세계일주 — 전체 아이템 착장 테스트 (261231.0453)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#eef3fa;color:#1e293b;display:flex;min-height:100vh}
@@ -41,6 +41,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
 .card canvas{image-rendering:pixelated;width:72px;height:72px;display:block;margin:0 auto 4px}
 .card .nm{font-size:12px;font-weight:800;color:#1e293b;line-height:1.25}
 .card .sub{font-size:10px;color:#64748b;margin-top:2px}
+.grid h3.month{grid-column:1/-1;margin:10px 0 0;font-size:15px;color:#1e3a8a;border-bottom:2px solid #c7d2fe;padding-bottom:4px}
 .badge{position:absolute;top:5px;right:5px;font-size:10px;font-weight:800;padding:1px 5px;border-radius:6px;background:#e2e8f0;color:#334155}
 .badge.new{background:#ef4444;color:#fff;left:5px;right:auto}
 .badge.mon{background:#dbeafe;color:#1d4ed8}
@@ -51,7 +52,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
 </head>
 <body>
 <div class="left">
-  <h1><span>🧥 착장 피팅룸</span><span class="ver">v261231.0449</span></h1>
+  <h1><span>🧥 착장 피팅룸</span><span class="ver">v261231.0453</span></h1>
   <div id="stageWrap" class="stage-wrap bg-sky">
     <canvas id="stage" width="300" height="366"></canvas>
   </div>
@@ -86,10 +87,9 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
 <div class="right">
   <div class="tabs" id="tabs"></div>
   <div class="filters">
-    <button class="btn on" data-f="all">전체</button>
+    <button class="btn" data-f="all">전체</button>
     <button class="btn" data-f="new">✨ 이번 신규 아이템만</button>
-    <button class="btn" data-f="month">📅 월별 해금</button>
-    <button class="btn" data-f="season">🌸 계절 한정</button>
+    <button class="btn on" data-f="month">📅 월별 해금 (4→12월)</button>
     <button class="btn" data-f="travel">✈ 여행 기념품</button>
     <input class="search" id="q" placeholder="아이템 이름 검색...">
     <span id="countInfo" style="font-size:12px;color:#64748b;font-weight:700"></span>
@@ -97,7 +97,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
   <div class="grid" id="grid"></div>
 </div>
 
-<script src="./kids.js?v=261231.0449"></script>
+<script src="./kids.js?v=261231.0453"></script>
 <script>
 const SHOP_NAMES = {hair:{'':'까까머리',spiky:'삐죽 머리',twin:'양 갈래',bob:'단발',pony:'포니테일',curly:'곱슬머리',part:'가르마 머리',
     twoblock:'투블럭',crew:'스포츠머리',bowl:'바가지 머리',mohawk:'모히칸',slick:'올백',afro:'폭탄머리',comma:'쉼표 머리',
@@ -159,49 +159,54 @@ const SHOP_ITEMS = {                                 // '자리.값': 가격
 
 
   'ear.ring': 500, 'ear.pearl': 500, 'ear.star': 500, 'ear.heart': 500, 'ear.gem': 800, 'ear.clover': 500, 'ear.moon': 500, 'ear.drop': 500,
-  'ear.cherry': 500, 'ear.ribbon': 500, 'ear.flower': 500, 'ear.shell': 500, 'ear.lightning': 500, 'ear.wing': 800, 'ear.strawberry': 500, 'ear.crown': 800
+  'ear.cherry': 500, 'ear.ribbon': 500, 'ear.flower': 500, 'ear.shell': 500, 'ear.lightning': 500, 'ear.wing': 800, 'ear.strawberry': 500, 'ear.crown': 800,
+  // 제철 물건 (그 철의 달에 해금되고, 그 뒤로는 계속 판다)
+  'hat.blossom': 1500, 'ear.blossom': 500, 'item.tulip': 1000, 'pet.butterfly': 2500, 'fx.butterfly': 800, 'item.watermelon': 1000, 'fx.splash': 800, 'hat.shark': 2000, 'shoe.flipper': 700, 'pet.crab': 2500, 'item.songpyeon': 1000, 'ear.acorn': 500, 'pet.squirrel': 2500, 'hat.pumpkin': 1500, 'fx.leaf': 800, 'hat.beanie': 1500, 'shoe.fur': 700, 'item.candycane': 1000, 'pet.snowman': 2500
 };
 const SHOP_MONTHLY = {
   // 4월: 봄 소풍·새 친구
   'hair.comma': 4, 'hair.pony': 4, 'top.cardigan': 4, 'bottom.longskirt': 4, 'hat.ribbon': 4, 'item.pinwheel': 4, 'fx.petal': 4, 'pet.rabbit': 4, 'face.wink': 4, 'ear.clover': 4,
   'face.shy': 4, 'ear.flower': 4, 'shoe.maryjane': 4, 'fx.clover': 4, 'pet.duck': 4,
   'hat.cat': 4, 'glass.cat': 4, 'item.camera': 4,
+  'hat.blossom': 4, 'ear.blossom': 4, 'item.tulip': 4,
   // 5월: 어린이날·놀이
   'hair.braids': 5, 'hair.bowl': 5, 'top.stripe': 5, 'bottom.cargo': 5, 'suit.pajama': 5, 'hat.bunny': 5, 'item.cottoncandy': 5, 'fx.star': 5, 'pet.hamster': 5, 'face.tongue': 5, 'ear.star': 5,
   'face.proud': 5, 'ear.cherry': 5, 'fx.ribbon': 5, 'pet.corgi': 5,
   'hat.police': 5, 'item.donut': 5, 'suit.police': 5,
+  'pet.butterfly': 5, 'fx.butterfly': 5,
   // 6월: 장마·여름 준비
   'hair.odango': 6, 'hair.crew': 6, 'suit.raincoat': 6, 'shoe.boots': 6, 'glass.star': 6, 'item.icecream': 6, 'fx.bubble': 6, 'pet.turtle': 6, 'face.cool': 6, 'ear.heart': 6,
   'face.sparkle': 6, 'ear.shell': 6, 'shoe.slipper': 6, 'fx.cloud': 6, 'pet.dino': 6,
   'item.microphone': 6, 'suit.firefighter': 6,
+  'item.watermelon': 6, 'fx.splash': 6,
   // 7월: 여름 방학·스포츠
   'hair.mohawk': 7, 'hair.twoblock': 7, 'suit.soccer': 7, 'shoe.soccer': 7, 'hat.straw': 7, 'glass.sun': 7, 'fx.bolt': 7, 'pet.sparrow': 7, 'bottom.jogger': 7,
   'face.pout': 7, 'ear.lightning': 7, 'fx.fire': 7, 'pet.hedgehog': 7,
   'hat.explorer': 7, 'glass.goggle': 7, 'suit.explorer': 7,
+  'hat.shark': 7, 'shoe.flipper': 7,
   // 8월: 2학기 맞이·변신
   'hair.wave': 8, 'hair.curly': 8, 'top.shirt': 8, 'bottom.leggings': 8, 'suit.chef': 8, 'hat.frog': 8, 'shoe.skate': 8, 'pet.beaver': 8, 'face.star': 8, 'ear.moon': 8,
   'face.cry': 8, 'ear.strawberry': 8, 'shoe.starshoe': 8, 'fx.paw': 8, 'pet.fox': 8,
   'hat.chef': 8, 'glass.pixel': 8, 'item.sword': 8, 'suit.hero': 8,
+  'pet.crab': 8,
   // 9월: 가을 운동회·추석
   'hair.halfup': 9, 'hair.sidetail': 9, 'suit.taekwondo': 9, 'suit.hanbok': 9, 'shoe.hightop': 9, 'item.pompom': 9, 'fx.note': 9, 'face.kitty': 9,
   'face.dizzy': 9, 'ear.ribbon': 9, 'shoe.loafer': 9, 'pet.deer': 9,
+  'item.songpyeon': 9, 'ear.acorn': 9, 'pet.squirrel': 9,
   // 10월: 마법과 모험
   'hair.afro': 10, 'hair.slick': 10, 'bottom.slacks': 10, 'hat.wizard': 10, 'hat.pirate': 10, 'item.wand': 10, 'shoe.wing': 10, 'pet.raccoon': 10,
   'face.cheeky': 10, 'fx.rainbow': 10, 'pet.owl': 10,
   'hat.devil': 10, 'glass.monocle': 10, 'item.book': 10, 'suit.wizard': 10,
+  'hat.pumpkin': 10, 'fx.leaf': 10,
   // 11월: 포근한 겨울 준비
   'hair.bun': 11, 'hair.long': 11, 'top.knit': 11, 'top.padding': 11, 'hat.bear': 11, 'shoe.bunny': 11, 'item.teddy': 11, 'fx.snow': 11,
   'face.puppy': 11, 'ear.wing': 11, 'shoe.catboot': 11, 'fx.sparkle': 11, 'pet.redpanda': 11,
+  'hat.beanie': 11, 'shoe.fur': 11,
   // 12월: 연말 스페셜
   'suit.dress': 12, 'suit.astronaut': 12, 'hat.headphones': 12, 'hat.crown': 12, 'glass.heart': 12, 'shoe.dress': 12, 'item.carrier': 12, 'face.heart': 12, 'ear.gem': 12,
   'ear.crown': 12, 'shoe.rocket': 12, 'fx.firework': 12,
-  'hat.halo': 12, 'item.trophy': 12, 'suit.royal': 12
-};
-const SHOP_SEASON = {
-  'hat.blossom': ['spring', 1500], 'item.tulip': ['spring', 1000], 'pet.butterfly': ['spring', 2500], 'ear.blossom': ['spring', 500], 'fx.butterfly': ['spring', 800],
-  'hat.shark': ['summer', 2000], 'item.watermelon': ['summer', 1000], 'pet.crab': ['summer', 2500], 'shoe.flipper': ['summer', 700], 'fx.splash': ['summer', 800],
-  'hat.pumpkin': ['autumn', 1500], 'item.songpyeon': ['autumn', 1000], 'pet.squirrel': ['autumn', 2500], 'ear.acorn': ['autumn', 500], 'fx.leaf': ['autumn', 800],
-  'hat.beanie': ['winter', 1500], 'item.candycane': ['winter', 1000], 'pet.snowman': ['winter', 2500], 'shoe.fur': ['winter', 700],
+  'hat.halo': 12, 'item.trophy': 12, 'suit.royal': 12,
+  'item.candycane': 12, 'pet.snowman': 12
 };
 const SHOP_TRAVEL = {
   'pet.panda': [1, 5000], 'hat.nonla': [2, 3000], 'item.lotus': [3, 2500], 'pet.otter': [4, 5000], 'glass.snorkel': [5, 2500],
@@ -217,7 +222,6 @@ const SHOP_COLORS = ['#373034', '#804622', '#b5651d', '#e1af37', '#f6e27a', '#e0
 const SHOP_FIXED_SUITS = ['suit.police', 'suit.firefighter', 'suit.explorer', 'suit.wizard', 'suit.hero', 'suit.royal'];
 const NEW74 = new Set(["ear.cherry", "ear.crown", "ear.flower", "ear.lightning", "ear.ribbon", "ear.shell", "ear.strawberry", "ear.wing", "face.cheeky", "face.cry", "face.dizzy", "face.pout", "face.proud", "face.puppy", "face.shy", "face.sparkle", "fx.cloud", "fx.clover", "fx.fire", "fx.firework", "fx.paw", "fx.rainbow", "fx.ribbon", "fx.sparkle", "glass.cat", "glass.goggle", "glass.monocle", "glass.pixel", "hat.cat", "hat.chef", "hat.devil", "hat.explorer", "hat.halo", "hat.police", "item.book", "item.camera", "item.donut", "item.microphone", "item.sword", "item.trophy", "pet.corgi", "pet.deer", "pet.dino", "pet.duck", "pet.fox", "pet.hedgehog", "pet.owl", "pet.redpanda", "shoe.catboot", "shoe.loafer", "shoe.maryjane", "shoe.rocket", "shoe.slipper", "shoe.starshoe", "suit.explorer", "suit.firefighter", "suit.hero", "suit.police", "suit.royal", "suit.wizard"]);
 
-Object.keys(SHOP_SEASON).forEach(k => SHOP_ITEMS[k] = SHOP_SEASON[k][1]);
 Object.keys(SHOP_TRAVEL).forEach(k => SHOP_ITEMS[k] = SHOP_TRAVEL[k][1]);
 
 const COLORABLE = new Set(Object.keys(SHOP_ITEMS).filter(k => {
@@ -230,11 +234,11 @@ const SLOTS = [
   ['face','표정'],['ear','귀걸이'],['shoe','신발'],
   ['item','손에 들기'],['fx','효과'],['pet','애완동물']
 ];
-const SEA_KO = {spring:'봄',summer:'여름',autumn:'가을',winter:'겨울'};
 
 const state = {
-  slot: 'suit',
-  filter: 'all',
+  slot: 'all',
+  last: 'suit',
+  filter: 'month',
   q: '',
   anim: 'idle',
   bg: 'bg-sky',
@@ -294,24 +298,25 @@ function renderControls() {
   }
 
   // Item palette (for currently active slot if worn & colorable)
-  const curVal = state.look[state.slot];
-  const curKey = curVal ? state.slot + '.' + curVal : '';
+  const slot = state.slot === 'all' ? state.last : state.slot;
+  const curVal = state.look[slot];
+  const curKey = curVal ? slot + '.' + curVal : '';
   const showPal = curKey && COLORABLE.has(curKey);
   $('itemPalBox').style.display = showPal ? '' : 'none';
   if (showPal) {
-    $('itemPalTitle').textContent = (SHOP_NAMES[state.slot][curVal] || curVal) + ' 색상 변경';
+    $('itemPalTitle').textContent = (SHOP_NAMES[slot][curVal] || curVal) + ' 색상 변경';
     const ip = $('itemPal'); ip.innerHTML = '';
-    const curTint = (state.look.tint && state.look.tint[state.slot]) || '';
+    const curTint = (state.look.tint && state.look.tint[slot]) || '';
     const defBtn = document.createElement('button');
     defBtn.className = 'btn' + (!curTint ? ' on' : '');
     defBtn.textContent = '기본색';
-    defBtn.onclick = () => { delete state.look.tint[state.slot]; renderControls(); };
+    defBtn.onclick = () => { delete state.look.tint[slot]; renderControls(); };
     ip.appendChild(defBtn);
     for (const c of SHOP_COLORS) {
       const d = document.createElement('div');
       d.className = 'sw' + (curTint === c ? ' on' : '');
       d.style.background = c;
-      d.onclick = () => { state.look.tint[state.slot] = c; renderControls(); };
+      d.onclick = () => { state.look.tint[slot] = c; renderControls(); };
       ip.appendChild(d);
     }
   }
@@ -332,7 +337,7 @@ function renderControls() {
 
 function renderTabs() {
   const t = $('tabs'); t.innerHTML = '';
-  for (const [sl, lb] of SLOTS) {
+  for (const [sl, lb] of [['all', '전체'], ...SLOTS]) {
     const b = document.createElement('button');
     b.className = 'tab' + (state.slot === sl ? ' on' : '');
     b.textContent = lb;
@@ -353,7 +358,6 @@ function itemsFor(slot) {
   return list.filter(it => {
     if (state.filter === 'new' && !NEW74.has(it.key)) return false;
     if (state.filter === 'month' && !SHOP_MONTHLY[it.key]) return false;
-    if (state.filter === 'season' && !SHOP_SEASON[it.key]) return false;
     if (state.filter === 'travel' && !SHOP_TRAVEL[it.key]) return false;
     if (state.q && !it.name.includes(state.q) && !it.val.includes(state.q)) return false;
     return true;
@@ -361,6 +365,7 @@ function itemsFor(slot) {
 }
 
 function wear(slot, val) {
+  state.last = slot;
   if (slot === 'hair') {
     state.look.hair = val;
   } else {
@@ -376,21 +381,32 @@ function wear(slot, val) {
   renderGrid();
 }
 
+// 3월(처음부터 파는 것) → 4~12월 해금 순 → 도착해야 열리는 여행 기념품
+const monthOf = key => SHOP_MONTHLY[key] || (SHOP_TRAVEL[key] ? 100 + SHOP_TRAVEL[key][0] : 3);
+const groupOf = key => SHOP_TRAVEL[key] ? '✈ 여행 기념품 (도착하면 열림, 도착 순서)' : SHOP_MONTHLY[key] ? '📅 ' + SHOP_MONTHLY[key] + '월 해금' : '3월 (처음부터 파는 것)';
+
 function renderGrid() {
   const g = $('grid'); g.innerHTML = '';
-  const list = itemsFor(state.slot);
+  const slots = state.slot === 'all' ? SLOTS : SLOTS.filter(([sl]) => sl === state.slot);
+  const list = slots.flatMap(([sl, lb]) => itemsFor(sl).map(it => ({ ...it, slot: sl, kind: lb })))
+    .sort((a, b) => monthOf(a.key) - monthOf(b.key));   // 같은 달 안에서는 종류 순서 그대로
   $('countInfo').textContent = list.length + '개 표시';
+  const counts = {};
+  list.forEach(it => { counts[groupOf(it.key)] = (counts[groupOf(it.key)] || 0) + 1; });
+  let group = '';
   for (const it of list) {
+    if (groupOf(it.key) !== group) {
+      group = groupOf(it.key);
+      const h = document.createElement('h3'); h.className = 'month'; h.textContent = group + ' · ' + counts[group] + '개'; g.appendChild(h);
+    }
     const card = document.createElement('div');
-    const active = state.look[state.slot] === it.val;
+    const active = state.look[it.slot] === it.val;
     card.className = 'card' + (active ? ' on' : '');
     if (NEW74.has(it.key)) {
       const nb = document.createElement('span'); nb.className = 'badge new'; nb.textContent = 'NEW'; card.appendChild(nb);
     }
     if (SHOP_MONTHLY[it.key]) {
       const b = document.createElement('span'); b.className = 'badge mon'; b.textContent = SHOP_MONTHLY[it.key] + '월'; card.appendChild(b);
-    } else if (SHOP_SEASON[it.key]) {
-      const b = document.createElement('span'); b.className = 'badge sea'; b.textContent = SEA_KO[SHOP_SEASON[it.key][0]]; card.appendChild(b);
     } else if (SHOP_TRAVEL[it.key]) {
       const b = document.createElement('span'); b.className = 'badge trv'; b.textContent = '거점#' + SHOP_TRAVEL[it.key][0]; card.appendChild(b);
     }
@@ -401,9 +417,10 @@ function renderGrid() {
       HwKids.item(cv, it.key);
     }
     const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = it.name;
-    const sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = it.price ? it.price.toLocaleString() + '마일' : '기본';
+    const sub = document.createElement('div'); sub.className = 'sub';
+    sub.textContent = (state.slot === 'all' ? it.kind + ' · ' : '') + (it.price ? it.price.toLocaleString() + '마일' : '기본');
     card.append(cv, nm, sub);
-    card.onclick = () => wear(state.slot, it.val);
+    card.onclick = () => wear(it.slot, it.val);
     g.appendChild(card);
   }
 }
