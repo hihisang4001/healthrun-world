@@ -258,14 +258,21 @@ const PET_SIZE={elephant:1.18,camel:1.24,giraffe:1.4,alpaca:1.12,tortoise:1.06,s
 const PET_EGG={chick:['#fff5cc','#f0d888','#f59e0b'],frog:['#dcfce7','#a7e8be','#22c55e'],turtle:['#e3f4d7','#b9dd9e','#3b8c52'],
   sparrow:['#f5e6d3','#dec09d','#8c5a36'],penguin:['#eef6ff','#c5dff8','#2c4c7c'],puffin:['#f4f7fb','#cbd5e1','#f97316'],
   tortoise:['#efe4cf','#d4be96','#7c5832'],kiwi:['#e6f0d5','#c0d69b','#6b4c2a'],butterfly:['#ffe4f0','#f9bdd7','#9b5de5'],crab:['#ffe2d6','#f7baa0','#e2472f']};
-const PET_TOP={};   // 동물 그림의 실제 정수리(x비율, y비율)를 한 번만 재어 둔다
+// 귀가 높이 솟았거나 옆모습인 동물은 실제 머리 정수리 좌표를 직접 맞춘다
+const PET_TOP_FIX={rabbit:[.5,.36],baby_rabbit:[.5,.26],butterfly:[.5,.18],tortoise:[.82,.02],turtle:[.21,.15],kiwi:[.56,.22]};
+const PET_TOP={};   // 동물 그림의 실제 머리 정수리(x비율, y비율)를 한 번만 재어 둔다
 function petTop(pet,p){
   if(PET_TOP[pet])return PET_TOP[pet];
+  if(PET_TOP_FIX[pet])return PET_TOP[pet]=PET_TOP_FIX[pet];
   try{
     const c=mk(p.width,p.height),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(p,0,0);
-    const d=g.getImageData(0,0,p.width,p.height).data;
-    for(let y=0;y<p.height;y++){let l=p.width,r=-1;for(let i=0;i<p.width;i++)if(d[(y*p.width+i)*4+3]>40){if(i<l)l=i;r=i}
-      if(r>=0)return PET_TOP[pet]=[(l+r)/2/p.width,y/p.height]}
+    const d=g.getImageData(0,0,p.width,p.height).data,xs=[],topH=Math.floor(p.height*.45);
+    // 위쪽 45% 픽셀의 가로 중앙값으로 머리 중심(cx)을 찾고, 그 중앙 좁은 띠에서 처음 닿는 y가 정수리(귀 끝을 피한다)
+    for(let y=0;y<topH;y++)for(let i=0;i<p.width;i++)if(d[(y*p.width+i)*4+3]>40)xs.push(i);
+    xs.sort((a,b)=>a-b);
+    const cx=xs.length?xs[xs.length>>1]:p.width>>1,half=Math.max(2,Math.floor(p.width*.06));
+    for(let y=0;y<p.height;y++)for(let i=Math.max(0,cx-half);i<=Math.min(p.width-1,cx+half);i++)
+      if(d[(y*p.width+i)*4+3]>40)return PET_TOP[pet]=[cx/p.width,y/p.height];
   }catch(e){}
   return PET_TOP[pet]=[.5,.08];
 }
@@ -308,16 +315,16 @@ function drawEgg(x,pet,pal,cx,py,scale,t,phase,mode,laps){
   if(laps>=10){x.fillStyle='#4a2c1a';[[5,6],[6,7],[7,6],[8,7],[9,6]].forEach(([c,r])=>x.fillRect(-W_/2+c*u,-H_+r*u,u,u))}
   x.restore();
 }
-// 1단계 아기 포유류 머리 위 새싹 / 3단계 단짝 머리 위 황금 미니 왕관
+// 1단계 아기 포유류 머리 위 새싹 / 3단계 단짝 머리 위 황금 미니 왕관 (정수리 외곽선에 딱 맞물리게 +1.4도트 내려 얹는다)
 function drawSprout(x,cx,topY,scale){
   const u=Math.max(2,Math.round(5.2*scale)),M=['.oo...oo.','oggo.oggo','.oggoogo.','..oo.oo..','....o....','....o....'];
   const col={o:'#2d5a27',g:'#6bd44c'};
-  for(let r=0;r<M.length;r++)for(let c=0;c<9;c++){const ch=M[r][c];if(ch==='.')continue;x.fillStyle=col[ch];x.fillRect(Math.round(cx+(c-4.5)*u),Math.round(topY-(M.length-r)*u+u),u,u)}
+  for(let r=0;r<M.length;r++)for(let c=0;c<9;c++){const ch=M[r][c];if(ch==='.')continue;x.fillStyle=col[ch];x.fillRect(Math.round(cx+(c-4.5)*u),Math.round(topY-(M.length-r)*u+u*1.4),u,u)}
 }
 function drawCrown(x,cx,topY,scale){
   const u=Math.max(2,Math.round(5.4*scale)),M=['.o...o...o.','ogo.ogo.ogo','oggogggoggo','oggggrggggo','ogggggggggo','.ooooooooo.'];
   const col={o:'#4a2c1a',g:'#ffd23c',r:'#e2472f'};
-  for(let r=0;r<M.length;r++)for(let c=0;c<11;c++){const ch=M[r][c];if(ch==='.')continue;x.fillStyle=col[ch];x.fillRect(Math.round(cx+(c-5.5)*u),Math.round(topY-(M.length-r)*u+u),u,u)}
+  for(let r=0;r<M.length;r++)for(let c=0;c<11;c++){const ch=M[r][c];if(ch==='.')continue;x.fillStyle=col[ch];x.fillRect(Math.round(cx+(c-5.5)*u),Math.round(topY-(M.length-r)*u+u*1.4),u,u)}
 }
 // 애완동물: 주인 왼쪽 발치에서 같이 숨쉬고, 주인이 달리면 깡충깡충. lv: 1=알/아기, 2=부화/어른(기본), 3=단짝
 function drawPet(x,pet,t,mode,phase,cx,foot,scale,lv,laps){
