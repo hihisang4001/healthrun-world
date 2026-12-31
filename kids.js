@@ -262,20 +262,20 @@ function frameAt(t,mode,phase,mood){
   const u=t+phase*730, breathe=Math.floor(u/700)%2, blink=u%3200<140;
   return{p:'idle',dh:breathe?6:0,sw:[0,1,0,-1][Math.floor(u/700)%4]*.5,bob:0,f:blink&&mood!=='wink'?'blink':mood}
 }
-// 작은 도트 그림: a=바탕색, w=반짝임
+// 작은 도트 그림: a=바탕색, w=반짝임, 나머지 글자는 ICON_PAL 의 색
+const ICON_PAL={b:'#ffd23c',k:'#8a5a2b',r:'#e8453c',y:'#ffd23c',g:'#4cc45a',u:'#4aa8f0'};
 const ICON={star:['...a...','...a...','..awa..','aawwwaa','..awa..','...a...','...a...'],
   heart:['.aa.aa.','awaaaaa','aaaaaaa','aaaaaaa','.aaaaa.','..aaa..','...a...'],
   drop:['...a...','...a...','..aaa..','..aaa..','.aaaaa.','.awaaa.','.aaaaa.','..aaa..'],
-  note:['..aaaa.','..a..a.','..a..a.','..a..a.','aaa.aaa','awa.awa','aaa.aaa'],
+  note:['...aa..','...aaa.','...a.aa','...a..a','...a...','.aaa...','awaa...','.aa....'],
   snow:['...a...','.a.a.a.','..aaa..','aaawaaa','..aaa..','.a.a.a.','...a...'],
   petal:['..aa...','.aawa..','aawaaa.','aaaaaaa','.aaaaaa','..aaaa.','....aa.'],
   bubble:['..aaa..','.a...a.','a.w...a','a.....a','a.....a','.a...a.','..aaa..'],
   bolt:['....aa.','...aa..','..aa...','.aaaaa.','...aa..','..aa...','.aa....'],
   butterfly:['aa...aa','awa.awa','aaa.aaa','.aa.aa.','..aaa..','.a.a.a.','.......'],
-  leaf:['...a...','..aaa..','a.awa.a','aaaaaaa','.aaaaa.','..aaa..','...a...'],
-  splash:['a..a..a','.a.a.a.','.......','aa.a.aa','..awa..','.aaaaa.','..aaa..'],
-  fire:['...a...','..aaa..','.aawaa.','aawwwaa','aawwwaa','.aaaaa.','..aaa..'],
-  rainbow:['..aaa..','.awwwa.','aw...wa','a.....a','.......','.......','.......'],
+  leaf:['....aaa','..aaaaa','.aaaawa','.aaawaa','.aawaa.','.awaa..','k......'],
+  fire:['...a...','..aa...','..aaa.a','a.aaaaa','aaabaaa','aabbbaa','.abwba.','..bbb..'],
+  rainbow:['.....rrr.....','...rrryrrr...','.rryyyyyyyrr.','.ryygggggyyr.','rryguuuuugyrr','ryygu...ugyyr','ryguu...uugyr'],
   ribbon:['a.....a','aa...aa','aaawaaa','aa...aa','a..a..a','..a.a..','.......'],
   paw:['.a...a.','a.a.a.a','.......','..aaa..','.aawaa.','.aaaaa.','..aaa..'],
   clover:['.aa.aa.','aawaaaw','.aaaaa.','aawaaaw','.aa.aa.','...a...','...a...'],
@@ -283,14 +283,20 @@ const ICON={star:['...a...','...a...','..awa..','aawwwaa','..awa..','...a...','.
   firework:['a..a..a','.a.w.a.','..awa..','a.www.a','..awa..','.a.w.a.','a..a..a'],
   cloud:['.......','..aaa..','.awwwa.','aawwwaa','aaaaaaa','.aaaaa.','.......']};
 function icon(x,name,cx,cy,px,color){const m=ICON[name];
-  const each=fn=>m.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.')fn(Math.round(cx+(i-3.5)*px),Math.round(cy+(j-3.5)*px),ch)}));
+  const each=fn=>m.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.')fn(Math.round(cx+(i-m[0].length/2)*px),Math.round(cy+(j-m.length/2)*px),ch)}));
   x.fillStyle='#281e1e';each((a,b)=>x.fillRect(a-px*.5,b-px*.5,px*2,px*2));
-  each((a,b,ch)=>{x.fillStyle=ch==='w'?'#fff':color;x.fillRect(a,b,px+1,px+1)})}
+  each((a,b,ch)=>{x.fillStyle=ch==='w'?'#fff':ch==='a'?color:ICON_PAL[ch];x.fillRect(a,b,px+1,px+1)})}
 // 흙먼지: 테두리 없는 둥근 알갱이가 뒤로 흩어지며 흐려진다
 function dust(x,cx,cy,scale,dir,age){
   x.save();x.globalAlpha=.9-age*.35;x.fillStyle='#e6d3a8';
   for(const[dx,dy,r]of[[0,0,15],[22,-9,11],[38,3,7]]){x.beginPath();x.arc(cx+dir*(dx*(1+age*.6))*scale,cy+(dy-age*7)*scale,r*(1-age*.25)*scale,0,7);x.fill()}
   x.restore();
+}
+// 물보라: 발밑 물웅덩이에서 물방울이 양옆으로 튀어 오른다
+function splash(x,cx,foot,px,scale,step,d){
+  x.fillStyle='#281e1e';x.beginPath();x.ellipse(cx+d*104*scale,foot-4*scale,(50+step%2*10)*scale,13*scale,0,0,7);x.fill();
+  x.fillStyle='#8fd8ff';x.beginPath();x.ellipse(cx+d*104*scale,foot-4*scale,(45+step%2*10)*scale,9*scale,0,0,7);x.fill();
+  for(const[dx,dy,k]of[[82,40,.6],[112,78,.85],[148,42,.65]])icon(x,'drop',cx+d*(dx+step*4)*scale,foot-(dy+[0,16,22,10][step])*scale,px*k,'#5cc4f5');
 }
 // 효과는 상점에서 산 것만 (s.fx), 달리거나 만세할 때 함께 나온다
 function effects(x,fx,t,phase,cx,foot,scale,bob){
@@ -303,12 +309,12 @@ function effects(x,fx,t,phase,cx,foot,scale,bob){
   if(fx==='dust'&&step%2)for(const d of[-1,1])dust(x,cx+d*86*scale,foot-12*scale,scale*1.25,d,step===3?1:0);
   if(fx==='butterfly')for(let k=0;k<3;k++){const f=Math.floor(t/200)+k*2,w=f%4<2?6:-6;icon(x,'butterfly',cx+([-140,135,-115][k]+w)*scale,top+([60,30,190][k]+(f%3)*9)*scale,px*(f%2?1:.85),['#ffd23c','#7fd0ff','#ff8fc0'][k])}
   if(fx==='leaf')for(let k=0;k<5;k++){const f=(k*71+Math.floor(t/150)*22)%280;icon(x,'leaf',cx+([-145,-105,140,105,165][k]+(f%90<45?10:-10))*scale,top+f*scale,px,['#e0483c','#ff7a30','#e1af37'][k%3])}
-  if(fx==='splash')for(const d of[-1,1])icon(x,'splash',cx+d*(118+step%2*8)*scale,foot-(34+step%2*10)*scale,px*(step%2?1.25:1),'#5cc4f5');
+  if(fx==='splash')for(const d of[-1,1])splash(x,cx,foot,px,scale,step,d);
   if(fx==='sweat')for(const[dx,dy,o]of[[-132,70,0],[132,40,2]])icon(x,'drop',cx+dx*scale,top+(dy+(step+o)%4*16)*scale,px,'#5cc4f5');
   if(fx==='star')for(let k=0;k<4;k++){if((step+k)%4<2)icon(x,'star',cx+[-150,150,-120,125][k]*scale,top+[40,20,190,210][k]*scale,px,['#ffd23c','#ff8fc0','#7fd0ff','#ffd23c'][k])}
   if(fx==='heart')for(const[dx,dy,o]of[[130,40,0],[-132,100,1]])icon(x,'heart',cx+dx*scale,top+(dy-(Math.floor(t/300)+o)%3*14)*scale,px,'#ff5c8a');
-  if(fx==='fire')for(let k=0;k<4;k++){const f=(Math.floor(t/120)+k)%3;icon(x,'fire',cx+[-135,135,-105,110][k]*scale,foot-(38+f*18)*scale,px*(1.1-f*.12),['#ff6b2b','#ffd23c'][k%2])}
-  if(fx==='rainbow')for(const[dx,dy,o]of[[-138,55,0],[138,95,2]]){const k=(Math.floor(t/220)+o)%3;icon(x,'rainbow',cx+dx*scale,top+(dy-k*10)*scale,px*1.15,['#ff5c8a','#ffd23c','#5cc4f5'][k])}
+  if(fx==='fire')for(let k=0;k<4;k++){const f=(Math.floor(t/120)+k)%3;icon(x,'fire',cx+[-135,135,-105,110][k]*scale,foot-(38+f*18)*scale,px*(1.1-f*.12),['#ff5a24','#e8453c'][k%2])}
+  if(fx==='rainbow')for(const[dx,dy,o]of[[-138,55,0],[138,95,2]]){const k=(Math.floor(t/220)+o)%3;icon(x,'rainbow',cx+dx*scale,top+(dy-k*10)*scale,px*.72,'')}
   if(fx==='ribbon')for(let k=0;k<4;k++){const f=(k*73+Math.floor(t/160)*22)%280;icon(x,'ribbon',cx+([-142,140,-110,155][k]+(f%60<30?8:-8))*scale,top+f*scale,px,['#ff7eb3','#7fd0ff'][k%2])}
   if(fx==='paw')for(let k=0;k<3;k++){const f=(step+k)%3;icon(x,'paw',cx+[-135,135,-105][k]*scale,foot-(30+f*28)*scale,px,['#ff9ec4','#ffd23c','#7fd0ff'][k])}
   if(fx==='clover')for(let k=0;k<4;k++){const f=(k*71+Math.floor(t/150)*20)%270;icon(x,'clover',cx+([-145,142,-112,158][k]+(f%80<40?8:-8))*scale,top+f*scale,px,['#3fc45a','#7ae582'][k%2])}
@@ -793,8 +799,8 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
     var bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.min(canvas.width * .86 / bw, canvas.height * .86 / bh, most || 99);
     x.drawImage(a, x0, y0, bw, bh, Math.round((canvas.width - bw * k) / 2), Math.round((canvas.height - bh * k) / 2), Math.round(bw * k), Math.round(bh * k));
   }
-  var FX_ICON = { sweat: ['drop', '#5cc4f5'], heart: ['heart', '#ff5c8a'], star: ['star', '#ffd23c'], note: ['note', '#8250be'], snow: ['snow', '#8fd0f7'], petal: ['petal', '#ff8fb8'], bubble: ['bubble', '#3ca0e1'], bolt: ['bolt', '#f5b800'], butterfly: ['butterfly', '#ffb300'], leaf: ['leaf', '#e0483c'], splash: ['splash', '#5cc4f5'],
-    fire: ['fire', '#ff6b2b'], rainbow: ['rainbow', '#ff5c8a'], ribbon: ['ribbon', '#ff7eb3'], paw: ['paw', '#ff9ec4'], clover: ['clover', '#3fc45a'], sparkle: ['sparkle', '#7fd0ff'], firework: ['firework', '#ffd23c'], cloud: ['cloud', '#7fd0ff'] };
+  var FX_ICON = { sweat: ['drop', '#5cc4f5'], heart: ['heart', '#ff5c8a'], star: ['star', '#ffd23c'], note: ['note', '#8250be'], snow: ['snow', '#8fd0f7'], petal: ['petal', '#ff8fb8'], bubble: ['bubble', '#3ca0e1'], bolt: ['bolt', '#f5b800'], butterfly: ['butterfly', '#ffb300'], leaf: ['leaf', '#e0483c'], splash: ['drop', '#5cc4f5'],
+    fire: ['fire', '#ff5a24'], rainbow: ['rainbow', '#ff5c8a'], ribbon: ['ribbon', '#ff7eb3'], paw: ['paw', '#ff9ec4'], clover: ['clover', '#3fc45a'], sparkle: ['sparkle', '#7fd0ff'], firework: ['firework', '#ffd23c'], cloud: ['cloud', '#7fd0ff'] };
   function item(canvas, key, color) {
     var x = canvas.getContext('2d'), at = key.indexOf('.'), slot = key.slice(0, at), value = key.slice(at + 1), s = {}, q = canvas.width / 200;
     x.clearRect(0, 0, canvas.width, canvas.height); x.imageSmoothingEnabled = false;
@@ -803,8 +809,14 @@ const MOOD=i=>['smile','smile','','smile','wink',''][i%6];
     if (color) { if (slot === 'hair') s.color = color; else { s.tint = {}; s.tint[slot] = color; } }
     if (slot === 'fx') {
       if (value === 'dust') { dust(x, 70 * q, 120 * q, 2 * q, -1, 0); dust(x, 130 * q, 110 * q, 1.6 * q, 1, 0); return; }
+      if (value === 'splash') {   // 땀방울과 헷갈리지 않게 물웅덩이에서 튀는 모양으로
+        x.fillStyle = '#281e1e'; x.beginPath(); x.ellipse(100 * q, 160 * q, 82 * q, 24 * q, 0, 0, 7); x.fill();
+        x.fillStyle = '#8fd8ff'; x.beginPath(); x.ellipse(100 * q, 160 * q, 74 * q, 17 * q, 0, 0, 7); x.fill();
+        [[46, 108, 6], [100, 66, 10], [154, 108, 6]].forEach(function (d) { icon(x, 'drop', d[0] * q, d[1] * q, d[2] * q, '#5cc4f5'); }); return;
+      }
       var f = FX_ICON[value]; if (!f) return;
-      icon(x, f[0], 72 * q, 80 * q, 13 * q, f[1]); icon(x, f[0], 146 * q, 130 * q, 9 * q, f[1]); icon(x, f[0], 150 * q, 50 * q, 6 * q, f[1]);
+      var z = value === 'rainbow' ? .55 : 1;   // 무지개 그림은 가로가 두 배라 줄여 그린다
+      icon(x, f[0], 72 * q, 80 * q, 13 * q * z, f[1]); icon(x, f[0], 146 * q, 130 * q, 9 * q * z, f[1]); icon(x, f[0], 150 * q, 50 * q, 6 * q * z, f[1]);
       return;
     }
     var art = null, c;
