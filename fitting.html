@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내북초 세계일주 — 전체 아이템 착장 테스트 (270101.0043)</title>
+<title>내북초 세계일주 — 전체 아이템 착장 테스트 (270101.0051)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#eef3fa;color:#1e293b;display:flex;min-height:100vh}
@@ -52,7 +52,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
 </head>
 <body>
 <div class="left">
-  <h1><span>🧥 착장 피팅룸</span><span class="ver">v270101.0043</span></h1>
+  <h1><span>🧥 착장 피팅룸</span><span class="ver">v270101.0051</span></h1>
   <div id="stageWrap" class="stage-wrap bg-sky">
     <canvas id="stage" width="300" height="366"></canvas>
   </div>
@@ -97,7 +97,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
   <div class="grid" id="grid"></div>
 </div>
 
-<script src="./kids.js?v=270101.0043"></script>
+<script src="./kids.js?v=270101.0051"></script>
 <script>
 const SHOP_NAMES = {hair:{'':'까까머리',spiky:'삐죽 머리',twin:'양 갈래',bob:'단발',pony:'포니테일',curly:'곱슬머리',part:'가르마 머리',
     twoblock:'투블럭',crew:'스포츠머리',bowl:'바가지 머리',mohawk:'모히칸',slick:'올백',afro:'폭탄머리',comma:'쉼표 머리',
@@ -185,15 +185,17 @@ const SHOP_MONTHLY = {
   'fx.star': 5, 'fx.ribbon': 5, 'fx.butterfly': 5, 'pet.hamster': 5, 'pet.corgi': 5, 'pet.butterfly': 5, 'face.tongue': 5, 'face.proud': 5, 'ear.star': 5, 'ear.cherry': 5,
   // 6월: 장마·여름 준비
   'hair.odango': 6, 'hair.crew': 6, 'top.polo': 6, 'top.ribbontank': 6, 'bottom.capri': 6, 'bottom.dots': 6,
+  'top.tank': 6, 'bottom.shorts': 6,
   'suit.raincoat': 6, 'suit.firefighter': 6, 'suit.fairy': 6, 'shoe.boots': 6, 'shoe.slipper': 6, 'glass.star': 6, 'item.icecream': 6, 'item.microphone': 6, 'item.watermelon': 6,
   'fx.bubble': 6, 'fx.cloud': 6, 'fx.splash': 6, 'pet.turtle': 6, 'pet.dino': 6, 'face.cool': 6, 'face.sparkle': 6, 'ear.heart': 6, 'ear.shell': 6,
   // 7월: 여름 방학·스포츠
   'hair.mohawk': 7, 'hair.sidetail': 7, 'top.hawaii': 7, 'top.heart': 7, 'bottom.surf': 7, 'bottom.bow': 7,
+  'bottom.denim': 7, 'bottom.culottes': 7,
   'suit.soccer': 7, 'suit.explorer': 7, 'suit.sunflower': 7, 'shoe.soccer': 7, 'shoe.flipper': 7, 'hat.straw': 7, 'hat.explorer': 7, 'hat.shark': 7, 'glass.sun': 7,
   'fx.bolt': 7, 'fx.fire': 7, 'pet.sparrow': 7, 'pet.hedgehog': 7, 'face.pout': 7, 'ear.lightning': 7,
   // 8월: 2학기 맞이·변신
   'hair.twoblock': 8, 'hair.wave': 8, 'top.jersey': 8, 'top.puff': 8, 'bottom.hoops': 8, 'bottom.lace': 8,
-  'suit.chef': 8, 'suit.hero': 8, 'suit.idol': 8, 'shoe.skate': 8, 'shoe.starshoe': 8, 'hat.chef': 8, 'glass.pixel': 8, 'item.sword': 8, 'item.wand': 8,
+  'suit.chef': 8, 'suit.hero': 8, 'suit.dress': 8, 'shoe.skate': 8, 'shoe.sandal': 8, 'hat.chef': 8, 'glass.pixel': 8, 'item.sword': 8, 'item.wand': 8,
   'fx.paw': 8, 'pet.beaver': 8, 'pet.fox': 8, 'pet.crab': 8, 'face.star': 8, 'face.cry': 8, 'ear.moon': 8, 'ear.strawberry': 8,
   // 9월: 가을 운동회·추석
   'hair.halfup': 9, 'hair.regent': 9, 'top.jeogori': 9, 'top.vest': 9, 'bottom.slacks': 9, 'bottom.chima': 9,
@@ -209,7 +211,7 @@ const SHOP_MONTHLY = {
   'fx.snow': 11, 'fx.sparkle': 11, 'pet.redpanda': 11, 'face.puppy': 11, 'ear.wing': 11,
   // 12월: 연말 스페셜
   'hair.long': 12, 'hair.wolf': 12, 'top.snow': 12, 'top.cape': 12, 'bottom.snow': 12, 'bottom.party': 12,
-  'suit.dress': 12, 'suit.astronaut': 12, 'suit.royal': 12, 'shoe.dress': 12, 'shoe.rocket': 12, 'hat.headphones': 12, 'hat.crown': 12, 'hat.halo': 12, 'glass.monocle': 12, 'glass.heart': 12, 'item.carrier': 12, 'item.trophy': 12, 'item.candycane': 12,
+  'suit.idol': 12, 'suit.astronaut': 12, 'suit.royal': 12, 'shoe.dress': 12, 'shoe.rocket': 12, 'hat.headphones': 12, 'hat.crown': 12, 'hat.halo': 12, 'glass.monocle': 12, 'glass.heart': 12, 'item.carrier': 12, 'item.trophy': 12, 'item.candycane': 12,
   'fx.firework': 12, 'pet.snowman': 12, 'face.heart': 12, 'ear.gem': 12, 'ear.crown': 12,
 };
 const SHOP_TRAVEL = {
