@@ -74,7 +74,13 @@ const TWO={
   'suit.raincoat':[['우비',(r,g,b,y)=>y<HEM&&isGreen(r,g,b)],['바지',(r,g,b,y)=>y>=HEM&&isGreen(r,g,b)]],
   'suit.pajama':[['잠옷',(r,g,b)=>b>100&&b>r*1.5&&b>g*1.2],['별',(r,g,b)=>r>200&&g>180&&b<90]],
   'suit.astronaut':[['우주복',isWhite],['줄무늬',(r,g,b)=>b>150&&r<60&&g<110]],
-  'suit.chef':[['앞치마',(r,g,b)=>r>70&&r<190&&g>r*.25&&g<r*.62&&b<g],['스카프',(r,g,b)=>r>220&&g>70&&g<140&&b<40]]};
+  'suit.chef':[['앞치마',(r,g,b)=>r>70&&r<190&&g>r*.25&&g<r*.62&&b<g],['스카프',(r,g,b)=>r>220&&g>70&&g<140&&b<40]],
+  'suit.princess':[['드레스',(r,g,b)=>b>90&&b>r*1.5&&b>g*1.2],['금장식',(r,g,b)=>r>200&&g>150&&b<80]],
+  'suit.fairy':[['원피스',isGreen],['허리띠',(r,g,b)=>r>200&&g>180&&b<80]],
+  'suit.sunflower':[['원피스',(r,g,b)=>r>120&&g>r*.8&&b<60],['해바라기',(r,g,b)=>r>80&&g>r*.3&&g<r*.7&&b<40]],
+  'suit.idol':[['윗옷',isWhite],['치마',(r,g,b)=>r>60&&g<40&&b<40]],
+  'suit.hanbokg':[['저고리',(r,g,b)=>r>200&&g>180&&b<80],['치마',(r,g,b)=>(r>150&&g<60&&b<60)||(r>60&&g<30&&b<30)]],
+  'suit.witch':[['원피스',(r,g,b)=>Math.max(r,g,b)-Math.min(r,g,b)<15&&g>50&&g<120],['장식',(r,g,b)=>r>200&&g>60&&g<170&&b<40]]};
 // 색은 '바탕색+포인트색'. 빈 칸은 처음 색(원피스·우비 바탕) 또는 원래 색, 우비 바지는 우비를 따라간다
 function twoColors(id,color){const[a='',b='']=(color||'').split('+'),first=a||DEFAULT_TINT[id]||'';return[first,b||(id==='suit.raincoat'?first:'')]}
 function suitArt(name,color,id,shoes){
