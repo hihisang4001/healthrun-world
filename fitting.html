@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내북초 세계일주 — 전체 아이템 착장 테스트 (270101.0051)</title>
+<title>내북초 세계일주 — 전체 아이템 착장 테스트 (270101.0059)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#eef3fa;color:#1e293b;display:flex;min-height:100vh}
@@ -52,7 +52,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
 </head>
 <body>
 <div class="left">
-  <h1><span>🧥 착장 피팅룸</span><span class="ver">v270101.0051</span></h1>
+  <h1><span>🧥 착장 피팅룸</span><span class="ver">v270101.0059</span></h1>
   <div id="stageWrap" class="stage-wrap bg-sky">
     <canvas id="stage" width="300" height="366"></canvas>
   </div>
@@ -97,7 +97,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
   <div class="grid" id="grid"></div>
 </div>
 
-<script src="./kids.js?v=270101.0051"></script>
+<script src="./kids.js?v=270101.0059"></script>
 <script>
 const SHOP_NAMES = {hair:{'':'까까머리',spiky:'삐죽 머리',twin:'양 갈래',bob:'단발',pony:'포니테일',curly:'곱슬머리',part:'가르마 머리',
     twoblock:'투블럭',crew:'스포츠머리',bowl:'바가지 머리',mohawk:'모히칸',slick:'올백',afro:'폭탄머리',comma:'쉼표 머리',
@@ -226,6 +226,7 @@ const SHOP_TRAVEL = {
 const SHOP_COLORS = ['#373034', '#804622', '#b5651d', '#e1af37', '#f6e27a', '#e0483c', '#ff7a30', '#eb64a0', '#ff9ec4', '#8250be',
   '#b48be8', '#2d6cc8', '#3ca0e1', '#7fd0ff', '#3cbea0', '#4caf50', '#9ed65a', '#b4b9c8', '#f2f2f2', '#141414'];
 const SHOP_FIXED_SUITS = ['suit.police', 'suit.firefighter'];
+const SHOP_PARTS = {"suit.1": ["옷", "줄무늬"], "suit.taekwondo": ["도복", "띠"], "suit.soccer": ["윗옷", "반바지"], "suit.hanbok": ["저고리", "바지"], "suit.dress": ["원피스", "깃·허리띠"], "suit.raincoat": ["우비", "바지"], "suit.pajama": ["잠옷", "별"], "suit.astronaut": ["우주복", "줄무늬"], "suit.chef": ["앞치마", "스카프"], "suit.princess": ["드레스", "금장식"], "suit.fairy": ["원피스", "허리띠"], "suit.sunflower": ["원피스", "해바라기"], "suit.idol": ["윗옷", "치마"], "suit.hanbokg": ["저고리", "치마"], "suit.witch": ["원피스", "장식"], "suit.hero": ["망토", "옷"]};
 const NEW_ITEMS = new Set(["bottom.bow", "bottom.dots", "bottom.floral", "bottom.lace", "bottom.party", "suit.fairy", "suit.hanbokg", "suit.idol", "suit.princess", "suit.sunflower", "suit.witch", "top.blouse", "top.cape", "top.puff", "top.ribbonknit", "top.ribbontank"]);
 
 Object.keys(SHOP_TRAVEL).forEach(k => SHOP_ITEMS[k] = SHOP_TRAVEL[k][1]);
@@ -312,19 +313,37 @@ function renderControls() {
   if (showPal) {
     $('itemPalTitle').textContent = (SHOP_NAMES[slot][curVal] || curVal) + ' 색상 변경';
     const ip = $('itemPal'); ip.innerHTML = '';
-    const curTint = (state.look.tint && state.look.tint[slot]) || '';
-    const defBtn = document.createElement('button');
-    defBtn.className = 'btn' + (!curTint ? ' on' : '');
-    defBtn.textContent = '기본색';
-    defBtn.onclick = () => { delete state.look.tint[slot]; renderControls(); };
-    ip.appendChild(defBtn);
-    for (const c of SHOP_COLORS) {
-      const d = document.createElement('div');
-      d.className = 'sw' + (curTint === c ? ' on' : '');
-      d.style.background = c;
-      d.onclick = () => { state.look.tint[slot] = c; renderControls(); };
-      ip.appendChild(d);
-    }
+    const tint = (state.look.tint && state.look.tint[slot]) || '';
+    // 두 곳을 칠하는 옷은 부분마다 한 줄. 색 값은 상점과 같은 '바탕색+포인트색'
+    const parts = SHOP_PARTS[curKey] || [''];
+    const picked = parts.length > 1 ? tint.split('+') : [tint];
+    parts.forEach((name, n) => {
+      const set = c => {
+        const next = parts.map((_, i) => i === n ? c : picked[i] || '');
+        const value = next[1] ? next[0] + '+' + next[1] : next[0];
+        if (value) state.look.tint[slot] = value; else delete state.look.tint[slot];
+        renderControls();
+      };
+      if (name) {
+        const h = document.createElement('div');
+        h.className = 'sec-title part';
+        h.style.cssText = 'width:100%;margin:2px 0 0';
+        h.textContent = name + ' 색';
+        ip.appendChild(h);
+      }
+      const defBtn = document.createElement('button');
+      defBtn.className = 'btn' + (!picked[n] ? ' on' : '');
+      defBtn.textContent = '기본색';
+      defBtn.onclick = () => set('');
+      ip.appendChild(defBtn);
+      for (const c of SHOP_COLORS) {
+        const d = document.createElement('div');
+        d.className = 'sw' + (picked[n] === c ? ' on' : '');
+        d.style.background = c;
+        d.onclick = () => set(c);
+        ip.appendChild(d);
+      }
+    });
   }
 
   // Worn chips
