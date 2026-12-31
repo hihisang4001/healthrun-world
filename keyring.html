@@ -1,0 +1,217 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>탑승 기념 키링 도안 · 세계 일주</title>
+<style>
+@font-face{font-family:'Jua';src:url(font/Jua-korean.woff2) format('woff2')}
+@font-face{font-family:'Jua';src:url(font/Jua-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+body{margin:0;font-family:'Jua','Malgun Gothic',sans-serif;background:#26406b;color:#fff4d6;padding:16px}
+main{max-width:1100px;margin:0 auto}
+h1{font-weight:400;font-size:26px;margin:4px 0 8px}
+p{margin:6px 0;line-height:1.6;word-break:keep-all}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+button,.bar a{font:inherit;font-size:17px;padding:10px 16px;border:3px solid #4a2c1a;background:#fff4d6;color:#4a2c1a;cursor:pointer;box-shadow:inset 0 0 0 2px #d79a52;text-decoration:none}
+button.go{background:#ffd23c}
+button:disabled{opacity:.5;cursor:default}
+label{font-size:15px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+figure{margin:0;background:#3b5785;padding:10px;border-radius:8px;text-align:center}
+figure div{display:flex;gap:6px;justify-content:center}
+figure canvas{width:48%;height:auto}
+</style>
+<main>
+<h1>탑승 기념 키링 도안</h1>
+<p id="state">기록을 읽는 중…</p>
+<div class="bar">
+  <button class="go" id="all" disabled>앞면·뒷면 모두 내려받기 (압축 파일)</button>
+  <button id="front" disabled>앞면만 내려받기</button>
+  <label><input type="checkbox" id="given"> 성 빼고 이름만 넣기</label>
+  <a href="tv.html">현황판으로</a>
+</div>
+<p>한 장의 크기는 가로 50mm × 세로 70mm(300dpi)이고 바깥은 투명합니다. 업체에 <b>투명 배경 PNG</b>로 올리면 모양대로 잘라 줍니다. 고리 구멍은 위쪽 둥근 자리에 뚫어 달라고 하세요.</p>
+<div id="list"></div>
+</main>
+<script src="kids.js"></script>
+<script>
+const BADGES=[['laps',1,'첫걸음',0],['laps',30,'씩씩한 발',1],['laps',100,'백 바퀴',2],['laps',300,'삼백 바퀴',3],['laps',600,'달리기 박사',4],
+  ['days',5,'아침 새싹',0],['days',30,'아침 나무',1],['days',60,'아침 숲',2],['days',100,'아침 지킴이',3],
+  ['streak',5,'꾸준 불씨',0],['streak',15,'꾸준 모닥불',1],['streak',30,'꾸준 태양',2],
+  ['best',3,'힘찬 하루',0],['best',5,'번개 하루',1],['best',8,'폭풍 하루',2],
+  ['km',42.195,'마라톤 완주',4]];
+const PER=312.5;
+const CUMKM=[0, 1065, 3395, 4263, 5604, 8984, 11585, 13305, 15245, 17674, 21205, 23483, 26809, 34600, 36710, 38805, 41977, 44150, 48354, 51723, 55543, 57320, 60094, 62577, 65786, 67753, 70822, 78834, 80962, 84120, 89819, 93063, 94215];
+const COURSE=[["내북초", 0], ["베이징", 1], ["하노이", 2], ["시엠레아프", 31], ["싱가포르", 3], ["말레", 4], ["아그라", 5], ["사마르칸트", 32], ["두바이", 6], ["카이로", 7], ["나이로비", 8], ["안타나나리보", 9], ["케이프타운", 10], ["마라케시", 11], ["파리", 12], ["아테네", 13], ["로바니에미", 14], ["레이캬비크", 15], ["뉴욕", 16], ["밴프", 17], ["멕시코시티", 18], ["아바나", 19], ["갈라파고스", 20], ["쿠스코", 21], ["리우데자네이루", 22], ["부에노스아이레스", 23], ["세종과학기지", 24], ["오클랜드", 25], ["난디", 26], ["시드니", 27], ["세부", 28], ["도쿄", 29], ["서울", 30]];
+// ── 결말(일주 성공·올해 마무리)에 쓰는 기록 계산. 현황판(ending.js)과 키링 도안(keyring.html)이 함께 쓴다 ──
+// 시험: node tools/test_ending.js
+// 학년도는 3월에 바뀐다 (서버 Code.js 의 schoolYear_ 와 같다)
+const schoolYearOf=d=>d.getFullYear()-(d.getMonth()<2?1:0);
+// 'goal' 일주 성공 · 'wrap' 선생님이 [올해 마무리하기]를 누름 · null 여행 중
+function endState(reached,count,wrapYear,year){return reached>=count?'goal':wrapYear===year?'wrap':null}
+// d: 서버 getTeacher 의 답. days[날짜][번호] = 그날 달린 거리(m)
+function kidRecords(d,badges){
+  const by={};
+  for(const day of Object.values(d.days||{}))for(const[id,m]of Object.entries(day)){const k=by[id]||(by[id]={m:0,days:0});k.m+=m;k.days++}
+  return d.roster.map(p=>{
+    const k=by[p.id]||{m:0,days:0},st=(d.badges||{})[p.id];
+    return{id:p.id,name:p.name,grade:p.grade,laps:Math.floor(k.m/d.settings.trackM+1e-9),km:Math.round(k.m/100)/10,days:k.days,
+      badges:st?badges.filter(b=>(st[b[0]]||0)>=b[1]).length:0,look:(d.looks||{})[p.id]||null};
+  });
+}
+function classRecord(d){
+  const days=Object.values(d.days||{}),m=days.reduce((a,day)=>a+Object.values(day).reduce((s,v)=>s+v,0),0);
+  return{students:d.roster.length,laps:Math.floor(m/d.settings.trackM+1e-9),km:Math.round(m/100)/10,days:days.length};
+}
+// 앨범에 넣을 도시 번호: 출발한 학교부터 지금까지 닿은 곳
+const albumStops=(reached,count)=>Array.from({length:Math.max(0,Math.min(reached,count))+1},(_,i)=>i);
+
+// ── 학생별 아크릴 키링 도안. 연결해 둔 기기에서 열면 실제 기록, 아니면 예시(별명). 파일은 이 기기에서 만들고 어디에도 보내지 않는다 ──
+// build.py 가 앞에 API · BADGES · COURSE(도시) · CUMKM · records.js 를 붙인다
+const $=id=>document.getElementById(id);
+const MM=300/25.4,W=Math.round(50*MM),H=Math.round(70*MM);   // 591×827
+const INK='#4a2c1a',CREAM='#fff4d6',GOLD='#ffd23c',NAVY='#22304d';
+let kids=[],info={year:0,stops:0,goal:false,city:''},sample=false;
+
+function shape(g){   // 둥근 판 + 위쪽 고리 자리 (한 덩어리라 업체가 그대로 따라 자른다)
+  const r=40,top=84;
+  g.beginPath();
+  g.moveTo(r+6,top);
+  g.lineTo(W/2-74,top);g.arc(W/2,top,74,Math.PI,0);
+  g.lineTo(W-r-6,top);g.arcTo(W-6,top,W-6,top+r,r);
+  g.lineTo(W-6,H-6-r);g.arcTo(W-6,H-6,W-6-r,H-6,r);
+  g.lineTo(6+r,H-6);g.arcTo(6,H-6,6,H-6-r,r);
+  g.lineTo(6,top+r);g.arcTo(6,top,6+r,top,r);
+  g.closePath();
+}
+function text(g,t,x,y,size,color,max,edge){
+  g.font=`${size}px Jua,'Malgun Gothic',sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';
+  if(edge){g.lineJoin='round';g.lineWidth=size/5;g.strokeStyle=edge;g.strokeText(t,x,y,max)}
+  g.fillStyle=color;g.fillText(t,x,y,max);
+}
+const box=(g,x,y,w,h,r,fill)=>{g.fillStyle=fill;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()};
+function card(paint){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.save();shape(g);g.clip();paint(g);g.restore();
+  shape(g);g.lineWidth=10;g.strokeStyle=INK;g.stroke();
+  return c;
+}
+const nameOf=p=>$('given').checked&&/^[가-힣]{3,4}$/.test(p.name)?p.name.slice(1):p.name;
+const title=()=>info.goal?'세계 일주 성공':'세계 여행 탑승';
+function front(p,bg){
+  return card(g=>{
+    g.fillStyle='#8fd0f7';g.fillRect(0,0,W,H);
+    if(bg)g.drawImage(bg,0,0,bg.width,bg.width*(612-84)/W,0,84,W,612-84);
+    box(g,0,610,W,H-610,0,NAVY);
+    box(g,36,140,W-72,100,22,INK);box(g,42,146,W-84,88,18,GOLD);
+    text(g,'우리 학교 '+title(),W/2,207,46,INK,W-120);
+    const cv=document.createElement('canvas');cv.width=380;cv.height=440;
+    HwKids.draw(cv,Object.assign({},p.look||{hair:'',color:'#373034'},{fx:''}),200,'cheer');
+    g.imageSmoothingEnabled=false;g.drawImage(cv,(W-cv.width)/2,198);g.imageSmoothingEnabled=true;
+    text(g,nameOf(p),W/2,706,82,'#fff',W-90,INK);
+    text(g,`${p.laps.toLocaleString()}바퀴 · ${p.km.toLocaleString()}km`,W/2,770,44,GOLD,W-90);
+  });
+}
+function back(p){
+  return card(g=>{
+    g.fillStyle=NAVY;g.fillRect(0,0,W,H);
+    text(g,'탑승 기념증',W/2,196,66,GOLD,W-90);
+    text(g,`${info.year}학년도`,W/2,246,34,'#9fd0ff',W-90);
+    text(g,nameOf(p),W/2,330,64,'#fff',W-90);
+    const rows=[['달린 바퀴',`${p.laps.toLocaleString()}바퀴`],['달린 거리',`${p.km.toLocaleString()}km`],['달린 날',`${p.days}일`],['받은 배지',`${p.badges}개`]];
+    rows.forEach(([a,b],i)=>{const y=362+i*78;box(g,44,y,W-88,66,16,CREAM);
+      g.font="34px Jua,'Malgun Gothic',sans-serif";g.textAlign='left';g.fillStyle='#a8502a';g.fillText(a,70,y+46);
+      g.font="42px Jua,'Malgun Gothic',sans-serif";g.textAlign='right';g.fillStyle=INK;g.fillText(b,W-70,y+48,260)});
+    text(g,info.stops?`우리 반은 ${info.stops}곳을 여행했어요`:'함께 달린 우리 반',W/2,728,34,'#fff',W-90);
+    text(g,info.goal?'모두 함께 지구를 한 바퀴!':info.city?`${info.city}까지 함께!`:'모두 수고했어요!',W/2,778,36,GOLD,W-90);
+  });
+}
+
+// ── PNG 에 300dpi 를 적는다 (업체 편집기가 50×70mm 로 읽게) ──
+const CRC=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+const crc32=b=>{let c=0xffffffff;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xffffffff)>>>0};
+async function png(cv){
+  const src=new Uint8Array(await(await new Promise(r=>cv.toBlob(r,'image/png'))).arrayBuffer());
+  const chunk=new Uint8Array(21),v=new DataView(chunk.buffer);
+  v.setUint32(0,9);chunk.set([112,72,89,115],4);v.setUint32(8,11811);v.setUint32(12,11811);chunk[16]=1;v.setUint32(17,crc32(chunk.subarray(4,17)));
+  const out=new Uint8Array(src.length+21);out.set(src.subarray(0,33));out.set(chunk,33);out.set(src.subarray(33),54);   // 33 = 서명 8 + IHDR 25
+  return out;
+}
+// ── 압축 없이 묶는 zip ──
+function zip(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let at=0;
+  for(const[name,data]of files){
+    const n=enc.encode(name),crc=crc32(data),head=new Uint8Array(30+n.length),h=new DataView(head.buffer);
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,n.length,true);head.set(n,30);
+    const c=new Uint8Array(46+n.length),d=new DataView(c.buffer);
+    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,0x21,true);
+    d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,n.length,true);d.setUint32(42,at,true);c.set(n,46);
+    parts.push(head,data);dir.push(c);at+=head.length+data.length;
+  }
+  const size=dir.reduce((a,c)=>a+c.length,0),end=new Uint8Array(22),e=new DataView(end.buffer);
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,at,true);
+  return new Blob([...parts,...dir,end],{type:'application/zip'});
+}
+async function save(both){
+  $('all').disabled=$('front').disabled=true;
+  const files=[];
+  for(let i=0;i<kids.length;i++){
+    const p=kids[i],base=`${String(i+1).padStart(2,'0')}_${p.name.replace(/[\\/:*?"<>|]/g,'')}`;
+    files.push([base+'_앞.png',await png(p.front)]);
+    if(both)files.push([base+'_뒤.png',await png(back(p))]);
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=`세계일주_키링_${info.year}.zip`;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  $('all').disabled=$('front').disabled=false;
+}
+
+const image=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function ready(){return new Promise(res=>{const iv=setInterval(()=>{const c=document.createElement('canvas');c.width=c.height=40;HwKids.item(c,'pet.dog');
+  if(c.getContext('2d').getImageData(0,0,40,40).data.some((v,i)=>i%4===3&&v>0)){clearInterval(iv);res()}},80)})}
+let bg=null;
+function render(){
+  $('list').textContent='';
+  for(const p of kids){
+    p.front=front(p,bg);
+    const f=document.createElement('figure'),d=document.createElement('div');d.append(p.front,back(p));f.append(d);$('list').append(f);
+  }
+}
+async function load(){
+  let cfg=null;try{cfg=JSON.parse(localStorage.getItem('hw_cfg'))}catch(e){}
+  let d=null,why='';
+  if(cfg&&cfg.key){
+    try{d=await(await fetch(cfg.api,{method:'POST',body:JSON.stringify({key:cfg.key,action:'getTeacher',args:['']})})).json();if(d.error){why=d.error;d=null}}
+    catch(e){why='인터넷 연결을 확인해 주세요.'}
+    if(!d){$('state').textContent='기록을 읽지 못했어요: '+why;return}
+  }else{
+    sample=true;
+    const names=['다람쥐','토끼','여우','수달','판다','고래','기린','부엉이'];
+    d={settings:{trackM:320},roster:names.map((n,i)=>({id:'27-00'+(i+1),name:n,grade:String(i%6+1)})),days:{},badges:{},looks:{}};
+    for(let k=0;k<100;k++)d.days['day'+k]=Object.fromEntries(names.map((n,i)=>['27-00'+(i+1),(3+(i+k)%4)*320]));
+    d.looks['27-002']={hair:'bob',color:'#373034',suit:'hero',pet:'rabbit',petLv:3};
+  }
+  const total=classRecord(d),need=courseNeed(d),reached=need.filter(n=>total.laps>=n).length;
+  let wrap=null;try{wrap=+localStorage.getItem('hw_wrap')||null}catch(e){}
+  info.year=d.year||schoolYearOf(new Date());
+  info.goal=reached>=COURSE.length-1;info.stops=Math.min(reached,COURSE.length-1);info.city=info.stops?COURSE[info.stops][0]:'';
+  kids=kidRecords(d,BADGES);
+  await Promise.all([ready(),document.fonts.load('40px Jua'),image('img/t'+String(COURSE[info.stops][1]).padStart(2,'0')+'.jpg').then(i=>bg=i)]);
+  render();
+  $('state').textContent=(sample?'예시 화면입니다 (가짜 별명). 실제 도안은 현황판을 연결해 둔 기기에서 열어 주세요. ':'')
+    +`${kids.length}명 · ${info.goal?'세계 일주 성공':info.stops?info.city+'까지':'아직 출발 전'}`+(!sample&&!info.goal&&wrap!==info.year?' · 지금 기록 기준이에요. 주문은 여행을 마친 뒤에 하세요.':'');
+  $('all').disabled=$('front').disabled=!kids.length;
+}
+// 도시마다 필요한 누적 바퀴: [코스] 탭이 먼저, 없으면 비행거리 비례 (screen.js 와 같다)
+function courseNeed(d){
+  const n=COURSE.length-1,r=d.route;
+  if(Array.isArray(r)&&r.length===COURSE.length&&r.every((s,i)=>s.name===COURSE[i][0])){
+    const laps=r.map(s=>Math.round(s.km*1000/d.settings.trackM));
+    if(!laps.some((v,i)=>i&&v<=laps[i-1]))return laps.slice(1);
+  }
+  return CUMKM.slice(1).map(k=>Math.round(PER*n*k/CUMKM[n]));
+}
+$('all').onclick=()=>save(true);
+$('front').onclick=()=>save(false);
+$('given').onchange=render;
+load();
+
+</script>
