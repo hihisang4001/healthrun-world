@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내북초 세계일주 — 전체 아이템 착장 테스트 (261231.2313)</title>
+<title>내북초 세계일주 — 전체 아이템 착장 테스트 (270101.0043)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#eef3fa;color:#1e293b;display:flex;min-height:100vh}
@@ -52,7 +52,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
 </head>
 <body>
 <div class="left">
-  <h1><span>🧥 착장 피팅룸</span><span class="ver">v261231.2313</span></h1>
+  <h1><span>🧥 착장 피팅룸</span><span class="ver">v270101.0043</span></h1>
   <div id="stageWrap" class="stage-wrap bg-sky">
     <canvas id="stage" width="300" height="366"></canvas>
   </div>
@@ -97,7 +97,7 @@ h1{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space
   <div class="grid" id="grid"></div>
 </div>
 
-<script src="./kids.js?v=261231.2313"></script>
+<script src="./kids.js?v=270101.0043"></script>
 <script>
 const SHOP_NAMES = {hair:{'':'까까머리',spiky:'삐죽 머리',twin:'양 갈래',bob:'단발',pony:'포니테일',curly:'곱슬머리',part:'가르마 머리',
     twoblock:'투블럭',crew:'스포츠머리',bowl:'바가지 머리',mohawk:'모히칸',slick:'올백',afro:'폭탄머리',comma:'쉼표 머리',
@@ -223,7 +223,7 @@ const SHOP_TRAVEL = {
 };
 const SHOP_COLORS = ['#373034', '#804622', '#b5651d', '#e1af37', '#f6e27a', '#e0483c', '#ff7a30', '#eb64a0', '#ff9ec4', '#8250be',
   '#b48be8', '#2d6cc8', '#3ca0e1', '#7fd0ff', '#3cbea0', '#4caf50', '#9ed65a', '#b4b9c8', '#f2f2f2', '#141414'];
-const SHOP_FIXED_SUITS = ['suit.police', 'suit.firefighter', 'suit.explorer', 'suit.wizard', 'suit.hero', 'suit.royal'];
+const SHOP_FIXED_SUITS = ['suit.police', 'suit.firefighter'];
 const NEW_ITEMS = new Set(["bottom.bow", "bottom.dots", "bottom.floral", "bottom.lace", "bottom.party", "suit.fairy", "suit.hanbokg", "suit.idol", "suit.princess", "suit.sunflower", "suit.witch", "top.blouse", "top.cape", "top.puff", "top.ribbonknit", "top.ribbontank"]);
 
 Object.keys(SHOP_TRAVEL).forEach(k => SHOP_ITEMS[k] = SHOP_TRAVEL[k][1]);

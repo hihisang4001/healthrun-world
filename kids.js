@@ -80,7 +80,14 @@ const TWO={
   'suit.sunflower':[['원피스',(r,g,b)=>r>120&&g>r*.8&&b<60],['해바라기',(r,g,b)=>r>80&&g>r*.3&&g<r*.7&&b<40]],
   'suit.idol':[['윗옷',isWhite],['치마',(r,g,b)=>r>60&&g<40&&b<40]],
   'suit.hanbokg':[['저고리',(r,g,b)=>r>200&&g>180&&b<80],['치마',(r,g,b)=>(r>150&&g<60&&b<60)||(r>60&&g<30&&b<30)]],
-  'suit.witch':[['원피스',(r,g,b)=>Math.max(r,g,b)-Math.min(r,g,b)<15&&g>50&&g<120],['장식',(r,g,b)=>r>200&&g>60&&g<170&&b<40]]};
+  'suit.witch':[['원피스',(r,g,b)=>Math.max(r,g,b)-Math.min(r,g,b)<15&&g>50&&g<120],['장식',(r,g,b)=>r>200&&g>60&&g<170&&b<40]],
+  'suit.hero':[['망토',(r,g,b)=>r>70&&g<r*.3&&b<r*.35],['옷',(r,g,b)=>b>100&&b>r*2&&b>g*1.2]],   // 빨간 장화는 망토 색을 따라간다(2027-01-01 선생님)
+  // 아래 셋은 한 군데만 고른다
+  'suit.royal':[['옷',(r,g,b)=>b>100&&b>r*2&&b>g*1.5]],
+  'suit.wizard':[['로브',(r,g,b)=>b>20&&r>15&&g<b*.4&&r>b*.4&&r<b*1.6]],
+  'suit.explorer':[['옷',(r,g,b)=>r>100&&g>r*.7&&b<g*.66]]};
+// 고른 색이 놓이는 밝기 자리(보통은 가운데 0.5). 마법사 로브는 어두운 칸이 많아 밝은 쪽에 맞춰야 고른 색으로 보인다
+const TONE={'suit.wizard':.8};
 // 색은 '바탕색+포인트색'. 빈 칸은 처음 색(원피스·우비 바탕) 또는 원래 색, 우비 바지는 우비를 따라간다
 function twoColors(id,color){const[a='',b='']=(color||'').split('+'),first=a||DEFAULT_TINT[id]||'';return[first,b||(id==='suit.raincoat'?first:'')]}
 function suitArt(name,color,id,shoes){
@@ -90,11 +97,11 @@ function suitArt(name,color,id,shoes){
   const d=g.getImageData(0,0,R,R),p=d.data,shoe=new Set(shoes),found=[[],[]];
   for(let k=0;k<R*R;k++){const i=k*4;if(!p[i+3])continue;
     const n=TWO[id].findIndex(part=>part[1](p[i],p[i+1],p[i+2],Math.floor(k/R),k%R));
-    // 흰 부분(과 빨간 운동복)은 신발을 빼고 물들인다. 축구 유니폼은 신발까지 함께
-    if(n<0||(id!=='suit.soccer'&&(id==='suit.1'||TWO[id][n][1]===isWhite)&&shoe.has(k)))continue;
+    // 흰 부분(과 빨간 운동복·탐험가 옷)은 신발을 빼고 물들인다. 축구 유니폼과 히어로 장화는 함께
+    if(n<0||(id!=='suit.soccer'&&(id==='suit.1'||id==='suit.explorer'||TWO[id][n][1]===isWhite)&&shoe.has(k)))continue;
     found[n].push([i,(p[i]+p[i+1]+p[i+2])/3])}
   twoColors(id,color).forEach((to,n)=>{const v=found[n];if(!to||!v.length)return;
-    const t=hex(to),mid=v.map(a=>a[1]).sort((a,b)=>a-b)[v.length>>1]||128;
+    const t=hex(to),mid=v.map(a=>a[1]).sort((a,b)=>a-b)[v.length*(TONE[id]||.5)|0]||128;
     for(const[i,l]of v){const to_=ramp(t,l/mid);p[i]=to_[0];p[i+1]=to_[1];p[i+2]=to_[2]}});
   g.putImageData(d,0,0);cache.set(key,c);return c;
 }
