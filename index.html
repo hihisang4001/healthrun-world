@@ -2125,7 +2125,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '270101.2213';  // sw.js의 VERSION과 일치
+  var APP_VER = '270101.2227';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -7724,7 +7724,7 @@ function songFor(shop,view,stage,inAlbum){
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 270101.2213</div>
+<div id="hwVer">버전 270101.2227</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
