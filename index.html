@@ -2125,7 +2125,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '270101.0742';  // sw.js의 VERSION과 일치
+  var APP_VER = '270101.2213';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -3186,11 +3186,38 @@ const Snd=(()=>{
     return true;
   }
   function hush(){for(const s of live){try{s.stop()}catch(e){}}live.clear()}
-  function mute(v){off=!!v;try{localStorage.setItem(KEY,off?'1':'0')}catch(e){}if(off)hush()}
+  // 배경음악: 화면이 다시 그려질 때마다 '지금 나와야 할 곡'(없으면 null)을 부른다. 같은 곡이면 그대로 둔다.
+  // 파일은 반복 구간 60초의 앞뒤에 0.5초씩 겹쳐 두어 이음매가 없다 (sound/gen3.py)
+  const PAD=.5,LOOP=60,VOL=.35;
+  let song=null;
+  function music(name,delay=0){
+    if(off)name=null;
+    if(song&&song.name===name)return;
+    if(song){   // 뚝 끊지 않고 서서히 줄인다
+      const{src,gain}=song,t=ctx.currentTime;song=null;
+      try{gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(0,t+.8);src.stop(t+.85)}catch(e){}
+    }
+    if(!name||!ctx||!buf[name]||(ctx.state!=='running'&&performance.now()-woke>500))return;
+    try{
+      const src=ctx.createBufferSource(),gain=ctx.createGain(),at=ctx.currentTime+delay;
+      src.buffer=buf[name];src.loop=true;src.loopStart=PAD;src.loopEnd=PAD+LOOP;
+      gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(VOL,at+1.2);
+      src.connect(gain).connect(ctx.destination);src.start(at,PAD);
+      song={name,src,gain};
+    }catch(e){}
+  }
+  function mute(v){off=!!v;try{localStorage.setItem(KEY,off?'1':'0')}catch(e){}if(off){hush();music(null)}}
   // 장면은 1초에 여러 번 다시 그려지므로, said 에 표시해 두고 한 번만 낸다
   function once(said,key,name){if(said[key])return;said[key]=1;play(name)}
-  return{play,once,hush,mute,context:()=>ctx,get off(){return off}};
+  return{play,once,hush,mute,music,context:()=>ctx,get off(){return off}};
 })();
+// 배경음악은 사람이 눌러서 연 화면에서만 (2027-01-01 선생님). 저절로 열리는 패션쇼·패션위크·결말에는 없다
+// inAlbum: 결말이 지금 여행 앨범 사진을 넘기는 중인지
+function songFor(shop,view,stage,inAlbum){
+  if(shop)return shop.leaving?null:'bgm_shop';
+  if(stage)return stage.kind==='finale'&&stage.byHand&&inAlbum?'bgm_album':null;
+  return view==='album'?'bgm_album':null;
+}
   function beep(kind) {
     var said = Snd.play({ ok: 'lap', start: 'start', win: 'fanfare', warn: 'warn', bad: 'unknown' }[kind]);
     if (kind === 'start') kind = 'ok';
@@ -7697,7 +7724,7 @@ const Snd=(()=>{
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 270101.0742</div>
+<div id="hwVer">버전 270101.2213</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
