@@ -1012,7 +1012,6 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 .t-pick { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 4px 0; }
 .t-pick input { width: 22px; height: 22px; accent-color: #22704a; }
 .t-items { display: flex; flex-wrap: wrap; gap: 12px 22px; }
-.t-reset { display: flex; justify-content: flex-end; margin-top: 10px; }
 .t-slot h4 { margin: 0 0 6px; font-size: 13px; color: #5a6660; }
 .t-slot > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .t-slot figure { margin: 0; width: 84px; text-align: center; }
@@ -2339,7 +2338,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '270102.1256';  // sw.js의 VERSION과 일치
+  var APP_VER = '270102.1409';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -7645,7 +7644,7 @@ if (typeof module !== "undefined") module.exports = { dotChart, tickChart, progr
     var allOpen = list.length && list.every(function (p) { return TP.open[p.id]; });
     var pick = function (v, t) { return '<button type="button" data-act="pick" data-v="' + v + '">' + t + '</button>'; };
     h += '<div class="t-filter">' + pick('all', '전체') + pick('today', '오늘 나온 학생') + grades.map(function (g) { return pick('g' + g, g + '학년'); }).join('') + pick('none', '모두 빼기') + '</div>' +
-      '<p class="t-help">선물을 받을 학생은 이름 앞 네모를 누르세요. ‘아이템’을 누르면 가진 물건과 ‘상점 처음으로’ 버튼이 보여요. ' +
+      '<p class="t-help">선물을 받을 학생은 이름 앞 네모를 누르세요. ‘아이템’을 누르면 가진 물건이 보여요. ' +
       '<button type="button" class="t-link" data-act="bagAll">' + (allOpen ? '모두 접기' : '모두 펼치기') + '</button></p>';
     h += '<div class="tablebox"><table class="t-tbl t-wallet"><thead><tr><th>이름</th><th>학년</th><th class="r">남은 마일</th><th class="r">번 마일</th><th class="r">선물 마일</th><th class="r">쓴 마일</th><th class="r">아이템</th></tr></thead><tbody>' +
       list.map(function (p) {
@@ -7668,13 +7667,7 @@ if (typeof module !== "undefined") module.exports = { dotChart, tickChart, progr
         return '<figure><canvas width="88" height="88" data-kid="' + esc(id) + '" data-item="' + esc(k) + '"></canvas><figcaption>' + (w.gifted.indexOf(k) >= 0 ? '🎁 ' : '') + esc(itemName(k)) + '</figcaption></figure>';
       }).join('') + '</div></div>' : '';
     }).join('');
-    return '<div class="t-items">' + (groups || '<p class="empty-txt">아직 가진 물건이 없어요.</p>') + '</div>' +
-      '<div class="t-reset"><button type="button" class="t-btn" data-act="reset" data-id="' + esc(id) + '">이 학생 상점 처음으로</button></div>';
-  }
-  function resetShop(id) {
-    var w = (TP.wallets || {})[id]; if (!w) return;
-    if (!confirm(teachName(id) + ' 학생의 상점을 처음으로 돌릴까요?\n\n· 가진 아이템 ' + w.owned.length + '개와 착장·뱃지가 없어지고 처음 모습이 돼요\n· 쓴 마일이 0이 돼요\n· 올해 받은 선물 마일·물건도 없어져요\n· 달려서 번 마일과 상점 비밀번호는 그대로예요')) return;
-    tcall('teachShopReset', [id]).then(function () { TP.gifts = null; staleWallets(); teachRender(); }).catch(teachFail);
+    return '<div class="t-items">' + (groups || '<p class="empty-txt">아직 가진 물건이 없어요.</p>') + '</div>';
   }
   // 물건만 그린다 (고른 색으로). 머리 색은 머리 이름으로, 나머지는 '자리.값'으로 적혀 있다
   function drawBags(box) {
@@ -7783,7 +7776,6 @@ if (typeof module !== "undefined") module.exports = { dotChart, tickChart, progr
     else if (act === 'bonusOff') setBonus(0);
     else if (act === 'send') sendGift();
     else if (act === 'cancel') cancelGift(id);
-    else if (act === 'reset') resetShop(id);
   }
   function teachChange(ev) {
     var el = ev.target;
@@ -8041,7 +8033,7 @@ if (typeof module !== "undefined") module.exports = { dotChart, tickChart, progr
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 270102.1256</div>
+<div id="hwVer">버전 270102.1409</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
