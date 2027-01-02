@@ -956,6 +956,7 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 @media print { #hwVer { display: none; } }
 </style>
 <script src="kids.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Inter:wght@500&display=swap" rel="stylesheet">
 <style>
 /* 교사용 현황판: 탭·관리·선물 */
 #v-teach [data-tabs][hidden] { display: none !important; }
@@ -1025,6 +1026,219 @@ body[data-view="check"] .topbar, body[data-view="cards"] .topbar { background: #
 .t-wait span { color: #5a6660; font-size: 15px; }
 .t-wait i { width: 46px; height: 46px; box-sizing: border-box; border: 6px solid #d9e8de; border-top-color: #22704a; border-radius: 50%; animation: t-spin .9s linear infinite; }
 @keyframes t-spin { to { transform: rotate(360deg); } }
+/* 교사용 현황판 모양: unslop-dashboard (yasirnoori, MIT) 의 Fintrack 스타일을 #v-teach 에만 입힌다.
+   흰 바탕, 1px 선, 그림자 거의 없음, 38px 숫자, 파랑 대신 학교 초록. QR체크·QR 카드 화면에는 닿지 않는다. */
+body[data-view="board"] { background: #fff; }
+body[data-view="board"] #topbar { display: none; }   /* 메뉴는 왼쪽 막대로 옮겼다 */
+
+#v-teach {
+  --u-ink: #111111; --u-ink2: #5e5e60; --u-ink3: #6b7280; --u-line: #e5e7eb; --u-soft: #f5f6f7; --u-on: #ecf1ee;
+  --u-accent: #22704a; --u-accent-line: #185537; --u-raise: 0 4px 4px rgba(23,23,23,.04);
+  --u-ui: "Inter", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  font-family: "Geist", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; font-size: 14px; line-height: 1.45; color: var(--u-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 뼈대: 왼쪽 막대 + 본문 ── */
+#v-teach .wrap.u-app { display: grid; grid-template-columns: 216px minmax(0, 1fr); max-width: none; margin: 0; padding: 0; min-height: 100vh; }
+#v-teach .u-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 16px 12px;
+  background: linear-gradient(90deg, #fbf9f7, #f8f7fc); }
+#v-teach .u-brand { font-weight: 600; font-size: 14px; letter-spacing: -.2px; padding: 0 8px; margin-bottom: 16px; word-break: keep-all; }
+#v-teach .u-main { min-width: 0; }
+#v-teach .t-tabs { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 2px; position: static; margin: 0; padding: 0; border: 0; background: none; }
+#v-teach .t-tabs button, #v-teach .u-link {
+  display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: none;
+  font-family: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; color: #000; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+#v-teach .t-tabs button:hover, #v-teach .u-link:hover { background: rgba(17,17,17,.04); }
+#v-teach .t-tabs button[aria-pressed="true"] { background: linear-gradient(90deg, #f0eeec, #ebeaef); color: #000; }
+#v-teach .u-ic { width: 18px; height: 18px; flex: none; color: var(--u-ink3); margin: 0 2px; }
+#v-teach [aria-pressed="true"] .u-ic { color: var(--u-ink); }
+#v-teach .u-tile { width: 22px; height: 22px; flex: none; border-radius: 6px; display: grid; place-items: center; color: #fff; border: 1px solid; }
+#v-teach .u-tile svg { width: 14px; height: 14px; }
+#v-teach .u-tile.dark { background: linear-gradient(#444242, #1a1a1a); border-color: #000; }
+#v-teach .u-tile.blue { background: linear-gradient(#3b67f6, #0a51cb); border-color: #1939a3; }
+#v-teach .u-tile.green { background: linear-gradient(#16a34a, #0e8e3d); border-color: #05742e; }
+#v-teach .u-tile.orange { background: linear-gradient(#fe6e15, #e15600); border-color: #ca4d01; }
+#v-teach .u-lock { width: 13px; height: 13px; flex: none; margin-left: auto; color: #8b919c; }
+#v-teach .u-links { display: flex; flex-direction: column; gap: 2px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #e4e2e0; }
+
+/* ── 윗줄 ── */
+#v-teach .t-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 56px; margin: 0; padding: 8px 24px; border-bottom: 1px solid var(--u-line); font-family: var(--u-ui); }
+#v-teach .t-head h1 { font: 500 13px/1.3 var(--u-ui); margin: 0; letter-spacing: 0; }
+#v-teach .u-crumb { font-size: 13px; color: var(--u-ink3); margin-right: auto; }
+#v-teach .u-crumb::before { content: "/"; margin-right: 12px; color: #c3c7ce; }
+#v-teach .t-head .upd, #v-teach #tLifetime { font-size: 12.5px; color: var(--u-ink3); }
+#v-teach #tYear { height: 32px; padding: 0 8px; border: 1px solid var(--u-line); border-radius: 8px; background: #fff; font: 500 12.5px var(--u-ui); }
+#v-teach #tBody { padding: 20px 24px 48px; }
+#v-teach #tMsg, #v-teach #tYearNote { margin: 16px 24px 0; }
+
+/* ── 단추 ── */
+#v-teach .t-btn, #v-teach #awPrint {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 12px;
+  border: 1px solid var(--u-line); border-radius: 6px; background: #fff; color: var(--u-ink);
+  font: 500 12.5px/1.2 var(--u-ui); box-shadow: var(--u-raise); text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+#v-teach .t-btn:hover, #v-teach #awPrint:hover { background: var(--u-soft); }
+#v-teach .t-btn.pri { background: linear-gradient(rgba(255,255,255,.14), rgba(255,255,255,0)) #22704a; border-color: var(--u-accent-line); color: #fff; }
+#v-teach .t-btn.pri:hover { filter: brightness(.94); }
+#v-teach .t-btn.pri:disabled { background: none; border-color: transparent; color: #8b919c; box-shadow: none; opacity: 1; }
+#v-teach .t-btn.t-big { min-height: 44px; font-size: 14px; white-space: normal; }
+#v-teach .t-btn.t-big:disabled { background: #f1f3f7; color: var(--u-ink3); }
+#v-teach #tReload, #v-teach[data-tab="awards"] #tvLink, #v-teach[data-tab="manage"] #tvLink, #v-teach[data-tab="wallet"] #tvLink {
+  background: none; border-color: transparent; color: var(--u-ink); box-shadow: none; }
+#v-teach #tReload::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--ic-refresh) center / contain no-repeat; mask: var(--ic-refresh) center / contain no-repeat; }
+#v-teach .t-link { color: var(--u-accent); }
+
+/* ── 카드 ── */
+#v-teach .t-card { background: #fff; border: 1px solid var(--u-line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+#v-teach .t-card.u-flat { border: 0; border-radius: 0; padding: 0; margin-bottom: 24px; }
+#v-teach .t-card h2 { font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -.3px; margin: 0 0 12px; gap: 4px 8px; }
+#v-teach .t-card h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+#v-teach .t-card h2 small, #v-teach .t-card h3 small { font-size: 12.5px; font-weight: 400; color: var(--u-ink3); letter-spacing: 0; }
+#v-teach .u-flat .t-split { gap: 12px; }
+#v-teach .u-flat .t-split > div { min-width: 0; border: 1px solid var(--u-line); border-radius: 12px; padding: 16px; }
+
+/* ── 숫자 카드 ── */
+#v-teach .kpis { grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 12px; margin-bottom: 12px; }
+#v-teach .kpi { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--u-line); border-radius: 16px; padding: 16px 20px 14px; }
+#v-teach .kpi .l { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 400; color: var(--u-ink2); }
+#v-teach .kpi .v { font-size: 38px; line-height: 1.1; font-weight: 600; letter-spacing: -1.2px; margin-top: 12px; word-break: keep-all; }
+#v-teach .kpi .v small { font-size: 14px; font-weight: 400; color: var(--u-ink2); letter-spacing: 0; margin-left: 4px; }
+#v-teach .kpi .s { font-size: 13px; color: var(--u-ink2); margin-top: 4px; }
+#v-teach .kpi .dlt { font-size: 12px; font-weight: 600; margin-top: 4px; }
+#v-teach .kpi .dlt.up { color: #187a33; } #v-teach .kpi .dlt.dn { color: #c4262e; } #v-teach .kpi .dlt.eq { color: var(--u-ink3); }
+#v-teach .u-chart { margin-top: auto; padding-top: 12px; }
+#v-teach .u-chart small { display: block; font-size: 12px; color: var(--u-ink3); margin-bottom: 4px; }
+#v-teach .u-chart svg { display: block; }
+#v-teach #tTodayKpis .l::before, #v-teach #tKpis .l::before, #v-teach #tPace .l::before {
+  content: ""; width: 15px; height: 15px; flex: none; background: var(--c, #6b7280);
+  -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+}
+#v-teach #tTodayKpis .kpi:nth-child(1) { --i: var(--ic-users); --c: #3b67f6; }
+#v-teach #tTodayKpis .kpi:nth-child(2) { --i: var(--ic-loop); --c: #fe6e15; }
+#v-teach #tTodayKpis .kpi:nth-child(3) { --i: var(--ic-pulse); --c: #7c3aed; }
+#v-teach #tTodayKpis .kpi:nth-child(4) { --i: var(--ic-clock); --c: #6b7280; }
+#v-teach #tKpis .kpi:nth-child(1) { --i: var(--ic-calendar); --c: #6b7280; }
+#v-teach #tKpis .kpi:nth-child(2) { --i: var(--ic-users); --c: #3b67f6; }
+#v-teach #tKpis .kpi:nth-child(3) { --i: var(--ic-loop); --c: #fe6e15; }
+#v-teach #tKpis .kpi:nth-child(4) { --i: var(--ic-pulse); --c: #7c3aed; }
+#v-teach #tPace .kpi:nth-child(1) { --i: var(--ic-pin); --c: #22704a; }
+#v-teach #tPace .kpi:nth-child(2) { --i: var(--ic-loop); --c: #fe6e15; }
+#v-teach #tPace .kpi:nth-child(3) { --i: var(--ic-pulse); --c: #7c3aed; }
+#v-teach #tPace .kpi:nth-child(4) { --i: var(--ic-calendar); --c: #6b7280; }
+#v-teach #tPace .kpi:first-child .v { font-size: 28px; letter-spacing: -.6px; margin-top: 20px; }
+#v-teach #tPace .t-num { font-size: 28px; font-weight: 600; width: 3.4em; padding: 0 8px; }
+#v-teach .t-pace { height: 15px; border-radius: 4px; background: #e5e7eb; }
+#v-teach .t-pace i.p { background: #bfe3cc; }
+#v-teach .t-pace i.n::after { content: ""; position: absolute; left: 3px; top: 3px; bottom: 3px; width: 3px; border-radius: 1px; background: #fff; }
+#v-teach .t-say { font-size: 16px; margin: 12px 0 4px; }
+
+/* ── 고르는 줄: 기간 탭과 거르개 ── */
+#v-teach .t-period { background: #fff; gap: 4px; padding: 10px 0; margin-bottom: 20px; border-bottom: 1px solid var(--u-line); }
+#v-teach .t-period button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font-size: 14px; font-weight: 400; color: var(--u-ink2); }
+#v-teach .t-period button:hover { color: var(--u-ink); }
+#v-teach .t-period button[aria-pressed="true"] { background: var(--u-on); color: #000; font-weight: 600; }
+#v-teach .t-period .rng { font-size: 12.5px; font-weight: 400; color: var(--u-ink3); }
+#v-teach .t-filter { gap: 6px; margin-bottom: 12px; }
+#v-teach .t-filter button { min-height: 32px; padding: 0 12px; border: 1px solid var(--u-line); border-radius: 8px; background: #fff; font-size: 13px; font-weight: 500; color: var(--u-ink); }
+#v-teach .t-filter button[aria-pressed="true"] { background: var(--u-on); border-color: #b9ccc1; color: #000; }
+
+/* ── 상태 표시 ── */
+#v-teach .chip { min-height: 30px; padding: 0 10px; border-radius: 6px; font: 500 13px var(--u-ui); background: #ffe9ea; color: #b3222a; }
+#v-teach .chip.note { background: #fef3c7; color: #8a4b00; }
+#v-teach .chip.watch { background: #ffedd8; color: #9a3b10; }
+#v-teach .chip small { font-weight: 400; opacity: 1; }
+
+/* ── 표 ── */
+#v-teach .tablebox { border: 1px solid var(--u-line); border-radius: 12px; }
+#v-teach .t-card:not(.u-flat) .tablebox, #v-teach .u-flat .t-split .tablebox { border: 0; border-radius: 0; }
+#v-teach th { background: #fff; font-size: 12px; font-weight: 500; color: var(--u-ink3); }
+#v-teach .t-tbl th, #v-teach .t-tbl td { padding: 11px 8px; font-variant-numeric: tabular-nums; }
+#v-teach .t-tbl th:first-child, #v-teach .t-tbl td:first-child { padding-left: 14px; }
+#v-teach .t-tbl th:last-child, #v-teach .t-tbl td:last-child { padding-right: 14px; }
+#v-teach .t-tbl td { font-size: 13.5px; }
+#v-teach .t-tbl thead th { font-size: 12px; }
+#v-teach .t-tbl tbody tr:hover { background: #fafafb; }
+#v-teach .t-tbl th.grp { border-bottom: 1px solid var(--u-line); }
+#v-teach .t-tbl .nb { font-weight: 500; text-decoration-color: #cfd4da; cursor: pointer; }
+#v-teach .rate i { height: 5px; width: 48px; border-radius: 2px; background: var(--u-line); }
+#v-teach .rate i b { border-radius: 2px; }
+#v-teach .legend { font-size: 12.5px; color: var(--u-ink2); margin-bottom: 12px; }
+#v-teach .att-scroll { width: -moz-fit-content; width: fit-content; max-width: 100%; border-color: var(--u-line); border-radius: 10px; }
+#v-teach table.att th, #v-teach table.att td { border-color: #eef0f2; }
+#v-teach .att thead th, #v-teach .att thead .nm, #v-teach .att tfoot td { background: #fff; }
+#v-teach .att td.c { width: 44px; min-width: 44px; }
+
+/* ── 시상 ── */
+#v-teach .aw-note { color: var(--u-ink3); font-size: 12.5px; }
+#v-teach .aw-grid { gap: 12px; }
+#v-teach .aw-g { border-color: var(--u-line); border-radius: 12px; padding: 16px; }
+#v-teach .aw-g h3 { font-size: 14px; font-weight: 600; }
+#v-teach .aw-row { border-top: 1px solid var(--u-line); padding: 8px 0; font-size: 13.5px; }
+#v-teach .aw-row .k { font-weight: 500; }
+#v-teach .aw-actions { gap: 12px; }
+#v-teach #tCert .t-line label { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ── 관리 · 마일 ── */
+#v-teach .t-in, #v-teach .t-num, #v-teach #tCert select, #v-teach #tManage select {
+  min-height: 38px; border: 1px solid var(--u-line); border-radius: 8px; font-size: 14px; }
+#v-teach .t-help { font-size: 12.5px; color: var(--u-ink3); }
+#v-teach .t-edit td { padding-top: 6px; padding-bottom: 6px; }
+#v-teach .t-step button { border-color: var(--u-line); border-radius: 8px; font-size: 20px; font-weight: 500; }
+#v-teach .t-step button:hover { background: var(--u-soft); }
+#v-teach .t-step b { font-weight: 600; font-size: 17px; }
+#v-teach .t-pins div { border-color: var(--u-line); border-radius: 10px; }
+#v-teach .t-pins span { font-weight: 500; }
+#v-teach .t-bonus-now { background: var(--u-soft); border-color: var(--u-line); border-radius: 8px; font-size: 14px; }
+#v-teach .t-bonus-now.on { background: #fef3c7; border-color: #f2d98a; color: #6b3f00; }
+#v-teach .t-shop { grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+#v-teach .t-shop.solo { grid-template-columns: minmax(0, 1fr); }
+#v-teach #tGift { top: 16px; max-height: calc(100vh - 32px); }
+#v-teach #tGift h3 { margin: 16px 0 8px; }
+#v-teach #tGift .t-say { margin: 0 0 4px; }
+#v-teach #tGift .t-line { margin: 16px 0 0; }
+#v-teach #tWallet .t-miles { font-size: 17px; font-weight: 600; }
+#v-teach #tWallet tr.sel td { background: #f1f7f3; }
+#v-teach #tWallet tr.t-bag td { background: #fafafb; }
+#v-teach .t-pick input { width: 20px; height: 20px; }
+#v-teach .t-pick b { font-weight: 500; }
+#v-teach .t-slot canvas, #v-teach .t-gift-item canvas { background: var(--u-soft); border-color: var(--u-line); }
+#v-teach .t-slot figcaption { font-weight: 500; }
+
+/* ── 학생 자세히 창 ── */
+#v-teach dialog.t-dlg { border-radius: 16px; border: 1px solid var(--u-line); width: min(820px, 94vw); }
+#v-teach .t-dlg header h2 { font-size: 20px; font-weight: 600; letter-spacing: -.3px; }
+#v-teach .t-dlg h3 { font-size: 14px; font-weight: 600; }
+#v-teach .t-dlg .kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+#v-teach .t-dlg .kpi { border-radius: 12px; padding: 12px 14px; }
+#v-teach .t-dlg .kpi .v { font-size: 30px; margin-top: 8px; }
+#v-teach .grow th, #v-teach .grow td { border-color: var(--u-line); }
+#v-teach .cmp .cbar { background: var(--u-line); border-radius: 4px; }
+#v-teach .cmp .cbar i { border-radius: 4px; background: #22704a; }
+
+/* ── 좁은 화면: 왼쪽 막대가 위로 올라와 여러 줄이 된다 (메뉴는 숨기지 않는다) ── */
+@media (max-width: 900px) {
+  #v-teach .wrap.u-app { display: block; }
+  #v-teach .u-side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px 16px; border-bottom: 1px solid var(--u-line); }
+  #v-teach .u-brand { flex: 1 0 100%; margin: 0 0 4px; }
+  #v-teach .t-tabs { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  #v-teach .t-tabs button, #v-teach .u-link { min-height: 40px; }
+  #v-teach .u-lock { margin-left: 2px; }
+  #v-teach .u-links { flex-direction: row; margin: 0; padding: 0; border: 0; gap: 4px; }
+  #v-teach .t-head { padding: 8px 16px; }
+  #v-teach #tBody { padding: 16px 16px 40px; }
+  #v-teach #tMsg, #v-teach #tYearNote { margin: 12px 16px 0; }
+  #v-teach .t-shop { grid-template-columns: minmax(0, 1fr); }
+  #v-teach #tGift { position: static; max-height: none; }
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  #v-teach .t-shop { grid-template-columns: minmax(0, 1fr); }
+  #v-teach #tGift { position: static; max-height: none; }
+}
+
+/* 표·알림 상자처럼 본문 밖에 붙는 것 */
+body[data-view="board"] .th-tip, body[data-view="board"] .gymflag-pop { border-radius: 10px; border-width: 1px; box-shadow: 0 8px 24px rgba(0,0,0,.10); }
 </style>
 </head>
 <body>
@@ -2125,7 +2339,7 @@ window.NBPix = (function () {
   var CFG = HAS_GAS ? null : loadCfg();
   var MODE = HAS_GAS ? 'gas' : CFG ? 'api' : IS_LOCAL ? 'demo' : 'setup';
   var KEY = CFG ? CFG.key : '';
-  var APP_VER = '270101.2246';  // sw.js의 VERSION과 일치
+  var APP_VER = '270102.1256';  // sw.js의 VERSION과 일치
   var configMode = MODE === 'setup' || (MODE === 'api' && location.hash === '#setup');
   function canCheck() { return !configMode && !HAS_GAS; }
   function allowedView(view) {
@@ -6952,8 +7166,41 @@ function songFor(shop,view,stage,inAlbum){
     fox:'아기 여우',corgi:'웰시코기',hedgehog:'고슴도치',redpanda:'레서판다',deer:'아기 사슴',duck:'아기 오리',owl:'부엉이',dino:'아기 공룡',
     panda:'아기 판다',otter:'수달',elephant:'아기 코끼리',camel:'아기 낙타',giraffe:'아기 기린',lemur:'여우원숭이',penguin:'펭귄',puffin:'퍼핀',tortoise:'땅거북',alpaca:'아기 알파카',kiwi:'키위새',koala:'코알라',butterfly:'나비',crab:'꽃게',squirrel:'다람쥐',snowman:'꼬마 눈사람'}};
   var TEACH_ITEMS = ["bottom.bow", "bottom.capri", "bottom.cargo", "bottom.chima", "bottom.chino", "bottom.culottes", "bottom.denim", "bottom.dots", "bottom.fleece", "bottom.floral", "bottom.hoops", "bottom.jeans", "bottom.jogger", "bottom.lace", "bottom.leggings", "bottom.longskirt", "bottom.party", "bottom.plaid", "bottom.ripped", "bottom.shorts", "bottom.skirt", "bottom.slacks", "bottom.snow", "bottom.surf", "bottom.tutu", "bottom.wide", "ear.acorn", "ear.blossom", "ear.cherry", "ear.clover", "ear.crown", "ear.drop", "ear.flower", "ear.gem", "ear.heart", "ear.lightning", "ear.moon", "ear.pearl", "ear.ribbon", "ear.ring", "ear.shell", "ear.star", "ear.strawberry", "ear.wing", "face.cheeky", "face.cool", "face.cry", "face.dizzy", "face.grin", "face.happy", "face.heart", "face.kitty", "face.pout", "face.proud", "face.puppy", "face.shy", "face.sleepy", "face.sparkle", "face.star", "face.surprise", "face.tongue", "face.wink", "fx.bolt", "fx.bubble", "fx.butterfly", "fx.cloud", "fx.clover", "fx.dust", "fx.fire", "fx.firework", "fx.heart", "fx.leaf", "fx.note", "fx.paw", "fx.petal", "fx.rainbow", "fx.ribbon", "fx.snow", "fx.sparkle", "fx.splash", "fx.star", "fx.sweat", "glass.1", "glass.cat", "glass.goggle", "glass.heart", "glass.monocle", "glass.pixel", "glass.red", "glass.snorkel", "glass.star", "glass.sun", "hair.afro", "hair.bob", "hair.bowl", "hair.braids", "hair.bun", "hair.comma", "hair.crew", "hair.curly", "hair.halfup", "hair.long", "hair.mohawk", "hair.odango", "hair.part", "hair.pony", "hair.regent", "hair.sidetail", "hair.slick", "hair.spiky", "hair.twin", "hair.twoblock", "hair.wave", "hair.wolf", "hat.beanie", "hat.bear", "hat.beret", "hat.blossom", "hat.bunny", "hat.cap", "hat.carnival", "hat.cat", "hat.chef", "hat.crown", "hat.devil", "hat.doppi", "hat.earflap", "hat.explorer", "hat.fez", "hat.frog", "hat.gat", "hat.halo", "hat.headphones", "hat.helmet", "hat.laurel", "hat.lei", "hat.liberty", "hat.nonla", "hat.pharaoh", "hat.pirate", "hat.police", "hat.pumpkin", "hat.ribbon", "hat.santa", "hat.shark", "hat.sombrero", "hat.straw", "hat.wizard", "item.ball", "item.balloon", "item.book", "item.camera", "item.candycane", "item.carrier", "item.cottoncandy", "item.donut", "item.flag", "item.icecream", "item.koi", "item.lotus", "item.mango", "item.maple", "item.maracas", "item.microphone", "item.pinwheel", "item.pompom", "item.songpyeon", "item.sword", "item.teddy", "item.trophy", "item.tulip", "item.wand", "item.watermelon", "pet.alpaca", "pet.beaver", "pet.butterfly", "pet.camel", "pet.cat", "pet.chick", "pet.corgi", "pet.crab", "pet.deer", "pet.dino", "pet.dog", "pet.duck", "pet.elephant", "pet.fox", "pet.frog", "pet.giraffe", "pet.hamster", "pet.hedgehog", "pet.kiwi", "pet.koala", "pet.lemur", "pet.otter", "pet.owl", "pet.panda", "pet.penguin", "pet.puffin", "pet.rabbit", "pet.raccoon", "pet.redpanda", "pet.snowman", "pet.sparrow", "pet.squirrel", "pet.tortoise", "pet.turtle", "shoe.1", "shoe.boots", "shoe.bunny", "shoe.catboot", "shoe.dress", "shoe.flipper", "shoe.fur", "shoe.hightop", "shoe.loafer", "shoe.maryjane", "shoe.rocket", "shoe.sandal", "shoe.skate", "shoe.slipper", "shoe.soccer", "shoe.starshoe", "shoe.wing", "suit.1", "suit.astronaut", "suit.chef", "suit.dress", "suit.explorer", "suit.fairy", "suit.firefighter", "suit.hanbok", "suit.hanbokg", "suit.hero", "suit.idol", "suit.pajama", "suit.police", "suit.princess", "suit.raincoat", "suit.royal", "suit.soccer", "suit.sunflower", "suit.taekwondo", "suit.witch", "suit.wizard", "top.biker", "top.blouse", "top.cape", "top.cardigan", "top.check", "top.hawaii", "top.heart", "top.hoodie", "top.jeogori", "top.jersey", "top.knit", "top.padding", "top.polo", "top.puff", "top.ribbonknit", "top.ribbontank", "top.sailor", "top.shirt", "top.snow", "top.stripe", "top.sweat", "top.tank", "top.track", "top.turtle", "top.varsity", "top.vest"];
+/* Three small charts. Pass real values only.
+   Each returns an SVG string: el.innerHTML = dotChart([...], {...}) */
+const _svg = (w, h, body, label) =>
+  `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" role="img" aria-label="${String(label).replace(/[<>&"]/g, "")}">${body}</svg>`;
+
+/** Activity over time. One column of dots per value; from/to marks the part that matters. */
+function dotChart(values, { from = -1, to = -1, color = "var(--orange)", rows = 5, label = "Activity" } = {}) {
+  const g = 7, r = 2, h = rows * g, w = values.length * g, max = Math.max(...values, 1);
+  let s = "";
+  values.forEach((v, i) => {
+    const n = v > 0 ? Math.max(1, Math.round((v / max) * rows)) : 0;
+    for (let k = 0; k < n; k++)
+      s += `<circle cx="${i * g + g / 2}" cy="${h - k * g - g / 2}" r="${r}" fill="${i >= from && i <= to ? color : "#d6d6d8"}"/>`;
+  });
+  return _svg(w, h, s, label).replace('preserveAspectRatio="none"', 'preserveAspectRatio="xMinYMax meet"');
+}
+
+/** One series with a peak. Thin ticks; from/to is the period in focus. */
+function tickChart(values, { from = 0, to = values.length - 1, color = "var(--blue-chart)", height = 38, label = "Trend" } = {}) {
+  const g = 7, w = values.length * g, max = Math.max(...values, 1);
+  const s = values.map((v, i) => {
+    const h = Math.max(2, (v / max) * height), x = i * g + g / 2;
+    return `<line x1="${x}" x2="${x}" y1="${height}" y2="${height - h}" stroke="${i >= from && i <= to ? color : "#cfcfd2"}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  }).join("");
+  return _svg(w, height, s, label);
+}
+
+/** Part of a whole, 0 to 100. */
+function progressBar(value, { color = "var(--green)", large = true, label = "Progress" } = {}) {
+  const v = Math.max(0, Math.min(100, value));
+  return `<div class="bar${large ? " lg" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${String(label).replace(/[<>&"]/g, "")}"><i style="--v:${v};--c:${color}"></i></div>`;
+}
+if (typeof module !== "undefined") module.exports = { dotChart, tickChart, progressBar };
   /* ════════ 교사용 현황판: 탭 · 여행 속도 · 기록증 · 관리 · 선물 (build_app.py 가 끼워 넣는다) ════════ */
-  var TEACH_TABS = [['today', '오늘'], ['records', '기록'], ['att', '출석'], ['awards', '시상·기록증'], ['manage', '🔒 관리'], ['wallet', '🔒 마일·아이템·선물']];
+  var TEACH_TABS = [['today', '오늘'], ['records', '기록'], ['att', '출석'], ['awards', '시상·기록증'], ['manage', '관리', true], ['wallet', '마일·아이템·선물', true]];   // 셋째 값 = 잠긴 탭(자물쇠)
   var TEACH_SLOT = { hair: '머리', face: '표정', ear: '귀걸이', suit: '한벌옷', top: '상의', bottom: '하의', hat: '모자', glass: '안경', shoe: '신발', item: '손에 들기', fx: '효과', pet: '애완동물' };
   var TEACH_WHY = { pin: '교사 비밀번호가 맞지 않아요.', locked: '여러 번 틀려서 잠겼어요. 1분 뒤에 다시 해 주세요.', nopin: '시트 [설정] 탭의 ‘교사 비밀번호’ 칸에 숫자를 정한 뒤 다시 눌러 주세요.' };
   var TEACH_NOTES = ['', '병결', '인정결석', '체험학습', '출석(카드 분실)'];
@@ -6977,7 +7224,7 @@ function songFor(shop,view,stage,inAlbum){
     mark($('tStudents').closest('.t-card'), 'records');
     mark($('tAtt').closest('.t-card'), 'att');
     mark($('tAwards').closest('.t-card'), 'awards');
-    teachCard('tPace', 'today', '');
+    teachCard('tPace', 'today', '').classList.add('u-flat');
     teachCard('tCert', 'awards', '');
     teachCard('tManage', 'manage', '');
     teachCard('tBonus', 'manage', '');
@@ -6985,8 +7232,11 @@ function songFor(shop,view,stage,inAlbum){
     $('tBody').appendChild(teachEl('<div class="t-shop" id="tShop" data-tabs="wallet"><section class="t-card" id="tWallet"></section><section class="t-card" id="tGift"></section></div>'));
     teachCard('tGiftLog', 'wallet', '');
 
-    var bar = teachEl('<nav class="t-tabs" id="tTabs">' + TEACH_TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>');
-    $('tBody').insertBefore(bar, $('tBody').firstChild);
+    ['tTodayTitle', 'tKpis', 'tStudents', 'tAwards'].forEach(function (id) { $(id).closest('.t-card').classList.add('u-flat'); });
+    var bar = teachEl('<nav class="t-tabs" id="tTabs">' + TEACH_TABS.map(function (t) {
+      return '<button type="button" data-tab="' + t[0] + '">' + uNavIcon(t[0]) + '<span>' + t[1] + '</span>' + (t[2] ? uSvg('lock', 'u-lock', '비밀번호로 잠김') : '') + '</button>';
+    }).join('') + '</nav>');
+    uShell(bar);
     bar.addEventListener('click', function (ev) { var b = ev.target.closest('button[data-tab]'); if (b) teachTab(b.getAttribute('data-tab')); });
 
     $('tBody').addEventListener('click', teachClick);
@@ -6997,6 +7247,7 @@ function songFor(shop,view,stage,inAlbum){
     $('dClose').parentNode.insertBefore(go, $('dClose'));
     go.addEventListener('click', function () { $('tDlg').close(); TP.focus = T.dlgId; teachTab('manage'); });
     setInterval(function () { if (TP.pin && Date.now() - TP.at > TEACH_IDLE) teachLock('5분 동안 쓰지 않아 다시 잠갔어요.'); }, 20000);
+    teachShow();
   }
 
   function teachTab(name) {
@@ -7011,11 +7262,13 @@ function songFor(shop,view,stage,inAlbum){
       el.hidden = el.getAttribute('data-tabs').split(' ').indexOf(TP.tab) < 0;
     });
     Array.prototype.forEach.call($('tTabs').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === TP.tab)); });
+    $('v-teach').setAttribute('data-tab', TP.tab);
+    $('uCrumb').textContent = TEACH_TABS.filter(function (t) { return t[0] === TP.tab; })[0][1];
   }
   function teachRender() {
     if (!TP || !T.data) return;
     teachShow();
-    var parts = [['today', renderPace], ['awards', renderCert], ['manage', renderManage], ['manage', renderBonus], ['manage', renderPins], ['wallet', renderWallet], ['wallet', renderGift], ['wallet', renderGiftLog]];
+    var parts = [['today', uStatCharts], ['today', renderPace], ['awards', renderCert], ['manage', renderManage], ['manage', renderBonus], ['manage', renderPins], ['wallet', renderWallet], ['wallet', renderGift], ['wallet', renderGiftLog]];
     parts.forEach(function (p) { if (p[0] === TP.tab) { try { p[1](); } catch (e) { window.nbShowErr('교사용 화면', e); } } });
   }
   function teachRoster(day) {   // 그날 다니던 학생 (안 적으면 오늘)
@@ -7023,6 +7276,70 @@ function songFor(shop,view,stage,inAlbum){
       .sort(function (a, b) { return (gradeNum(a) - gradeNum(b)) || (a.id < b.id ? -1 : 1); });
   }
   function teachName(id) { var p = studentFor(id); return p ? p.name : id; }
+
+  /* ── 겉모양(unslop-dashboard): 아이콘 · 왼쪽 막대 · 숫자 카드 그래프 ── */
+  var U_ICONS = {
+    today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    records: '<path d="M5 20V11M11 20V4M17 20v-6M2 20h20"/>',
+    att: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/>',
+    awards: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+    manage: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4"/>',
+    wallet: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 14h18M12 9C9 9 7 8 7 6s3-3 5 3c2-6 5-5 5-3s-2 3-5 3"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    check: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8"/>',
+    cards: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M15 10h3M15 14h3"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>',
+    loop: '<path d="M4 12a6 6 0 0 1 6-6h8M15 3l3 3-3 3M20 12a6 6 0 0 1-6 6H6M9 21l-3-3 3-3"/>',
+    pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    pin: '<path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>'
+  };
+  var U_TILES = { today: 'dark', records: 'blue', att: 'green', awards: 'orange' };   // 색 타일은 넷까지
+  function uSvg(name, cls, label) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"' +
+      (cls ? ' class="' + cls + '"' : '') + (label ? ' role="img" aria-label="' + label + '"' : ' aria-hidden="true"') + '>' + U_ICONS[name] + '</svg>';
+  }
+  function uNavIcon(name) { return U_TILES[name] ? '<span class="u-tile ' + U_TILES[name] + '">' + uSvg(name) + '</span>' : uSvg(name, 'u-ic'); }
+  // 빨간 상단 메뉴와 탭 두 줄을 왼쪽 막대 하나로. 있던 요소를 옮기기만 해서 누르는 동작은 그대로다
+  function uShell(bar) {
+    var view = $('v-teach'), wrap = view.querySelector('.wrap');
+    var side = teachEl('<aside class="u-side"><div class="u-brand"></div></aside>'), main = teachEl('<div class="u-main"></div>');
+    side.querySelector('.u-brand').textContent = document.querySelector('#topbar .brand').textContent;
+    while (wrap.firstChild) main.appendChild(wrap.firstChild);
+    var links = teachEl('<nav class="u-links" aria-label="다른 화면"></nav>');
+    ['check', 'cards'].forEach(function (v) {
+      var a = document.querySelector('#topbar a[data-view="' + v + '"]'); if (!a) return;
+      var c = a.cloneNode(false); c.className = 'u-link'; c.innerHTML = uSvg(v, 'u-ic') + '<span>' + a.innerHTML + '</span>'; links.appendChild(c);
+    });
+    side.appendChild(bar); side.appendChild(links);
+    wrap.className = 'wrap u-app'; wrap.appendChild(side); wrap.appendChild(main);
+    var h1 = main.querySelector('.t-head h1');
+    h1.parentNode.insertBefore(teachEl('<span class="u-crumb" id="uCrumb"></span>'), h1.nextSibling);
+    // 숫자 카드의 작은 아이콘(CSS mask)도 같은 그림을 쓴다
+    var css = document.createElement('style');
+    css.textContent = '#v-teach{' + Object.keys(U_ICONS).map(function (k) { return '--ic-' + k + ':url("data:image/svg+xml,' + encodeURIComponent(uSvg(k).replace('currentColor', '#000')) + '")'; }).join(';') + '}';
+    document.head.appendChild(css);
+  }
+  // 오늘 숫자 카드 아래의 작은 그래프: 최근 활동일의 실제 기록만 (charts.js)
+  function uStatCharts() {
+    var cards = $('tTodayKpis').children, d = T.data, dates = allDates().filter(function (x) { return x <= d.today; }).slice(-14);
+    if (cards.length < 4 || dates.length < 2) return;
+    var came = [], laps = [], each = [];
+    dates.forEach(function (dt) {
+      var y = 0, m = 0;
+      (d.roster || []).forEach(function (p) { if (!inPeriod(p, dt)) return; var st = dayStatus(p.id, dt); m += st.m; if (st.k === 'y') y++; });
+      came.push(y); laps.push(Math.round(lapsOf(m))); each.push(y ? lapsOf(m) / y : 0);
+    });
+    var last = dates.length - 1, note = '<small>최근 활동일 ' + dates.length + '일</small>';
+    [[0, tickChart(came, { from: last, to: last, color: '#3b67f6', height: 35, label: '최근 참여 인원' })],
+     [1, tickChart(laps, { from: last, to: last, color: '#fe6e15', height: 35, label: '최근 달린 바퀴' })],
+     [2, tickChart(each, { from: last, to: last, color: '#7c3aed', height: 35, label: '최근 1인 평균 바퀴' })]].forEach(function (x) {
+      var card = cards[x[0]];
+      if (!card.querySelector('.u-chart')) card.appendChild(teachEl('<div class="u-chart">' + note + x[1] + '</div>'));
+    });
+  }
 
   /* ── 여행 속도 점검 ── */
   function paceData() {
@@ -7724,7 +8041,7 @@ function songFor(shop,view,stage,inAlbum){
   <a href="#board">교사용 현황판<small>출석·기록·랩타임</small></a>
   <a href="tv.html">학생용 현황판<small>스탠바이미에 띄우는 세계 일주 화면</small></a>
 </div>
-<div id="hwVer">버전 270101.2246</div>
+<div id="hwVer">버전 270102.1256</div>
 <script>
 (function () {
   var p = document.getElementById('hwPick');
